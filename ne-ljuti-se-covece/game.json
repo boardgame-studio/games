@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 1,
+  "name": "Ne ljuti se čoveče",
+  "description": "Race four pieces around the board, and send the others back to the start.",
+  "platform": "^0.0.0",
+  "rules": "src/rules/index.ts",
+  "presentation": "src/presentation/index.ts",
+  "assets": "assets",
+  "capabilities": ["randomness"],
+  "tags": ["dice", "race"]
+}

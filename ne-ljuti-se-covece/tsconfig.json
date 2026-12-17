@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tooling/typescript/core.json",
+  "compilerOptions": {
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../game-sdk"
+    },
+    {
+      "path": "../../presentation-contract"
+    },
+    {
+      "path": "../../presentation-sdk"
+    }
+  ]
+}

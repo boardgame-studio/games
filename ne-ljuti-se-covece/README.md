@@ -1,0 +1,29 @@
+# Ne ljuti se čoveče
+
+A race game with a die for two to four players. It is also known as "Mensch ärgere Dich nicht", and it is similar to Ludo. This version follows the [rules of Schmidt Spiele](https://www.schmidtspiele.de/files/Produkte/4/49020%20-%20Standardausgabe/49020_49021_Mensch_aergere_Dich_nicht_DE.pdf), with three options.
+
+## Board
+
+The track has 40 fields. Each player has a yard, a start field, and four goal fields. The start fields are ten fields apart. Two players sit opposite each other.
+
+The rules count the place of a piece from the start field of its owner: 0 to 39 is the track, 40 to 43 is the goal, and -1 is the yard.
+
+## Rules
+
+1. **Rolling.** A random player begins. A player rolls the die and moves one piece by this number. When no piece can move, the turn ends.
+2. **Entering.** A six brings a piece from the yard to the start field. The player must do this while pieces wait in the yard.
+3. **Leaving the start field.** While pieces wait in the yard, a piece on the start field must move before all others.
+4. **Capturing.** A piece that lands on a piece of another player sends it back to its yard. Pieces jump over others. Two pieces of one player cannot be on the same field.
+5. **Another roll.** After a six and its move, the player rolls again. Without a possible move, the turn ends also after a six.
+6. **Goal.** After a complete lap, a piece enters the goal of its owner. It needs an exact roll, and it can jump over other pieces there.
+7. **End.** The first player with four pieces in the goal wins. The others continue for the next places, until one player is left.
+
+When a piece on the start field cannot move with a six, because another piece of the same player is six fields ahead, the player can move any other piece. The official rules do not mention this case.
+
+## Options
+
+| Option           | Default | What it does                                                                                       |
+| ---------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `threeRolls`     | on      | A player who can move no piece without a six rolls up to three times. An official variant          |
+| `startWithPiece` | off     | One piece of each player starts on the start field. The official rules always do this              |
+| `mustCapture`    | off     | A player who can capture must do it, unless a piece must enter or leave the start field. A variant |

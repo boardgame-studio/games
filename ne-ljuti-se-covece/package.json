@@ -1,0 +1,28 @@
+{
+  "name": "@boardgame-studio/example-ne-ljuti-se-covece",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game with a die, several moves in a turn, and players who finish early",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./game.json": "./game.json",
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "default": "./dist/rules/index.js"
+    },
+    "./presentation": {
+      "types": "./dist/presentation/index.d.ts",
+      "default": "./dist/presentation/index.js"
+    }
+  },
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/presentation-contract": "workspace:*",
+    "@boardgame-studio/presentation-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/testkit": "workspace:*"
+  }
+}
