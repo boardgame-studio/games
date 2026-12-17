@@ -3,6 +3,7 @@ import {
   addScore,
   createScores,
   defineGame,
+  getPlayerAfter,
   noOptions,
   reject,
   resultFromScores,
@@ -93,7 +94,7 @@ function transition(
   { playerId }: CommandContext,
 ): TransitionResult<State, Event> {
   const { players, houses } = state;
-  const opponent = players.find((other) => other !== playerId) ?? '';
+  const opponent = getPlayerAfter(players, playerId);
   if (!getHousesOf(players, playerId).includes(house)) {
     return reject('NOT_YOUR_HOUSE', 'Choose one of your own houses.');
   }

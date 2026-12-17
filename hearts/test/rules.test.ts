@@ -208,7 +208,12 @@ describe('scoring', () => {
         { type: 'ROUND_STARTED', round: 2 },
       ])
       .expectState({ round: 2, scores: { ana: 11, boris: 2, ceca: 19, dejan: 4 } })
-      .expectState({ heartsBroken: false, lastTrick: null, trick: [], passes: {} })
+      .expectState({ heartsBroken: false, trick: [], passes: {} })
+      // Players can still see how the round ended.
+      .expectView('ana', {
+        lastTrick: { winner: 'ceca' },
+        lastRound: { points: { ana: 10, boris: 0, ceca: 16, dejan: 0 }, moonShooter: null },
+      })
       .expectActive(...PLAYERS)
       .expectResult(null);
   });
@@ -246,8 +251,13 @@ describe('scoring', () => {
 });
 
 /** Returns the cards in other hands, without those that the player passed on and still knows. */
-function getHiddenCards({ hands, passes, phase }: State, playerId: PlayerId): PlayingCard[] {
-  const known = phase.name === 'PLAY' ? (passes[playerId] ?? []) : [];
+function getHiddenCards(
+  { hands, passes, phase, lastTrick }: State,
+  playerId: PlayerId,
+): PlayingCard[] {
+  // The last trick can be from the previous round, so its cards can be hidden again.
+  const known = (lastTrick?.cards ?? []).map(({ card }) => card);
+  if (phase.name === 'PLAY') known.push(...(passes[playerId] ?? []));
   return Object.keys(hands)
     .filter((owner) => owner !== playerId)
     .flatMap((owner) => hands[owner] ?? [])
@@ -256,7 +266,9 @@ function getHiddenCards({ hands, passes, phase }: State, playerId: PlayerId): Pl
 
 /** Deals the hidden cards again. The two of clubs stays, because its owner leads the first trick. */
 function changeHiddenCards(state: State, playerId: PlayerId, random: Random): State {
-  const hidden = getHiddenCards(state, playerId).filter((card): boolean => card !== '2C');
+  const hidden = getHiddenCards({ ...state, lastTrick: null }, playerId).filter(
+    (card): boolean => card !== '2C',
+  );
   const shuffled = random.shuffle(hidden);
   const replacement = new Map(hidden.map((card, index) => [card, shuffled[index] ?? card]));
   const hands = Object.fromEntries(
