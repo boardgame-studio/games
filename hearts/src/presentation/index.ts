@@ -1,6 +1,6 @@
 import type { PlayerId } from '@boardgame-studio/game-sdk';
 import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
-import { CARD_BACK, getCardFace, getCardName } from '@boardgame-studio/playing-cards/presentation';
+import { fanOfBacks, getCardFace, getCardName } from '@boardgame-studio/playing-cards/presentation';
 import {
   findNode,
   getScreenSize,
@@ -53,6 +53,7 @@ const playerLayout = createFreeformLayout(
   { width: 130, height: 130 },
 );
 const table = { x: -290, y: -320, width: 580, height: 465 };
+const HAND_ROTATION = { left: 90, top: 180, right: -90 } as const;
 
 /** Cards have the round in their ID, because each card comes back after the next deal. */
 const cardId = (round: number, card: PlayingCard) => `card-${round}-${card}`;
@@ -73,10 +74,26 @@ function buildPlayer(input: Input, id: PlayerId): WorldNode[] {
   const key = `player-${view.players.indexOf(id)}`;
   const count = view.hands[id]?.count ?? 0;
   const name = markWinner(names[id] ?? id, id, input.result);
+  // A fan on the side is upright, so the text goes below it.
+  const isSide = seat !== 'top';
+  const top = isSide ? 100 : 58;
+  const badge = isSide ? { x: 44, y: -88 } : { x: 98, y: -30 };
   const lines = [
-    { key: 'name', text: name, y: 58, size: 20, weight: 'bold' },
-    { key: 'score', text: countPoints(view.scores[id] ?? 0), y: 82, size: 17, weight: 'normal' },
-    { key: 'round', text: `+${view.roundPoints[id] ?? 0} now`, y: 104, size: 17, weight: 'normal' },
+    { key: 'name', text: name, y: top, size: 20, weight: 'bold' },
+    {
+      key: 'score',
+      text: countPoints(view.scores[id] ?? 0),
+      y: top + 24,
+      size: 17,
+      weight: 'normal',
+    },
+    {
+      key: 'round',
+      text: `+${view.roundPoints[id] ?? 0} now`,
+      y: top + 46,
+      size: 17,
+      weight: 'normal',
+    },
   ] as const;
   return [
     {
@@ -87,27 +104,23 @@ function buildPlayer(input: Input, id: PlayerId): WorldNode[] {
       opacity: view.activePlayers.includes(id) || input.result ? 1 : 0.65,
       children: [
         {
-          kind: 'card',
+          kind: 'group',
           id: `${key}-cards`,
-          width: 60,
-          height: 84,
-          face: null,
-          back: CARD_BACK,
-          visible: count > 0,
+          // The cards face the middle of the table.
+          rotation: HAND_ROTATION[seat],
+          children: fanOfBacks(`${key}-back`, count, { width: 50, height: 70, spread: 9 }),
         },
         {
           kind: 'shape',
           id: `${key}-badge`,
-          x: 30,
-          y: -34,
+          ...badge,
           form: { type: 'circle', radius: 16 },
           fill: COLORS.text,
         },
         {
           kind: 'text',
           id: `${key}-count`,
-          x: 30,
-          y: -34,
+          ...badge,
           text: `${count}`,
           size: 17,
           weight: 'bold',

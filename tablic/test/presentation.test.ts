@@ -40,8 +40,14 @@ const offered = (shown: ReturnType<typeof show>) =>
   listOfferedIntents(shown.model).map(({ nodeId }) => nodeId);
 
 describe('the picture', () => {
-  it.each([false, true])('always has room for the cards (wide: %s)', (isWide) => {
-    const { table } = getLayout(isWide);
+  it.each([
+    [false, 2],
+    [false, 3],
+    [false, 4],
+    [true, 2],
+    [true, 4],
+  ])('always has room for the cards (wide: %s, %i players)', (isWide, players) => {
+    const { middle: table } = getLayout(isWide, players);
     for (let count = 1; count <= 40; count++) {
       const { places, width, height } = fitCards(count, table);
       expect(places).toHaveLength(count);
@@ -88,6 +94,44 @@ describe('the picture', () => {
     });
     expect(findNode(next, 'last-play')).toMatchObject({
       text: 'Ana played the King of diamonds and took nothing',
+    });
+  });
+
+  it('plays in front of the player, and moves a finished take to the pile', () => {
+    const match = start(['7S', '3D'], ['TD', '2S']);
+    match.play({ type: 'PLAY_CARD', card: 'TD' });
+    const choosing = show(match);
+    const { seats } = getLayout(false, 2);
+    expect(findNode(choosing.model, 'card-1-TD')).toMatchObject(seats[0]?.play ?? {});
+
+    match.play({ type: 'TAKE', cards: ['3D', '7S'] });
+    const { input, model: next } = show(match);
+    for (const card of ['TD', '3D', '7S']) expect(findNode(next, `card-1-${card}`)).toBeNull();
+    expect(findNode(next, 'pile-0')).toMatchObject({ label: 'Ana: 3 cards taken, 1 tabla' });
+    expect(findNode(next, 'last-play')).toMatchObject({
+      text: 'Ana played the 10 of diamonds and took 2 cards. Tabla!',
+    });
+    const effect = adapter.mapEvents?.(match.events, { previous: choosing.model, next, input });
+    const { effects } = scheduleEffects(effect ?? { kind: 'sequence', effects: [] });
+    for (const card of ['TD', '3D', '7S']) {
+      expect(effects.map((scheduled) => scheduled.effect)).toContainEqual({
+        kind: 'move',
+        nodeId: `card-1-${card}`,
+        to: 'pile-0',
+      });
+    }
+    expect(effects.map((scheduled) => scheduled.effect)).toContainEqual(
+      expect.objectContaining({ kind: 'highlight', nodeId: 'pile-0' }),
+    );
+  });
+
+  it('shows the hand of another player as a fan of backs', () => {
+    const { model } = show(start(['7S'], ['TD', '2S']));
+    const backs = ['player-1-back-0', 'player-1-back-1'].map((id) => findNode(model, id));
+    expect(backs).toMatchObject([{ face: null }, { face: null }]);
+    expect(findNode(model, 'player-1-back-2')).toBeNull();
+    expect(findNode(model, 'player-1')).toMatchObject({
+      label: 'Boris: 2 cards in hand, 0 points',
     });
   });
 
