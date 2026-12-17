@@ -11,10 +11,16 @@
     "./rules": {
       "types": "./dist/rules/index.d.ts",
       "default": "./dist/rules/index.js"
+    },
+    "./presentation": {
+      "types": "./dist/presentation/index.d.ts",
+      "default": "./dist/presentation/index.js"
     }
   },
   "dependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*"
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/presentation-contract": "workspace:*",
+    "@boardgame-studio/presentation-sdk": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/testkit": "workspace:*"

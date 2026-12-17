@@ -4,5 +4,6 @@
   "description": "Place three marks in a row before your opponent does.",
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
+  "presentation": "src/presentation/index.ts",
   "tags": ["abstract", "grid"]
 }
