@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "name": "Tic-tac-toe",
+  "description": "Place three marks in a row before your opponent does.",
+  "platform": "^0.0.0",
+  "rules": "src/rules/index.ts",
+  "tags": ["abstract", "grid"]
+}
