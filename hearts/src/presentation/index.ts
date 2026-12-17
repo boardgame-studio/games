@@ -47,10 +47,10 @@ const trickLayout = createFreeformLayout(
   TRICK_CARD,
 );
 const playerLayout = createFreeformLayout(
-  { left: { x: -220, y: -20 }, top: { x: 0, y: -235 }, right: { x: 220, y: -20 } },
+  { left: { x: -220, y: -20 }, top: { x: 0, y: -262 }, right: { x: 220, y: -20 } },
   { width: 130, height: 130 },
 );
-const table = { x: -290, y: -305, width: 580, height: 450 };
+const table = { x: -290, y: -320, width: 580, height: 465 };
 
 /** Cards have the round in their ID, because each card comes back after the next deal. */
 const cardId = (round: number, card: PlayingCard) => `card-${round}-${card}`;
