@@ -6,6 +6,7 @@ import {
   dealCards,
   defineGame,
   finishPhaseFor,
+  getPlayerAfter,
   isPhaseFinished,
   rankOf,
   RANKS,
@@ -64,8 +65,9 @@ export interface State {
   /** The cards that each player chose to pass in this round. */
   readonly passes: Hands<PlayingCard>;
   readonly trick: readonly PlayedCard[];
-  /** The previous trick of this round. */
+  /** It stays until the next trick is finished, also after a new deal. */
   readonly lastTrick: FinishedTrick | null;
+  readonly lastRound: FinishedRound | null;
   readonly heartsBroken: boolean;
   /** The cards that each player took in this round. */
   readonly taken: Hands<PlayingCard>;
@@ -75,6 +77,13 @@ export interface State {
 export interface FinishedTrick {
   readonly cards: readonly PlayedCard[];
   readonly winner: PlayerId;
+}
+
+export interface FinishedRound {
+  /** What each player got for the round. */
+  readonly points: Scores;
+  /** The player who took all points, if anybody did. */
+  readonly moonShooter: PlayerId | null;
 }
 
 export type Event =
@@ -89,12 +98,7 @@ export type Event =
     }
   | { readonly type: 'CARD_PLAYED'; readonly playerId: PlayerId; readonly card: PlayingCard }
   | { readonly type: 'TRICK_TAKEN'; readonly playerId: PlayerId; readonly points: number }
-  | {
-      readonly type: 'ROUND_SCORED';
-      /** What each player gets for this round. */
-      readonly points: Scores;
-      readonly moonShooter: PlayerId | null;
-    }
+  | (FinishedRound & { readonly type: 'ROUND_SCORED' })
   | { readonly type: 'ROUND_STARTED'; readonly round: number };
 
 export interface View {
@@ -116,6 +120,7 @@ export interface View {
   } | null;
   readonly trick: readonly PlayedCard[];
   readonly lastTrick: FinishedTrick | null;
+  readonly lastRound: FinishedRound | null;
   readonly heartsBroken: boolean;
   /** The points that each player took in this round so far. */
   readonly roundPoints: Scores;
@@ -124,13 +129,20 @@ export interface View {
 
 function setup({ players, options, random }: SetupContext<Options>): State {
   return startRound(
-    { players, target: options.target, scores: createScores(players), round: 1 },
+    {
+      players,
+      target: options.target,
+      scores: createScores(players),
+      round: 1,
+      lastTrick: null,
+      lastRound: null,
+    },
     random,
   );
 }
 
 function startRound(
-  match: Pick<State, 'players' | 'target' | 'scores' | 'round'>,
+  match: Pick<State, 'players' | 'target' | 'scores' | 'round' | 'lastTrick' | 'lastRound'>,
   random: Random,
 ): State {
   const { players, round } = match;
@@ -142,7 +154,6 @@ function startRound(
     hands,
     passes: {},
     trick: [],
-    lastTrick: null,
     heartsBroken: false,
     taken: mapHands(hands, () => []),
   };
@@ -219,8 +230,8 @@ function playCard(
   };
   const events: Event[] = [{ type: 'CARD_PLAYED', playerId, card: played }];
   if (trick.length < players.length) {
-    const following = players[(players.indexOf(playerId) + 1) % players.length] ?? '';
-    return accept({ ...next, phase: startPhase('PLAY', [following]) }, events);
+    const phase = startPhase('PLAY', [getPlayerAfter(players, playerId)]);
+    return accept({ ...next, phase }, events);
   }
 
   const winner = getTrickWinner(trick);
@@ -257,12 +268,14 @@ function finishRound(
     (total, playerId) => addScore(total, playerId, points[playerId] ?? 0),
     state.scores,
   );
-  const scored: Event = { type: 'ROUND_SCORED', points, moonShooter };
-  const finished = { ...state, scores };
+  const lastRound: FinishedRound = { points, moonShooter };
+  const scored: Event = { type: 'ROUND_SCORED', ...lastRound };
+  const finished: State = { ...state, scores, lastRound };
   if (getGameResult(finished)) return accept(finished, [...events, scored]);
 
+  const { target, lastTrick } = finished;
   const round = state.round + 1;
-  return accept(startRound({ ...finished, round }, random), [
+  return accept(startRound({ players, target, scores, round, lastTrick, lastRound }, random), [
     ...events,
     scored,
     { type: 'ROUND_STARTED', round },
@@ -288,6 +301,7 @@ function getPlayerView(state: State, playerId: PlayerId): View {
     received: phase.name === 'PLAY' && received ? { from, cards: received } : null,
     trick,
     lastTrick,
+    lastRound: state.lastRound,
     heartsBroken,
     roundPoints: getRoundPoints(state),
     scores,
@@ -337,11 +351,11 @@ function getPassOffset(round: number): number {
 }
 
 function getPassTarget(players: readonly PlayerId[], round: number, from: PlayerId): PlayerId {
-  return players[(players.indexOf(from) + getPassOffset(round)) % players.length] ?? '';
+  return getPlayerAfter(players, from, getPassOffset(round));
 }
 
 function getPassSource(players: readonly PlayerId[], round: number, to: PlayerId): PlayerId {
-  return players.find((from) => getPassTarget(players, round, from) === to) ?? '';
+  return getPlayerAfter(players, to, -getPassOffset(round));
 }
 
 const ORDER = createPlayingCards();
