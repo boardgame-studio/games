@@ -2,6 +2,7 @@ import { parallel, sequence, type WorldNode } from '@boardgame-studio/presentati
 import {
   createSquareLayout,
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -122,7 +123,7 @@ const adapter: GamePresentationAdapter<View, Command, MarkPlaced, null> = {
                 children: view.players.map((id, seat) => ({
                   kind: 'text',
                   id: `player-${seat}`,
-                  text: `${MARKS[seat] ?? ''}  ${names[id] ?? id}`,
+                  text: `${MARKS[seat] ?? ''}  ${markWinner(names[id] ?? id, id, input.result)}`,
                   size: 16,
                   color: COLORS.marks[seat] ?? COLORS.text,
                   opacity: view.activePlayer === id || view.activePlayer === null ? 1 : 0.5,

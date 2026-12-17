@@ -18,6 +18,7 @@ import {
 import {
   createFreeformLayout,
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -71,7 +72,7 @@ function buildPlayer(input: Input, id: PlayerId): WorldNode[] {
   if (seat === 'bottom') return [];
   const key = `player-${view.players.indexOf(id)}`;
   const count = view.hands[id]?.count ?? 0;
-  const name = names[id] ?? id;
+  const name = markWinner(names[id] ?? id, id, input.result);
   const lines = [
     { key: 'name', text: name, y: 58, size: 20, weight: 'bold' },
     { key: 'score', text: countPoints(view.scores[id] ?? 0), y: 82, size: 17, weight: 'normal' },

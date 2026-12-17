@@ -10,6 +10,7 @@ import {
 } from '@boardgame-studio/presentation-contract';
 import {
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -103,7 +104,7 @@ function buildBoard(): WorldNode[] {
   ];
 }
 
-function buildPlayer({ view, names }: Input, playerId: PlayerId): WorldNode {
+function buildPlayer({ view, names, result }: Input, playerId: PlayerId): WorldNode {
   const seat = getSeat(view.players, playerId);
   const place = view.finished.indexOf(playerId);
   const isActive = view.activePlayer === playerId;
@@ -111,7 +112,7 @@ function buildPlayer({ view, names }: Input, playerId: PlayerId): WorldNode {
     kind: 'text',
     id: `name-${seat}`,
     ...(yards[seat]?.name ?? center),
-    text: `${names[playerId] ?? playerId}${place === -1 ? '' : `, ${PLACES[place] ?? ''}`}`,
+    text: `${markWinner(names[playerId] ?? playerId, playerId, result)}${place === -1 || result?.winners.includes(playerId) ? '' : `, ${PLACES[place] ?? ''}`}`,
     size: 22,
     maxWidth: 3.8 * CELL,
     weight: isActive ? 'bold' : 'normal',

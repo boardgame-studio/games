@@ -17,6 +17,7 @@ import {
 } from '@boardgame-studio/presentation-contract';
 import {
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -76,7 +77,7 @@ function buildPlayers(input: Input): WorldNode[] {
     const cards = view.hands[id]?.count ?? 0;
     const team = teamOf(view, id);
     const isPartner = getTeam(view.players, id) === getTeam(view.players, playerId);
-    const name = `${names[id] ?? id}${isPartner ? ' (partner)' : ''}`;
+    const name = markWinner(`${names[id] ?? id}${isPartner ? ' (partner)' : ''}`, id, result);
     const score = count(team?.score ?? 0, 'point');
     return {
       kind: 'group',

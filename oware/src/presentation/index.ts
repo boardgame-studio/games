@@ -11,6 +11,7 @@ import {
 import {
   createSquareLayout,
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -47,6 +48,7 @@ const COLORS = {
   seed: '#dfe3d0',
   seedEdge: '#8f947f',
   text: '#fdf6e9',
+  winner: '#f7c948',
 } as const;
 
 /** On a narrow screen the board stands upright, so that the houses are large enough for a finger. */
@@ -148,7 +150,7 @@ function buildStore(input: Input, owner: string): WorldNode {
     kind: 'group',
     id: `store-${view.players.indexOf(owner)}`,
     ...turn(input, { x: isOwn ? width + center : -center, y: height / 2 }),
-    label: `${names[owner] ?? owner} captured ${view.captured[owner] ?? 0} seeds`,
+    label: `${markWinner(names[owner] ?? owner, owner, input.result)} captured ${view.captured[owner] ?? 0} seeds`,
     children: [
       {
         kind: 'shape',
@@ -159,6 +161,10 @@ function buildStore(input: Input, owner: string): WorldNode {
           radius: STORE_WIDTH / 2,
         },
         fill: COLORS.house,
+        // The store of the winner has a gold edge.
+        ...(input.result?.winners.includes(owner) && {
+          stroke: { color: COLORS.winner, width: 6 },
+        }),
       },
       {
         kind: 'text',
