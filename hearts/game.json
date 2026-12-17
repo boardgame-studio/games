@@ -4,5 +4,8 @@
   "description": "Avoid hearts and the queen of spades, or take them all.",
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
-  "tags": ["cards", "trick-taking", "hidden-information"]
+  "presentation": "src/presentation/index.ts",
+  "assets": "assets",
+  "capabilities": ["hidden-information", "randomness", "simultaneous-turns"],
+  "tags": ["cards", "trick-taking"]
 }

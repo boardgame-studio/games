@@ -4,5 +4,15 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "references": [{ "path": "../../game-sdk" }]
+  "references": [
+    {
+      "path": "../../game-sdk"
+    },
+    {
+      "path": "../../presentation-contract"
+    },
+    {
+      "path": "../../presentation-sdk"
+    }
+  ]
 }
