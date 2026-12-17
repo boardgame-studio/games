@@ -20,6 +20,7 @@ import {
   needsSix,
   PIECES,
   YARD,
+  type Duties,
   type Position,
   type Steps,
 } from './board.js';
@@ -45,6 +46,10 @@ const optionsSchema = z.object({
     .boolean()
     .default(false)
     .describe('One piece of each player starts on the track.'),
+  mustEnter: z
+    .boolean()
+    .default(true)
+    .describe('A six must bring in a piece while pieces wait in the yard.'),
   mustCapture: z.boolean().default(false).describe('A player who can capture a piece must do it.'),
 });
 export type Options = z.infer<typeof optionsSchema>;
@@ -61,9 +66,8 @@ const commandSchema = z.discriminatedUnion('type', [
 ]);
 export type Command = z.infer<typeof commandSchema>;
 
-export interface State extends Position {
+export interface State extends Position, Duties {
   readonly threeRolls: boolean;
-  readonly mustCapture: boolean;
   readonly current: PlayerId;
   /** The number that the current player must use now, or `null` before the roll. */
   readonly roll: number | null;
@@ -101,7 +105,7 @@ export interface View extends State {
 }
 
 function setup({ players, options, random }: SetupContext<Options>): State {
-  const { threeRolls, startWithPiece, mustCapture } = options;
+  const { threeRolls, startWithPiece, mustEnter, mustCapture } = options;
   const own = Array.from({ length: PIECES }, (_item, piece) =>
     startWithPiece && piece === 0 ? 0 : YARD,
   );
@@ -110,6 +114,7 @@ function setup({ players, options, random }: SetupContext<Options>): State {
       players,
       pieces: Object.fromEntries(players.map((playerId) => [playerId, own])),
       threeRolls,
+      mustEnter,
       mustCapture,
       lastRoll: null,
       finished: [],
