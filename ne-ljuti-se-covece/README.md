@@ -1,6 +1,6 @@
 # Ne ljuti se čoveče
 
-A race game with a die for two to four players. It is also known as "Mensch ärgere Dich nicht", and it is similar to Ludo. This version follows the [rules of Schmidt Spiele](https://www.schmidtspiele.de/files/Produkte/4/49020%20-%20Standardausgabe/49020_49021_Mensch_aergere_Dich_nicht_DE.pdf), with three options.
+A race game with a die for two to four players. It is also known as "Mensch ärgere Dich nicht", and it is similar to Ludo. This version follows the [rules of Schmidt Spiele](https://www.schmidtspiele.de/files/Produkte/4/49020%20-%20Standardausgabe/49020_49021_Mensch_aergere_Dich_nicht_DE.pdf), with four options.
 
 ## Board
 
@@ -11,7 +11,7 @@ The rules count the place of a piece from the start field of its owner: 0 to 39 
 ## Rules
 
 1. **Rolling.** A random player begins. A player rolls the die and moves one piece by this number. When no piece can move, the turn ends.
-2. **Entering.** A six brings a piece from the yard to the start field. The player must do this while pieces wait in the yard.
+2. **Entering.** A six brings a piece from the yard to the start field. The player must do this while pieces wait in the yard, unless the option `mustEnter` is off.
 3. **Leaving the start field.** While pieces wait in the yard, a piece on the start field must move before all others.
 4. **Capturing.** A piece that lands on a piece of another player sends it back to its yard. Pieces jump over others. Two pieces of one player cannot be on the same field.
 5. **Another roll.** After a six and its move, the player rolls again. Without a possible move, the turn ends also after a six.
@@ -22,8 +22,11 @@ When a piece on the start field cannot move with a six, because another piece of
 
 ## Options
 
-| Option           | Default | What it does                                                                                       |
-| ---------------- | ------- | -------------------------------------------------------------------------------------------------- |
-| `threeRolls`     | on      | A player who can move no piece without a six rolls up to three times. An official variant          |
-| `startWithPiece` | off     | One piece of each player starts on the start field. The official rules always do this              |
-| `mustCapture`    | off     | A player who can capture must do it, unless a piece must enter or leave the start field. A variant |
+| Option           | Default | What it does                                                                                                                                                       |
+| ---------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `threeRolls`     | on      | A player who can move no piece without a six rolls up to three times. An official variant                                                                          |
+| `startWithPiece` | off     | One piece of each player starts on the start field. The official rules always do this                                                                              |
+| `mustEnter`      | on      | A six must bring in a piece, and the start field must become free for the next one. Without it, the player can move any piece. The sources do not agree, see below |
+| `mustCapture`    | off     | A player who can capture must do it, unless a piece must enter or leave the start field. A variant                                                                 |
+
+Schmidt Spiele says that a six must bring in a piece. Many people play that the player can choose, as [drustvene-igre.com](https://www.drustvene-igre.com/ne-ljuti-se-covece/) describes. The start field has to become free only to make room for the next piece, so the same option controls both rules.

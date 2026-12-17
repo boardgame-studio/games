@@ -58,6 +58,13 @@ export function findCapture(
   return null;
 }
 
+/** What a player must do when it is possible. */
+export interface Duties {
+  /** Bring in a piece with a six, and clear the start field for the next one. */
+  readonly mustEnter: boolean;
+  readonly mustCapture: boolean;
+}
+
 export interface Problem {
   readonly code: string;
   readonly message: string;
@@ -69,7 +76,7 @@ export interface Problem {
  * The rules and the list of available actions both use it, so they always agree.
  */
 export function findProblem(
-  position: Position & { readonly mustCapture: boolean },
+  position: Position & Duties,
   playerId: PlayerId,
   piece: number,
   roll: number,
@@ -90,7 +97,7 @@ export function findProblem(
     return { code: 'OWN_PIECE', message: 'Another piece of yours is already there.' };
   }
 
-  if (own.includes(YARD)) {
+  if (position.mustEnter && own.includes(YARD)) {
     // The only pieces that can come to the start field are in the yard.
     if (canMove(YARD)) {
       return steps === YARD
@@ -116,7 +123,7 @@ export function findProblem(
 
 /** Returns the pieces that the player may move now. */
 export function getMovablePieces(
-  position: Position & { readonly mustCapture: boolean },
+  position: Position & Duties,
   playerId: PlayerId,
   roll: number,
 ): number[] {

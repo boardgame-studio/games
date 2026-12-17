@@ -133,6 +133,22 @@ describe('a six', () => {
     startWith({ ana: [0, 6, -1, -1] }, 6).expectActions('ana', [move(1)]);
   });
 
+  it('leaves the choice to the player without the duty to enter', () => {
+    startWith({ ana: [7, -1, -1, 0] }, 6, { mustEnter: false })
+      .expectActions('ana', [move(0), move(3)])
+      .expectRefused('ana', move(1), 'OWN_PIECE');
+    startWith({ ana: [7, -1, -1, 12] }, 6, { mustEnter: false })
+      .expectActions('ana', [0, 1, 2, 3].map(move))
+      .play(move(0))
+      .expectState({ pieces: { ana: [13, -1, -1, 12] }, roll: null })
+      .expectActive('ana');
+    // The start field can stay occupied too.
+    startWith({ ana: [0, 9, -1, 12] }, 2, { mustEnter: false }).expectActions(
+      'ana',
+      [0, 1, 3].map(move),
+    );
+  });
+
   it('is the only way out of the yard', () => {
     startWith({ ana: [3, -1, -1, -1] }, 5).expectRefused('ana', move(1), 'NEEDS_SIX');
   });
@@ -249,8 +265,9 @@ describe('ne ljuti se čoveče', () => {
   };
 
   it.each([
-    { threeRolls: true, startWithPiece: false, mustCapture: false },
-    { threeRolls: false, startWithPiece: true, mustCapture: true },
+    { threeRolls: true, startWithPiece: false, mustEnter: true, mustCapture: false },
+    { threeRolls: false, startWithPiece: true, mustEnter: true, mustCapture: true },
+    { threeRolls: true, startWithPiece: false, mustEnter: false, mustCapture: true },
   ])('keeps the rules of the platform with %o', { timeout: 60_000 }, (options) => {
     checkGame(game, { matches: 6, options, invariants });
   });
