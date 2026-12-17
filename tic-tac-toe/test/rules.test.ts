@@ -1,5 +1,5 @@
-import { createRandom, isJsonValue, parseManifest } from '@boardgame-studio/game-sdk';
-import { createTestMatch } from '@boardgame-studio/testkit';
+import { createRandom, parseManifest } from '@boardgame-studio/game-sdk';
+import { checkGame, createTestMatch } from '@boardgame-studio/testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../game.json' with { type: 'json' };
 import game, { type Command, type State } from '../src/rules/index.js';
@@ -92,8 +92,16 @@ describe('tic-tac-toe', () => {
     expect(outcomes).toEqual({ ana: 131184, boris: 77904, draw: 46080 });
   });
 
-  it('keeps its views in plain JSON', () => {
-    expect(isJsonValue(play(0, 4).view('ana'))).toBe(true);
+  it('keeps the rules of the platform', () => {
+    checkGame(game, {
+      matches: 100,
+      invariants: {
+        'the first player is at most one mark ahead': ({ board, players: [first, second] }) => {
+          const count = (player?: string) => board.filter((owner) => owner === player).length;
+          return [0, 1].includes(count(first) - count(second));
+        },
+      },
+    });
   });
 
   it('has a valid manifest', () => {
