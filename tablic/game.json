@@ -5,7 +5,7 @@
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
   "presentation": "src/presentation/index.ts",
-  "assets": "assets",
+  "plugins": ["@boardgame-studio/playing-cards"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "fishing", "teams"]
 }

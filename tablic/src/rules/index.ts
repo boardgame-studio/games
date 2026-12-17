@@ -1,6 +1,5 @@
 import {
   accept,
-  createPlayingCards,
   dealCards,
   defineGame,
   drawCards,
@@ -15,11 +14,11 @@ import {
   type Hands,
   type HandView,
   type PlayerId,
-  type PlayingCard,
   type Random,
   type SetupContext,
   type TransitionResult,
 } from '@boardgame-studio/game-sdk';
+import { createPlayingCards, type PlayingCard } from '@boardgame-studio/playing-cards/rules';
 import { addsUpTo, findSets, getCardPoints, getValue } from './cards.js';
 
 export { getValue } from './cards.js';

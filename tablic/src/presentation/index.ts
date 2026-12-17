@@ -1,4 +1,6 @@
-import type { PlayerId, PlayingCard } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import { CARD_BACK, getCardFace, getCardName } from '@boardgame-studio/playing-cards/presentation';
 import {
   findNode,
   getScreenSize,
@@ -26,7 +28,6 @@ import {
   type TeamScore,
   type View,
 } from '../rules/index.js';
-import { getCardName, getFace } from './cards.js';
 import { fitCards, getLayout } from './layout.js';
 
 /** The cards on the table that the player wants to take together. */
@@ -40,7 +41,6 @@ const COLORS = {
   dark: '#1f2933',
   marked: '#f7c948',
   played: '#7fc4e8',
-  back: '#7b2d3b',
 } as const;
 
 /** Cards have the deal in their ID, because each card comes back after the next deal. */
@@ -92,7 +92,7 @@ function buildPlayers(input: Input): WorldNode[] {
           width: 56,
           height: 78,
           face: null,
-          back: { asset: 'card-back', color: COLORS.back },
+          back: CARD_BACK,
           visible: cards > 0,
         },
         {
@@ -148,7 +148,7 @@ function buildTable(input: Input): WorldNode[] {
       label: getCardName(card),
       ...places[index],
       ...size,
-      face: getFace(card),
+      face: getCardFace(card),
       opacity: open.length > 0 && !isUsable ? 0.45 : 1,
       ...(color ? { outline: { color, width: 5 } } : {}),
       ...(isUsable ? { interaction: { select: { selected: isMarked } } } : {}),
@@ -170,7 +170,7 @@ function buildPlay(input: Input): WorldNode[] {
         id: cardId(deal, card),
         ...places[0],
         ...size,
-        face: getFace(card),
+        face: getCardFace(card),
         opacity: 0.6,
       },
     ];
@@ -185,7 +185,7 @@ function buildPlay(input: Input): WorldNode[] {
     label: `${getCardName(card)}, ${index === 0 ? 'played' : 'taken'} by ${name}`,
     ...places[index],
     ...size,
-    face: getFace(card),
+    face: getCardFace(card),
     ...(index === 0 ? { outline: { color: COLORS.played, width: 5 } } : {}),
   }));
 }
@@ -211,7 +211,7 @@ function buildHand(input: Input): { readonly node: ContainerNode; readonly heigh
         id: cardId(view.deal, card),
         label: getCardName(card),
         ...size,
-        face: getFace(card),
+        face: getCardFace(card),
         ...(canPlay ? { interaction: { activate: true } } : {}),
       })),
     },

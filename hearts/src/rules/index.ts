@@ -1,20 +1,16 @@
 import {
   accept,
   addScore,
-  createPlayingCards,
   createScores,
   dealCards,
   defineGame,
   finishPhaseFor,
   getPlayerAfter,
   isPhaseFinished,
-  rankOf,
-  RANKS,
   reject,
   removeCards,
   resultFromScores,
   startPhase,
-  suitOf,
   viewHands,
   z,
   type CommandContext,
@@ -23,12 +19,18 @@ import {
   type HandView,
   type Phase,
   type PlayerId,
-  type PlayingCard,
   type Random,
   type Scores,
   type SetupContext,
   type TransitionResult,
 } from '@boardgame-studio/game-sdk';
+import {
+  createPlayingCards,
+  rankOf,
+  RANKS,
+  suitOf,
+  type PlayingCard,
+} from '@boardgame-studio/playing-cards/rules';
 import { findProblem, getPoints, type PlayedCard } from './cards.js';
 
 export type { PlayedCard } from './cards.js';

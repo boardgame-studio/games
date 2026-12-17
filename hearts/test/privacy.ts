@@ -1,4 +1,6 @@
-import type { PlayerId, PlayingCard, Random } from '@boardgame-studio/game-sdk';
+import type { PlayerId, Random } from '@boardgame-studio/game-sdk';
+import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import { shuffleHidden } from '@boardgame-studio/testkit';
 import type { State } from '../src/rules/index.js';
 
 /** Returns the cards in other hands, without those that the player passed on and still knows. */
@@ -20,12 +22,11 @@ export function changeHiddenCards(state: State, playerId: PlayerId, random: Rand
   const hidden = getHiddenCards({ ...state, lastTrick: null }, playerId).filter(
     (card): boolean => card !== '2C',
   );
-  const shuffled = random.shuffle(hidden);
-  const replacement = new Map(hidden.map((card, index) => [card, shuffled[index] ?? card]));
+  const exchange = shuffleHidden(hidden, random);
   const hands = Object.fromEntries(
     Object.entries(state.hands).map(([owner, hand]) => [
       owner,
-      owner === playerId ? hand : hand.map((card) => replacement.get(card) ?? card),
+      owner === playerId ? hand : exchange(hand),
     ]),
   );
   return { ...state, hands };

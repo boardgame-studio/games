@@ -1,4 +1,5 @@
-import { createPlayingCards, parseManifest, type PlayingCard } from '@boardgame-studio/game-sdk';
+import { parseManifest } from '@boardgame-studio/game-sdk';
+import { createPlayingCards, type PlayingCard } from '@boardgame-studio/playing-cards/rules';
 import { checkGame, createTestMatch } from '@boardgame-studio/testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../game.json' with { type: 'json' };

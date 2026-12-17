@@ -1,4 +1,4 @@
-import type { PlayingCard } from '@boardgame-studio/game-sdk';
+import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
 import {
   findNode,
   listOfferedIntents,

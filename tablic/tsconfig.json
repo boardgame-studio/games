@@ -13,6 +13,9 @@
     },
     {
       "path": "../../presentation-sdk"
+    },
+    {
+      "path": "../../plugins/playing-cards"
     }
   ]
 }

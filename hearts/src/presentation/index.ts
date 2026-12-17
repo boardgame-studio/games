@@ -1,4 +1,6 @@
-import type { PlayerId, PlayingCard } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import { CARD_BACK, getCardFace, getCardName } from '@boardgame-studio/playing-cards/presentation';
 import {
   findNode,
   getScreenSize,
@@ -20,7 +22,7 @@ import {
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
 import { PASS_SIZE, type Command, type Event, type View } from '../rules/index.js';
-import { getCardName, getFace, sortForHand } from './cards.js';
+import { sortForHand } from './cards.js';
 
 /** The cards that the player marked to pass. */
 export type Marked = readonly PlayingCard[];
@@ -31,7 +33,6 @@ const COLORS = {
   table: '#246148',
   text: '#f7f5ef',
   marked: '#f7c948',
-  back: '#7b2d3b',
 } as const;
 
 const TRICK_CARD = { width: 90, height: 126 };
@@ -90,7 +91,7 @@ function buildPlayer(input: Input, id: PlayerId): WorldNode[] {
           width: 60,
           height: 84,
           face: null,
-          back: { asset: 'card-back', color: COLORS.back },
+          back: CARD_BACK,
           visible: count > 0,
         },
         {
@@ -134,7 +135,7 @@ function buildTrick(input: Input): WorldNode[] {
     label: `${getCardName(card)}, played by ${input.names[owner] ?? owner}`,
     ...trickLayout.toWorld(getSeat(input, owner)),
     ...TRICK_CARD,
-    face: getFace(card),
+    face: getCardFace(card),
     ...(!isRunning && lastTrick?.winner === owner
       ? { outline: { color: COLORS.marked, width: 4 } }
       : {}),
@@ -145,7 +146,7 @@ function buildTrick(input: Input): WorldNode[] {
       id: cardId(round, pendingCommand.card),
       ...trickLayout.toWorld(getSeat(input, playerId)),
       ...TRICK_CARD,
-      face: getFace(pendingCommand.card),
+      face: getCardFace(pendingCommand.card),
       opacity: 0.6,
     });
   }
@@ -174,7 +175,7 @@ function buildHandCard(input: Input, card: PlayingCard, size: { width: number; h
     label: getCardName(card),
     ...size,
     y: isMarked ? -14 : 0,
-    face: getFace(card),
+    face: getCardFace(card),
     opacity: binding?.disabled && view.phase === 'PLAY' ? 0.55 : 1,
     ...(isMarked ? { outline: { color: COLORS.marked, width: 4 } } : {}),
     ...(binding ? { interaction: binding } : {}),

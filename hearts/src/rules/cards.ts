@@ -1,4 +1,5 @@
-import { suitOf, type PlayerId, type PlayingCard } from '@boardgame-studio/game-sdk';
+import { type PlayerId } from '@boardgame-studio/game-sdk';
+import { suitOf, type PlayingCard } from '@boardgame-studio/playing-cards/rules';
 
 export interface PlayedCard {
   readonly playerId: PlayerId;

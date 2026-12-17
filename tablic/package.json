@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/playing-cards": "workspace:*",
     "@boardgame-studio/presentation-contract": "workspace:*",
     "@boardgame-studio/presentation-sdk": "workspace:*"
   },
