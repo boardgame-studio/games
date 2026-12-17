@@ -15,5 +15,8 @@
   },
   "dependencies": {
     "@boardgame-studio/game-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/testkit": "workspace:*"
   }
 }

@@ -6,5 +6,15 @@
   },
   "include": [".", "../game.json"],
   "exclude": [".tsbuild"],
-  "references": [{ "path": ".." }, { "path": "../../../game-sdk" }]
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../game-sdk"
+    },
+    {
+      "path": "../../../testkit"
+    }
+  ]
 }
