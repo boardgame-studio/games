@@ -5,6 +5,7 @@ import {
   stagger,
   type Point,
   type PresentationEffect,
+  type Size,
   type WorldNode,
 } from '@boardgame-studio/presentation-contract';
 import {
@@ -48,13 +49,31 @@ const COLORS = {
   text: '#fdf6e9',
 } as const;
 
-/** Each player sees their own houses at the bottom, from left to right. */
-function getHousePosition({ view, playerId }: Input, house: number): Point {
+/** On a narrow screen the board stands upright, so that the houses are large enough for a finger. */
+const isUpright = ({ screen }: Input) => screen.height > screen.width;
+
+/** Turns a position clockwise for the upright board, so that the sowing direction stays the same. */
+function turn(input: Input, { x, y }: Point): Point {
+  return isUpright(input) ? { x: -y, y: x } : { x, y };
+}
+
+const turnSize = (input: Input, { width, height }: Size): Size =>
+  isUpright(input) ? { width: height, height: width } : { width, height };
+
+/**
+ * Each player sees their own houses at the bottom from left to right, or on an upright board on the
+ * left from top to bottom.
+ */
+function getHousePosition(input: Input, house: number): Point {
+  const { view, playerId } = input;
   const start = view.players.indexOf(playerId) * HOUSES_PER_PLAYER;
   const count = view.houses.length;
   const step = (house - start + count) % count;
-  return houses.toWorld(
-    step < HOUSES_PER_PLAYER ? { row: 1, column: step } : { row: 0, column: count - 1 - step },
+  return turn(
+    input,
+    houses.toWorld(
+      step < HOUSES_PER_PLAYER ? { row: 1, column: step } : { row: 0, column: count - 1 - step },
+    ),
   );
 }
 
@@ -91,8 +110,7 @@ function buildHouse(input: Input, house: number): WorldNode[] {
     {
       kind: 'text',
       id: `count-${house}`,
-      x,
-      y: owner === playerId ? height + NUMBERS / 2 : -NUMBERS / 2,
+      ...getNumberPosition(input, { x, y }, owner === playerId),
       text: `${count}`,
       size: 22,
       weight: 'bold',
@@ -115,20 +133,31 @@ function buildHouse(input: Input, house: number): WorldNode[] {
   ];
 }
 
-function buildStore({ view, playerId, names }: Input, owner: string): WorldNode {
+/** The number of seeds is outside of the house, next to the edge of the board. */
+function getNumberPosition(input: Input, { x, y }: Point, isOwn: boolean): Point {
+  const distance = (HOUSE_SIZE + NUMBERS) / 2;
+  if (isUpright(input)) return { x: x + (isOwn ? -distance : distance), y };
+  return { x, y: y + (isOwn ? distance : -distance) };
+}
+
+function buildStore(input: Input, owner: string): WorldNode {
+  const { view, playerId, names } = input;
   const isOwn = owner === playerId;
   const center = STORE_WIDTH / 2 + EDGE;
   return {
     kind: 'group',
     id: `store-${view.players.indexOf(owner)}`,
-    x: isOwn ? width + center : -center,
-    y: height / 2,
+    ...turn(input, { x: isOwn ? width + center : -center, y: height / 2 }),
     label: `${names[owner] ?? owner} captured ${view.captured[owner] ?? 0} seeds`,
     children: [
       {
         kind: 'shape',
         id: `store-${view.players.indexOf(owner)}-box`,
-        form: { type: 'rectangle', width: STORE_WIDTH, height, radius: STORE_WIDTH / 2 },
+        form: {
+          type: 'rectangle',
+          ...turnSize(input, { width: STORE_WIDTH, height }),
+          radius: STORE_WIDTH / 2,
+        },
         fill: COLORS.house,
       },
       {
@@ -211,18 +240,23 @@ const adapter: GamePresentationAdapter<View, Command, Event, null> = {
 
   buildScene(input) {
     const { view, screen } = input;
+    const middle = turn(input, {
+      x: board.x + board.width / 2,
+      y: board.y + board.height / 2,
+    });
+    const size = turnSize(input, board);
+    const bounds = { x: middle.x - size.width / 2, y: middle.y - size.height / 2, ...size };
     const edge = getScreenSize(screen) === 'compact' ? 8 : 24;
     return {
       world: {
         background: COLORS.background,
-        camera: { bounds: board, insets: { top: 60, right: edge, bottom: edge, left: edge } },
+        camera: { bounds, insets: { top: 60, right: edge, bottom: edge, left: edge } },
         children: [
           {
             kind: 'shape',
             id: 'board',
-            x: board.x + board.width / 2,
-            y: board.y + board.height / 2,
-            form: { type: 'rectangle', width: board.width, height: board.height, radius: 60 },
+            ...middle,
+            form: { type: 'rectangle', ...size, radius: 60 },
             fill: COLORS.board,
           },
           ...view.players.map((owner) => buildStore(input, owner)),

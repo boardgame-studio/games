@@ -12,7 +12,7 @@ import game, { type Command, type Event, type State, type View } from '../src/ru
 type Match = TestMatch<State, Command, Event, View, Record<string, never>, Event>;
 const sow = (house: number): Command => ({ type: 'SOW', house });
 
-function show(match: Match, playerId: string) {
+function show(match: Match, playerId: string, screen = { width: 1280, height: 720 }) {
   const input = {
     playerId,
     view: match.view(playerId),
@@ -22,7 +22,7 @@ function show(match: Match, playerId: string) {
     activePlayers: match.session.activePlayers,
     result: match.session.result,
     names: { ana: 'Ana', boris: 'Boris' },
-    screen: { width: 1280, height: 720 },
+    screen,
   };
   return { input, model: buildModel(adapter, input, match.session.revision) };
 }
@@ -69,6 +69,27 @@ describe('the oware adapter', () => {
       [50, 162],
       [610, 50],
     ]);
+  });
+
+  it('stands upright on a phone, with the same direction', () => {
+    const { model } = show(createTestMatch(game), 'ana', { width: 390, height: 844 });
+    const place = (id: string) => {
+      const { x, y } = findNode(model, id) ?? {};
+      return [x, y];
+    };
+    // From the top left to the bottom left, and then from the bottom right to the top right.
+    expect(['house-0', 'house-5', 'house-6', 'house-11'].map(place)).toEqual([
+      [-162, 50],
+      [-162, 610],
+      [-50, 610],
+      [-50, 50],
+    ]);
+    const { bounds, insets } = model.world.camera ?? {};
+    const scale = Math.min(
+      (390 - 16) / (bounds?.width ?? 0),
+      (844 - (insets?.top ?? 0) - 8) / (bounds?.height ?? 0),
+    );
+    expect(100 * scale).toBeGreaterThanOrEqual(44);
   });
 
   it('offers only houses that the player may sow', () => {
