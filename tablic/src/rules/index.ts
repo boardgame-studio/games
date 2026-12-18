@@ -33,7 +33,8 @@ const optionsSchema = z.object({
     .min(1)
     .max(1000)
     .default(101)
-    .describe('The match ends after a deal in which somebody has this many points.'),
+    .describe('The match ends after a deal in which somebody has this many points.')
+    .meta({ title: 'Points to end' }),
 });
 export type Options = z.infer<typeof optionsSchema>;
 

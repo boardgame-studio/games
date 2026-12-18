@@ -41,16 +41,23 @@ const optionsSchema = z.object({
   threeRolls: z
     .boolean()
     .default(true)
-    .describe('Roll up to three times when only a six can help.'),
+    .describe('Roll up to three times when only a six can help.')
+    .meta({ title: 'Three rolls' }),
   startWithPiece: z
     .boolean()
     .default(false)
-    .describe('One piece of each player starts on the track.'),
+    .describe('One piece of each player starts on the track.')
+    .meta({ title: 'Start with a piece' }),
   mustEnter: z
     .boolean()
     .default(true)
-    .describe('A six must bring in a piece while pieces wait in the yard.'),
-  mustCapture: z.boolean().default(false).describe('A player who can capture a piece must do it.'),
+    .describe('A six must bring in a piece while pieces wait in the yard.')
+    .meta({ title: 'Six must enter' }),
+  mustCapture: z
+    .boolean()
+    .default(false)
+    .describe('A player who can capture a piece must do it.')
+    .meta({ title: 'Capture is required' }),
 });
 export type Options = z.infer<typeof optionsSchema>;
 

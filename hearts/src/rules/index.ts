@@ -43,7 +43,7 @@ const PASS_OFFSETS = [1, 3, 2, 0] as const;
 
 const optionsSchema = z.object({
   /** The match ends after a round in which a player reaches this many points. */
-  target: z.int().min(1).max(1000).default(100),
+  target: z.int().min(1).max(1000).default(100).meta({ title: 'Points to end' }),
 });
 export type Options = z.infer<typeof optionsSchema>;
 
