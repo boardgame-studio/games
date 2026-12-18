@@ -1,0 +1,32 @@
+{
+  "name": "@boardgame-studio/example-gem-rivals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game for two players, with a board of tokens, jewel cards, and several steps in a turn",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./game.json": "./game.json",
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "default": "./dist/rules/index.js"
+    },
+    "./presentation": {
+      "types": "./dist/presentation/index.d.ts",
+      "default": "./dist/presentation/index.js"
+    },
+    "./agents": {
+      "types": "./dist/agents/index.d.ts",
+      "default": "./dist/agents/index.js"
+    }
+  },
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/presentation-contract": "workspace:*",
+    "@boardgame-studio/presentation-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/testkit": "workspace:*"
+  }
+}
