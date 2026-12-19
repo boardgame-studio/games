@@ -98,7 +98,8 @@ The fronts sit in a row, with your cards below them and the other player's cards
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `three-fronts`) holds the rules and the computer players, with their tests. `renderers/assets` holds the images. Two renderers show it:
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `three-fronts`) holds the rules and the computer players, with their tests. `renderers/assets` holds the images. Three renderers show it:
 
 - `renderers/scene` (package `three-fronts-scene`) is the "Table" renderer of the scene toolkit;
 - `renderers/dom` (package `three-fronts-dom`) is the "HTML" renderer, written by hand with the DOM kit. The fronts are columns, with the other commander's stacks above them and the player's own below. A card goes to a front by a drag, by a tap on the card and then on the front, or with the keys, and the "Face down" button plays it as a bluff. During an ability, the cards and fronts that can be chosen are marked, and the other choices are buttons under the status. Pointing at a card, or focusing it, shows its ability. The scores, the withdrawal table and the log are panels next to the table, or below it on a phone.
+- `renderers/pixi` (package `three-fronts-pixi`) is the "Pixi" renderer, drawn with Pixi through the Pixi kit. Everything stays on the table: the fronts with both strengths and the supplies, the points, and a panel with the withdrawal table, which shows what a withdrawal gives now. A card goes to a front by a tap on it and then on a lit front, or by a drag, and the "Face up" switch plays it as a bluff. Cards move, flip and appear with animations. Invisible buttons over the cards and fronts let the keys and screen readers play too.
