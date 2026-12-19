@@ -30,7 +30,7 @@ import {
   RANKS,
   suitOf,
   type PlayingCard,
-} from '@boardgame-studio/playing-cards/rules';
+} from '@boardgame-studio/plugin-playing-cards/core';
 import { findProblem, getPoints, type PlayedCard } from './cards.js';
 
 export type { PlayedCard } from './cards.js';

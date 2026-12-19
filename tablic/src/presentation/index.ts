@@ -1,11 +1,11 @@
 import type { PlayerId } from '@boardgame-studio/sdk';
-import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import type { PlayingCard } from '@boardgame-studio/plugin-playing-cards/core';
 import {
   CARD_BACK,
   fanOfBacks,
   getCardFace,
   getCardName,
-} from '@boardgame-studio/playing-cards/presentation';
+} from '@boardgame-studio/plugin-playing-cards/scene';
 import {
   findNode,
   getScreenSize,

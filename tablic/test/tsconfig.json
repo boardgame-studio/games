@@ -23,7 +23,7 @@
       "path": "../../../scene/sdk"
     },
     {
-      "path": "../../../plugins/playing-cards"
+      "path": "../../../../plugins/playing-cards"
     }
   ]
 }

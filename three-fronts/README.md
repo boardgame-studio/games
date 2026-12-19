@@ -84,7 +84,7 @@ The 3 of each front flips an uncovered card in an adjacent front. The original n
 ## Computer players
 
 - **easy** tries each move on one guess of the hidden cards and keeps the best for now. It withdraws when the battle looks clearly lost.
-- **medium** and **hard** search with ISMCTS (`@boardgame-studio/ismcts`): 300 and 1,500 quick battles before each move.
+- **medium** and **hard** search with ISMCTS (`@boardgame-studio/plugin-ismcts`): 300 and 1,500 quick battles before each move.
 
 In our tests, easy wins all 40 matches against a random player, medium wins 11 of 12 against easy, and hard wins 9 of 12 against easy.
 

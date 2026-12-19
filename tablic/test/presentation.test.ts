@@ -1,4 +1,4 @@
-import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import type { PlayingCard } from '@boardgame-studio/plugin-playing-cards/core';
 import { findNode, listOfferedIntents, scheduleEffects } from '@boardgame-studio/scene-contract';
 import { buildModel } from '@boardgame-studio/scene-sdk';
 import { checkPresentation, createTestMatch } from '@boardgame-studio/core-testkit';

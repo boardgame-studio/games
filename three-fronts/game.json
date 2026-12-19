@@ -7,7 +7,7 @@
   "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
   "agents": "src/agents/index.ts",
   "assets": "assets",
-  "plugins": ["@boardgame-studio/ismcts"],
+  "plugins": ["@boardgame-studio/plugin-ismcts"],
   "guides": [
     {
       "title": "Rules",

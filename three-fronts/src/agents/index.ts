@@ -5,7 +5,7 @@ import type {
   PlayerId,
   Random,
 } from '@boardgame-studio/sdk';
-import { createSearchAgent, type SearchModel } from '@boardgame-studio/ismcts/agents';
+import { createSearchAgent, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
 import game, {
   getFrontStrength,
   getWithdrawalPoints,

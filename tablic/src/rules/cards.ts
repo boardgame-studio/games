@@ -1,4 +1,4 @@
-import { rankOf, type PlayingCard, type Rank } from '@boardgame-studio/playing-cards/rules';
+import { rankOf, type PlayingCard, type Rank } from '@boardgame-studio/plugin-playing-cards/core';
 
 const PICTURES: Partial<Record<Rank, number>> = { T: 10, J: 12, Q: 13, K: 14 };
 const ACE_LOW = 1;

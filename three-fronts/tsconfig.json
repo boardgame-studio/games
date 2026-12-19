@@ -9,7 +9,7 @@
       "path": "../../sdk"
     },
     {
-      "path": "../../plugins/ismcts"
+      "path": "../../../plugins/ismcts"
     },
     {
       "path": "../../scene/contract"

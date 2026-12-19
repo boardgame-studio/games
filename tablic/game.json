@@ -5,7 +5,7 @@
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
   "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
-  "plugins": ["@boardgame-studio/playing-cards"],
+  "plugins": ["@boardgame-studio/plugin-playing-cards"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "fishing", "teams"]
 }

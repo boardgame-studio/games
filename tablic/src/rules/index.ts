@@ -18,7 +18,7 @@ import {
   type SetupContext,
   type TransitionResult,
 } from '@boardgame-studio/sdk';
-import { createPlayingCards, type PlayingCard } from '@boardgame-studio/playing-cards/rules';
+import { createPlayingCards, type PlayingCard } from '@boardgame-studio/plugin-playing-cards/core';
 import { addsUpTo, findSets, getCardPoints, getValue } from './cards.js';
 
 export { getValue } from './cards.js';

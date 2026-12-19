@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/ismcts": "workspace:*",
+    "@boardgame-studio/plugin-ismcts": "workspace:*",
     "@boardgame-studio/scene-contract": "workspace:*",
     "@boardgame-studio/scene-sdk": "workspace:*"
   },

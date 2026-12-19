@@ -4,7 +4,7 @@ import {
   suitOf,
   type PlayingCard,
   type Suit,
-} from '@boardgame-studio/playing-cards/rules';
+} from '@boardgame-studio/plugin-playing-cards/core';
 
 /** Black and red suits alternate, so that they are easy to tell apart in a hand. */
 const SUIT_ORDER: readonly Suit[] = ['C', 'D', 'S', 'H'];
