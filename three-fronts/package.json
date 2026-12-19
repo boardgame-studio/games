@@ -12,6 +12,10 @@
       "types": "./dist/rules/index.d.ts",
       "default": "./dist/rules/index.js"
     },
+    "./presentation": {
+      "types": "./dist/presentation/index.d.ts",
+      "default": "./dist/presentation/index.js"
+    },
     "./agents": {
       "types": "./dist/agents/index.d.ts",
       "default": "./dist/agents/index.js"
@@ -19,7 +23,9 @@
   },
   "dependencies": {
     "@boardgame-studio/game-sdk": "workspace:*",
-    "@boardgame-studio/ismcts": "workspace:*"
+    "@boardgame-studio/ismcts": "workspace:*",
+    "@boardgame-studio/presentation-contract": "workspace:*",
+    "@boardgame-studio/presentation-sdk": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/testkit": "workspace:*"

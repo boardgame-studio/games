@@ -570,7 +570,13 @@ function listStepActions(view: View, step: Step): Command[] {
         return item.uid !== step.source && isInstant(ability) && ability !== 'mimic';
       }).map(({ uid }) => ({ type: 'MIMIC', uid }));
     case 'disarm':
-      return view.unknown.map((id) => ({ type: 'NAME', card: id }));
+      // Any card of the battle may be named, so the list tells nothing.
+      return view.fronts.flatMap((table) =>
+        CARDS.filter((item) => item.front === table.front).map(({ id }) => ({
+          type: 'NAME' as const,
+          card: id,
+        })),
+      );
     case 'show':
       return view.hand.map((id) => ({ type: 'REVEAL', card: id }));
     case 'watch':

@@ -77,7 +77,7 @@ The 3 of each front flips an uncovered card in an adjacent front. The original n
 - An ability that asks for a choice becomes a step for the player who chooses. An optional ability offers "Skip". A step without a possible choice is skipped.
 - The Courier (Envoy) moves after every ability of the played card has resolved. Minefield (Blockade) destroys only played cards, not moved ones. Trade Route (Supply Lines) gives its supply before the ability of the played card.
 - A card that a player gives away with Exchange is known to both players from then on.
-- Disarm names a card whose place the player does not know.
+- Disarm may name any card of the battle, also one that the player can see. The list of choices then tells nothing.
 
 ## Computer players
 
@@ -85,3 +85,11 @@ The 3 of each front flips an uncovered card in an adjacent front. The original n
 - **medium** and **hard** search with ISMCTS (`@boardgame-studio/ismcts`): 300 and 1,500 quick battles before each move.
 
 In our tests, easy wins all 40 matches against a random player, medium wins 11 of 12 against easy, and hard wins 9 of 12 against easy.
+
+## The table
+
+The fronts sit in a row, with your cards below them and the other player's cards above them. A covered card shows only its top strip. Choose a card in your hand, and the fronts where it may go face up light up; "Face up" switches to face down. An ability asks for its choice in the line at the top, and lights the cards or fronts that you may choose. "Results" opens the table of battles, and "Withdraw" asks first and tells how many points the other player gets. On a phone on its side, the hand moves to the right.
+
+## Images
+
+`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/three-fronts/test/art.test.ts` draws the images again after a change of the cards or of `src/presentation/art.ts`.

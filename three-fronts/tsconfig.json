@@ -10,6 +10,12 @@
     },
     {
       "path": "../../plugins/ismcts"
+    },
+    {
+      "path": "../../presentation-contract"
+    },
+    {
+      "path": "../../presentation-sdk"
     }
   ]
 }
