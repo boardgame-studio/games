@@ -2,7 +2,7 @@ import { findNode, listOfferedIntents } from '@boardgame-studio/presentation-con
 import { buildModel } from '@boardgame-studio/presentation-sdk';
 import { checkPresentation } from '@boardgame-studio/testkit';
 import { describe, expect, it } from 'vitest';
-import adapter, { NOTHING, type Marked } from '../src/presentation/index.js';
+import adapter, { describeEvent, NOTHING, type Marked } from '../src/presentation/index.js';
 import game from '../src/rules/index.js';
 import { getHiddenCards, startWith } from './helpers.js';
 
@@ -94,6 +94,17 @@ describe('the picture', () => {
     expect(adapter.mapIntent({ type: 'activate', nodeId: 'name-market6' }, shown.input)).toEqual({
       command: { type: 'NAME', card: 'market-6' },
     });
+  });
+
+  it('writes the log of moves without secrets', () => {
+    const match = startWith({ hands: { ana: ['sky-6', 'sea-5'], boris: ['ground-6'] } });
+    match.send('ana', { type: 'IMPROVISE', card: 'sky-6', front: 1 });
+    const names = { names: { ana: 'Ana', boris: 'Boris' } };
+    const [played] = match.events;
+    if (!played) throw new Error('The card was not played.');
+    expect(describeEvent(played, names)).toBe('Ana played Squadron (Sky 6) face down in Ground');
+    const seen = game.getPlayerEvent(played, 'boris');
+    expect(seen && describeEvent(seen, names)).toBe('Ana played a card face down in Ground');
   });
 
   it('is enough to play complete matches, and shows no secrets', { timeout: 120_000 }, () => {

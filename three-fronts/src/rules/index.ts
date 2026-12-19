@@ -188,6 +188,8 @@ export type Event =
       readonly uid: number;
       readonly card: CardId | null;
       readonly front: number;
+      /** The name of the front, because the order changes between battles. */
+      readonly at: Front;
       readonly faceUp: boolean;
     }
   | {
@@ -208,6 +210,7 @@ export type Event =
       readonly owner: PlayerId;
       readonly uid: number;
       readonly front: number;
+      readonly at: Front;
     }
   | {
       readonly type: 'RETURNED';
@@ -222,6 +225,7 @@ export type Event =
       readonly type: 'SUPPLIED';
       readonly player: PlayerId;
       readonly front: number;
+      readonly at: Front;
       readonly count: number;
     }
   | {
@@ -615,6 +619,8 @@ interface Change {
   readonly random: Random;
 }
 
+const frontAt = (state: State, front: number): Front => state.fronts[front]?.front ?? 'sky';
+
 function setStack(
   state: State,
   front: number,
@@ -651,7 +657,7 @@ function addSupplies(change: Change, player: PlayerId, front: number, count: num
         : table,
     ),
   };
-  change.events.push({ type: 'SUPPLIED', player, front, count });
+  change.events.push({ type: 'SUPPLIED', player, front, at: frontAt(change.state, front), count });
 }
 
 function draw(change: Change): CardId | null {
@@ -844,7 +850,15 @@ function play(
     0,
   );
   putOnTop(change, player, front, { uid, card: id, faceUp });
-  change.events.push({ type: 'PLAYED', player, uid, card: id, front, faceUp });
+  change.events.push({
+    type: 'PLAYED',
+    player,
+    uid,
+    card: id,
+    front,
+    at: frontAt(change.state, front),
+    faceUp,
+  });
   if (reason === 'trade-route') addSupplies(change, opponent, front, 1);
 
   const { fronts, mode, players } = change.state;
@@ -1008,6 +1022,7 @@ function transition(
           owner: lifted.owner,
           uid: command.uid,
           front: command.front,
+          at: frontAt(change.state, command.front),
         });
       }
       break;
@@ -1040,6 +1055,7 @@ function transition(
             owner: lifted.owner,
             uid: step.courier,
             front: step.front,
+            at: frontAt(change.state, step.front),
           });
         }
       }
