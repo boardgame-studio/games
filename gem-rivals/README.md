@@ -36,6 +36,7 @@ The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.
 | `renderers/assets` |                     | The images, drawn by `renderers/shared`                            |
 | `renderers/scene`  | `gem-rivals-scene`  | The "Table" renderer                                               |
 | `renderers/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
+| `renderers/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                |
 
 The core knows no renderer. The shared package knows the rules, but no technology of pictures.
 
@@ -48,6 +49,13 @@ The core knows no renderer. The shared package knows the rules, but no technolog
   - drag a card or a deck to their own panel.
 
   Its browser tests use the renderer testkit, and play a whole match against the real rules.
+
+- **Pixi** (`renderers/pixi`): drawn with Pixi through the Pixi kit, with no scene toolkit. Players can:
+  - tap gems on the board and take them with a button, or drag a gem to their own panel to take it with the gems chosen so far;
+  - tap a card or a deck to buy or reserve it with a button;
+  - drag a card to their own panel to buy it, or to its reserved cards to reserve it.
+
+  Taken and paid gems and bought or reserved cards fly where they go. Both panels, with the points, tokens and bonuses, are always in sight. Its browser tests also play a whole match against the real rules.
 
 Choose one under **Renderer** in the Studio.
 
