@@ -437,6 +437,13 @@ export async function createTable(
     return sprite(`tokens/${token}`, rect, TOKEN_COLORS[token].fill);
   }
 
+  /**
+   * Texts kept between paints, by their words and style. A new text is measured and uploaded again,
+   * so the table reuses one that looks the same.
+   */
+  const spareTexts = new Map<string, Text[]>();
+  let drawnTexts: [key: string, node: Text][] = [];
+
   const text = (
     content: string,
     x: number,
@@ -448,19 +455,45 @@ export async function createTable(
       width,
     }: { fill?: string; weight?: '400' | '700'; width?: number } = {},
   ) => {
-    const node = new Text({
-      text: content,
-      style: {
-        fill,
-        fontSize: size,
-        fontWeight: weight,
-        fontFamily: 'system-ui, sans-serif',
-        ...(width ? { wordWrap: true, wordWrapWidth: width } : {}),
-      },
-    });
+    const key = JSON.stringify([content, size, fill, weight, width ?? 0]);
+    const node =
+      spareTexts.get(key)?.pop() ??
+      new Text({
+        text: content,
+        style: {
+          fill,
+          fontSize: size,
+          fontWeight: weight,
+          fontFamily: 'system-ui, sans-serif',
+          ...(width ? { wordWrap: true, wordWrapWidth: width } : {}),
+        },
+      });
     node.position.set(x, y);
+    node.anchor.set(0);
+    node.alpha = 1;
+    drawnTexts.push([key, node]);
     return node;
   };
+
+  /** Takes everything off the table. The texts become spare, and the rest is destroyed. */
+  function clearScene(): void {
+    const kept = new Set<Container>(drawnTexts.map(([, node]) => node));
+    for (const child of scene.removeChildren()) {
+      if (!kept.has(child)) child.destroy({ children: true });
+    }
+    for (const [key, node] of drawnTexts) {
+      const spare = spareTexts.get(key) ?? [];
+      spare.push(node);
+      spareTexts.set(key, spare);
+    }
+    drawnTexts = [];
+  }
+
+  /** Destroys the spare texts that the last paint did not use. */
+  function dropSpareTexts(): void {
+    for (const spare of spareTexts.values()) for (const node of spare) node.destroy();
+    spareTexts.clear();
+  }
 
   function drawHead(current: Update, next: Layout): void {
     const status = text(describeStatus(current), 0, 4, 22, { weight: '700', width: next.width });
@@ -733,11 +766,12 @@ export async function createTable(
       },
       pixi.size,
     );
-    for (const child of scene.removeChildren()) child.destroy({ children: true });
+    clearScene();
     drawHead(current, next);
     drawBoard(current, next);
     drawMarket(current, next);
     for (const panel of next.panels) drawPanel(current, panel);
+    dropSpareTexts();
     if (drag) flying.addChild(drag.node);
     place();
   }
