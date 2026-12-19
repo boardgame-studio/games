@@ -60,7 +60,7 @@ export const STYLES = `
 .ht-top { grid-area: top; }
 .ht-left { grid-area: left; }
 .ht-right { grid-area: right; }
-.ht-back img { width: 36px; border-radius: 4px; }
+.ht-back .pc-back { --card-width: 36px; }
 .ht-name { font-weight: 600; overflow-wrap: anywhere; }
 .ht-count { font-size: 0.85em; color: #cfe3d6; }
 .ht-trick {
@@ -76,18 +76,18 @@ export const STYLES = `
 .ht-slot-top { left: 50%; top: 6%; transform: translateX(-50%); }
 .ht-slot-left { left: 6%; top: 50%; transform: translateY(-50%); }
 .ht-slot-right { right: 6%; top: 50%; transform: translateY(-50%); }
-.ht-slot .hc-card { --card-width: clamp(48px, 9vmin, 72px); transition: transform var(--duration), opacity var(--duration); }
-.ht-slot .hc-card.is-new { animation: ht-arrive var(--duration) ease-out; }
-.ht-slot-bottom .hc-card.is-new { --from: 0, 80px; }
-.ht-slot-top .hc-card.is-new { --from: 0, -80px; }
-.ht-slot-left .hc-card.is-new { --from: -80px, 0; }
-.ht-slot-right .hc-card.is-new { --from: 80px, 0; }
+.ht-slot .pc-card { --card-width: clamp(48px, 9vmin, 72px); transition: transform var(--duration), opacity var(--duration); }
+.ht-slot .pc-card.is-new { animation: ht-arrive var(--duration) ease-out; }
+.ht-slot-bottom .pc-card.is-new { --from: 0, 80px; }
+.ht-slot-top .pc-card.is-new { --from: 0, -80px; }
+.ht-slot-left .pc-card.is-new { --from: -80px, 0; }
+.ht-slot-right .pc-card.is-new { --from: 80px, 0; }
 @keyframes ht-arrive { from { transform: translate(var(--from, 0, 40px)); opacity: 0; } }
-.ht-trick.is-taken .hc-card { opacity: 0; }
-.ht-trick.is-taken[data-taken-by='bottom'] .hc-card { transform: translateY(140px); }
-.ht-trick.is-taken[data-taken-by='top'] .hc-card { transform: translateY(-140px); }
-.ht-trick.is-taken[data-taken-by='left'] .hc-card { transform: translateX(-160px); }
-.ht-trick.is-taken[data-taken-by='right'] .hc-card { transform: translateX(160px); }
+.ht-trick.is-taken .pc-card { opacity: 0; }
+.ht-trick.is-taken[data-taken-by='bottom'] .pc-card { transform: translateY(140px); }
+.ht-trick.is-taken[data-taken-by='top'] .pc-card { transform: translateY(-140px); }
+.ht-trick.is-taken[data-taken-by='left'] .pc-card { transform: translateX(-160px); }
+.ht-trick.is-taken[data-taken-by='right'] .pc-card { transform: translateX(160px); }
 .ht-hand {
   grid-area: hand;
   display: flex;
@@ -97,19 +97,19 @@ export const STYLES = `
   overflow-x: auto;
   container-type: inline-size;
 }
-.ht-hand .hc-card {
+.ht-hand .pc-card {
   /* The cards overlap, so a hand of n cards is 0.58 × n + 0.42 cards wide. */
   --card-width: clamp(40px, calc((100cqi - 16px) / (var(--count) * 0.58 + 0.42)), 84px);
   cursor: default;
   transition: transform 120ms;
 }
-.ht-hand .hc-card + .hc-card { margin-left: calc(var(--card-width) * -0.42); }
-.ht-hand .hc-card[aria-disabled='true'] { filter: brightness(0.75); }
-.ht-hand .hc-card.is-legal { cursor: grab; transform: translateY(-10px); }
-.ht-hand .hc-card.is-legal:hover, .ht-hand .hc-card.is-picked { transform: translateY(-20px); }
-.ht-hand .hc-card[aria-pressed] { cursor: pointer; }
-.ht-hand .hc-card.is-marked { transform: translateY(-22px); box-shadow: 0 0 0 3px #f7c948; }
-.ht-hand .hc-card.is-received::after {
+.ht-hand .pc-card + .pc-card { margin-left: calc(var(--card-width) * -0.42); }
+.ht-hand .pc-card[aria-disabled='true'] { filter: brightness(0.75); }
+.ht-hand .pc-card.is-legal { cursor: grab; transform: translateY(-10px); }
+.ht-hand .pc-card.is-legal:hover, .ht-hand .pc-card.is-picked { transform: translateY(-20px); }
+.ht-hand .pc-card[aria-pressed] { cursor: pointer; }
+.ht-hand .pc-card.is-marked { transform: translateY(-22px); box-shadow: 0 0 0 3px #f7c948; }
+.ht-hand .pc-card.is-received::after {
   content: 'new';
   position: absolute;
   bottom: 4%;
@@ -117,7 +117,7 @@ export const STYLES = `
   font-size: 0.45em;
   color: #2f6f4e;
 }
-.ht-hand .hc-card:focus-visible { z-index: 1; }
+.ht-hand .pc-card:focus-visible { z-index: 1; }
 .ht-side { grid-area: side; }
 .ht-side .bgs-panel > summary { font-weight: 600; padding: 4px 0; }
 .ht-scores { width: 100%; border-collapse: collapse; }

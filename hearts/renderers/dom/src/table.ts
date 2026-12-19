@@ -2,7 +2,6 @@ import {
   addStyles,
   connectMoves,
   createAnnouncer,
-  createImage,
   createPanel,
   describeTurn,
   h,
@@ -10,9 +9,14 @@ import {
   waitForTransitions,
 } from '@boardgame-studio/renderer-kit-dom';
 import type { PlayingCard } from '@boardgame-studio/plugin-playing-cards/core';
+import {
+  CARD_STYLES,
+  createCard,
+  createCardBack,
+  getCardName,
+} from '@boardgame-studio/plugin-playing-cards/dom';
 import { PASS_SIZE, type Command, type Event, type PlayedCard, type View } from 'hearts/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
-import { buildCard, CARD_STYLES, nameCard } from './cards.js';
 import { STYLES } from './styles.js';
 
 type PlayerId = string;
@@ -43,10 +47,10 @@ function describeEvent(event: Event, name: (id: PlayerId) => string): string | n
       return `${name(event.playerId)} chose the cards to pass`;
     case 'CARDS_PASSED':
       return event.cards
-        ? `${name(event.from)} passed ${event.cards.map(nameCard).join(', ')} to ${name(event.to)}`
+        ? `${name(event.from)} passed ${event.cards.map(getCardName).join(', ')} to ${name(event.to)}`
         : null;
     case 'CARD_PLAYED':
-      return `${name(event.playerId)} played the ${nameCard(event.card)}`;
+      return `${name(event.playerId)} played the ${getCardName(event.card)}`;
     case 'TRICK_TAKEN':
       return `${name(event.playerId)} took the trick, with ${plural(event.points, 'point')}`;
     case 'ROUND_SCORED':
@@ -200,8 +204,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   }
 
   function back(): HTMLElement {
-    return createImage(host.assets, 'playing-cards:card-back', {
-      alt: '',
+    return createCardBack(host.assets, {
       onMissing: (asset) => {
         if (hasMissingBack) return;
         hasMissingBack = true;
@@ -229,7 +232,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     const cards = shownTrick ?? view.trick;
     for (const [seat, id] of order) {
       const played = cards.find((entry) => entry.playerId === id);
-      slots[seat].replaceChildren(...(played ? [buildCard(played.card)] : []));
+      slots[seat].replaceChildren(...(played ? [createCard(played.card)] : []));
       slots[seat].dataset.player = id;
       if (seat === 'bottom') continue;
       const count = view.hands[id]?.count ?? 0;
@@ -253,11 +256,14 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     hand.replaceChildren(
       ...own.map((card) => {
         const canPlay = view.phase === 'PLAY' && legal.has(card) && !isWaiting;
-        const element = buildCard(card, 'button', {
-          'data-thing': canPlay ? card : null,
-          'aria-pressed': view.phase === 'PASS' ? String(marked.has(card)) : null,
-          'aria-disabled':
-            view.phase === 'PLAY' ? String(!canPlay) : String(!canPass && !marked.has(card)),
+        const element = createCard(card, {
+          tag: 'button',
+          attributes: {
+            'data-thing': canPlay ? card : null,
+            'aria-pressed': view.phase === 'PASS' ? String(marked.has(card)) : null,
+            'aria-disabled':
+              view.phase === 'PLAY' ? String(!canPlay) : String(!canPass && !marked.has(card)),
+          },
         });
         element.classList.toggle('is-legal', canPlay);
         element.classList.toggle('is-marked', marked.has(card));
