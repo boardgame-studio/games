@@ -1,0 +1,27 @@
+{
+  "name": "@boardgame-studio/example-three-fronts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game for two players: battles on several fronts, cards that flip, and abilities that chain",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./game.json": "./game.json",
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "default": "./dist/rules/index.js"
+    },
+    "./agents": {
+      "types": "./dist/agents/index.d.ts",
+      "default": "./dist/agents/index.js"
+    }
+  },
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/ismcts": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/testkit": "workspace:*"
+  }
+}

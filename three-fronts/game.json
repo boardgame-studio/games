@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 1,
+  "name": "Three Fronts",
+  "description": "Two commanders fight battles on several fronts at once. Play cards face up for their abilities or face down as a bluff, and know when to withdraw.",
+  "platform": "^0.0.0",
+  "rules": "src/rules/index.ts",
+  "agents": "src/agents/index.ts",
+  "plugins": ["@boardgame-studio/ismcts"],
+  "capabilities": ["hidden-information", "randomness"],
+  "tags": ["cards", "bluffing", "two-players"]
+}
