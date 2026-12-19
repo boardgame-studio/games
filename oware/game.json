@@ -14,6 +14,11 @@
       "name": "HTML",
       "kind": "browser",
       "module": "renderers/dom/src/index.ts"
+    },
+    {
+      "name": "Pixi",
+      "kind": "browser",
+      "module": "renderers/pixi/src/index.ts"
     }
   ],
   "tags": ["abstract", "mancala"]
