@@ -3,10 +3,16 @@
   "name": "Three Fronts",
   "description": "Two commanders fight battles on several fronts at once. Play cards face up for their abilities or face down as a bluff, and know when to withdraw.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
-  "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
-  "agents": "src/agents/index.ts",
-  "assets": "assets",
+  "rules": "core/src/rules/index.ts",
+  "renderers": [
+    {
+      "name": "Table",
+      "kind": "browser",
+      "module": "renderers/scene/src/index.ts"
+    }
+  ],
+  "agents": "core/src/agents/index.ts",
+  "assets": "renderers/assets",
   "plugins": ["@boardgame-studio/plugin-ismcts"],
   "guides": [
     {

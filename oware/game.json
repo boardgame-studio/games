@@ -3,7 +3,13 @@
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
-  "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
+  "rules": "core/src/rules/index.ts",
+  "renderers": [
+    {
+      "name": "Table",
+      "kind": "browser",
+      "module": "renderers/scene/src/index.ts"
+    }
+  ],
   "tags": ["abstract", "mancala"]
 }

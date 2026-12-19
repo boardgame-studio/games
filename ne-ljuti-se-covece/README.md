@@ -30,3 +30,7 @@ When a piece on the start field cannot move with a six, because another piece of
 | `mustCapture`    | off     | A player who can capture must do it, unless a piece must enter or leave the start field. A variant                                                                 |
 
 Schmidt Spiele says that a six must bring in a piece. Many people play that the player can choose, as [drustvene-igre.com](https://www.drustvene-igre.com/ne-ljuti-se-covece/) describes. The start field has to become free only to make room for the next piece, so the same option controls both rules.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `ne-ljuti-se-covece`) holds the rules, with their tests. `renderers/scene` (package `ne-ljuti-se-covece-scene`) is the "Table" renderer, and `renderers/assets` holds the images.

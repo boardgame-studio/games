@@ -24,3 +24,7 @@ Each player owns six houses, and each house starts with four seeds. Houses are n
 Players can repeat the same moves forever. The match ends when the same position, with the same player to move, occurs for the third time without a capture in between. Each player then captures the seeds in their own houses. Tournament players agree on this moment themselves, so the number three is our choice.
 
 Equal scores of 24 are a draw without a winner.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `oware`) holds the rules, with their tests. `renderers/scene` (package `oware-scene`) is the "Table" renderer.

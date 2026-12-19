@@ -1,0 +1,27 @@
+{
+  "name": "oware",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game with captures and the distribution of seeds: the core",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "development": "./src/rules/index.ts",
+      "default": "./dist/rules/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*"
+  }
+}

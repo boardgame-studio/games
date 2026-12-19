@@ -18,3 +18,7 @@ Groups play Hearts with different details. This version uses these:
 - **Breaking hearts:** nobody may lead a heart until a heart was played, unless they have only hearts. The queen of spades does not break hearts.
 - **Shooting the moon:** a player who takes all 26 points gets 0, and each other player gets 26.
 - The jack of diamonds has no special value.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `hearts`) holds the rules, with their tests. `renderers/scene` (package `hearts-scene`) is the "Table" renderer.

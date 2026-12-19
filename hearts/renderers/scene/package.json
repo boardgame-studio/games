@@ -1,0 +1,31 @@
+{
+  "name": "hearts-scene",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game with hidden hands and simultaneous choices: the \"Table\" renderer of the scene toolkit",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/scene-sdk": "workspace:*",
+    "hearts": "workspace:*",
+    "@boardgame-studio/plugin-playing-cards": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*"
+  }
+}

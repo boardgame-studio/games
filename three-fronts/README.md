@@ -94,4 +94,8 @@ The fronts sit in a row, with your cards below them and the other player's cards
 
 ## Images
 
-`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/three-fronts/test/art.test.ts` draws the images again after a change of the cards or of `src/presentation/art.ts`.
+`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/three-fronts/renderers/scene/test/art.test.ts` draws the images again after a change of the cards or of `renderers/scene/src/art.ts`.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `three-fronts`) holds the rules and the computer players, with their tests. `renderers/scene` (package `three-fronts-scene`) is the "Table" renderer, and `renderers/assets` holds the images.

@@ -9,15 +9,18 @@
   "exports": {
     "./rules": {
       "types": "./dist/rules/index.d.ts",
+      "development": "./src/rules/index.ts",
       "default": "./dist/rules/index.js"
     },
     "./agents": {
       "types": "./dist/agents/index.d.ts",
+      "development": "./src/agents/index.ts",
       "default": "./dist/agents/index.js"
     }
   },
   "files": [
     "dist",
+    "src",
     "!dist/.tsbuildinfo"
   ],
   "dependencies": {

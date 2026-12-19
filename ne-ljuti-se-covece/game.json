@@ -1,11 +1,17 @@
 {
   "manifestVersion": 1,
-  "name": "Ne ljuti se čoveče",
+  "name": "Ne ljuti se \u010dove\u010de",
   "description": "Race four pieces around the board, and send the others back to the start.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
-  "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
-  "assets": "assets",
+  "rules": "core/src/rules/index.ts",
+  "renderers": [
+    {
+      "name": "Table",
+      "kind": "browser",
+      "module": "renderers/scene/src/index.ts"
+    }
+  ],
+  "assets": "renderers/assets",
   "capabilities": ["randomness"],
   "tags": ["dice", "race"]
 }

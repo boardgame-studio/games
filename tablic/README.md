@@ -26,3 +26,7 @@ The option `target` changes the points for the end of the match.
 ## A turn has several commands
 
 A card can take many different combinations of sets. One command for the whole turn would need a list of all of them. Instead, a player sends `PLAY_CARD`, then `TAKE` for each set, and `FINISH`. The turn ends by itself when no set is left. A played card cannot go back to the hand.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `tablic`) holds the rules, with their tests. `renderers/scene` (package `tablic-scene`) is the "Table" renderer.

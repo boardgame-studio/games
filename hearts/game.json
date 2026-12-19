@@ -3,8 +3,14 @@
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
-  "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
+  "rules": "core/src/rules/index.ts",
+  "renderers": [
+    {
+      "name": "Table",
+      "kind": "browser",
+      "module": "renderers/scene/src/index.ts"
+    }
+  ],
   "plugins": ["@boardgame-studio/plugin-playing-cards"],
   "capabilities": ["hidden-information", "randomness", "simultaneous-turns"],
   "tags": ["cards", "trick-taking"]
