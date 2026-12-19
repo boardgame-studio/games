@@ -1,7 +1,8 @@
 import game, { type Command, type MarkPlaced, type View } from 'tic-tac-toe/rules';
 import type { PlayerId } from '@boardgame-studio/sdk';
-import { createTestMatch } from '@boardgame-studio/core-testkit';
+import { createTestMatch, getPlayerUpdates } from '@boardgame-studio/core-testkit';
 import {
+  checkTerminalRenderer,
   startTerminalRenderer,
   type TerminalHarness,
   type UpdateInput,
@@ -62,6 +63,18 @@ describe('the terminal client of Tic-tac-toe', () => {
     await harness.update(updateOf(match, 'boris'));
     expect(harness.output).toContain('Ana plays.');
     expect(harness.output).not.toContain('Which cell?');
+  });
+
+  it('passes the checks of the protocol with every update of a saved match', async () => {
+    const match = newMatch();
+    for (const cell of [4, 0, 8, 2, 1, 7, 6, 5, 3]) {
+      const [playerId = 'ana'] = match.session.activePlayers;
+      if (match.session.result === null) match.send(playerId, { type: 'PLACE_MARK', cell });
+    }
+    for (const playerId of ['ana', 'boris']) {
+      const updates = getPlayerUpdates(game, match.session.save(), playerId, { names: NAMES });
+      await checkTerminalRenderer(renderer, updates);
+    }
   });
 
   it('plays a whole match against a player who takes the first free cell', async () => {

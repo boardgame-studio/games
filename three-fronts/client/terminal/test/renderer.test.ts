@@ -1,7 +1,8 @@
 import game, { type Command, type Event, type View } from 'three-fronts/rules';
 import type { PlayerId } from '@boardgame-studio/sdk';
-import { createTestMatch } from '@boardgame-studio/core-testkit';
+import { createTestMatch, getPlayerUpdates } from '@boardgame-studio/core-testkit';
 import {
+  checkTerminalRenderer,
   startTerminalRenderer,
   type TerminalHarness,
   type UpdateInput,
@@ -86,6 +87,20 @@ describe('the terminal client of Three Fronts', () => {
     const command = await harness.nextCommand();
     harness.refuse(command, { message: 'Not now.' });
     expect(harness.output).toContain('Not now.\nYour move:');
+  });
+
+  it('passes the checks of the protocol with every update of a saved match', async () => {
+    const match = createTestMatch(game, { players: ['ana', 'boris'], seed: 'saved' });
+    for (let turn = 0; turn < 3000 && match.session.result === null; turn++) {
+      const [playerId = 'ana'] = match.session.activePlayers;
+      const actions = match.session.getAvailableActions(playerId);
+      const command = actions.find(({ type }) => type !== 'WITHDRAW') ?? actions[0];
+      if (!command) break;
+      match.send(playerId, command);
+    }
+    const updates = getPlayerUpdates(game, match.session.save(), 'ana', { names: NAMES });
+    expect(updates.at(-1)?.result).not.toBeNull();
+    await checkTerminalRenderer(renderer, updates);
   });
 
   it('plays a whole match, and tells the winner', { timeout: 30_000 }, async () => {
