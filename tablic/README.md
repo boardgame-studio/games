@@ -29,4 +29,7 @@ A card can take many different combinations of sets. One command for the whole t
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `tablic`) holds the rules, with their tests. `renderers/scene` (package `tablic-scene`) is the "Table" renderer.
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `tablic`) holds the rules, with their tests. Two renderers show it:
+
+- `renderers/scene` (package `tablic-scene`) is the "Table" renderer of the scene toolkit;
+- `renderers/dom` (package `tablic-dom`) is the "HTML" renderer, written by hand with the DOM kit and the `dom` level of the playing-cards plugin. A card is played by dragging it to the table, by a double tap, or with Enter on the card and then on the table. Then each set that the card can take is a button, and pointing at one marks its cards on the table. The scores of the teams and of the last deal are in a panel that stays open on a wide screen.

@@ -17,6 +17,9 @@
     },
     {
       "path": "../../../../../plugins/playing-cards"
+    },
+    {
+      "path": "../../../../../plugins/playing-cards/tsconfig.dom.json"
     }
   ]
 }
