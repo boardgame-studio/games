@@ -1,0 +1,31 @@
+{
+  "name": "tic-tac-toe-dom",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Tic-tac-toe in HTML and CSS: the smallest renderer of the protocol, written by hand",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-dom": "workspace:*",
+    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "tic-tac-toe": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*",
+    "@boardgame-studio/renderer-testkit": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*"
+  }
+}

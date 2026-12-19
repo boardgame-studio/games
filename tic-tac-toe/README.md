@@ -1,0 +1,25 @@
+# Tic-tac-toe
+
+Two players take turns to place X and O on a 3×3 grid. The first to have three marks in a row, a column or a diagonal wins. A full grid without such a line is a draw.
+
+It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds its rules step by step.
+
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md):
+
+| Folder            | Package             | What it holds                                         |
+| ----------------- | ------------------- | ----------------------------------------------------- |
+| `core`            | `tic-tac-toe`       | The rules, with their tests                           |
+| `renderers/scene` | `tic-tac-toe-scene` | The "Table" renderer, built with the scene toolkit    |
+| `renderers/dom`   | `tic-tac-toe-dom`   | The "HTML" renderer, written by hand with the DOM kit |
+
+## The HTML renderer
+
+The smallest renderer of the protocol, in about 200 lines. The board is a grid of nine buttons:
+
+- a click, a tap or Enter places the mark, and a free cell shows the mark on hover and focus;
+- the arrow keys move between the cells;
+- the status and the result are above the board, and screen readers hear each move.
+
+The scene toolkit will go away ([ADR 10](../../../docs/ADR/0010-no-scene-toolkit.md)). Then the HTML renderer becomes the first one.
