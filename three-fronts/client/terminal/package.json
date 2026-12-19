@@ -1,0 +1,24 @@
+{
+  "name": "three-fronts-terminal",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Three Fronts in a terminal: the fronts and the hand as text, and a numbered list of moves",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-terminal": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "three-fronts": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0"
+  }
+}

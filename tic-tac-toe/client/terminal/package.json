@@ -1,0 +1,24 @@
+{
+  "name": "tic-tac-toe-terminal",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Tic-tac-toe in a terminal: the board as text, and the number of a cell to play",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-terminal": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "tic-tac-toe": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0"
+  }
+}
