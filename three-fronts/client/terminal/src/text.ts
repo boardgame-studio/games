@@ -56,10 +56,6 @@ export function drawTable(view: View, names: Names): string {
     '',
   ];
   const rows = view.fronts.map((table) => {
-    const stack = (owner: PlayerId) => {
-      const items = table.stacks[owner] ?? [];
-      return items.length === 0 ? '-' : items.map(describeItem).join(', ');
-    };
     const strength = (owner: PlayerId) => String(table.strength[owner] ?? 0);
     const supplies = (owner: PlayerId) => {
       const count = table.supplies[owner] ?? 0;
