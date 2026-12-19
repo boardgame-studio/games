@@ -21,4 +21,7 @@ Groups play Hearts with different details. This version uses these:
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `hearts`) holds the rules, with their tests. `renderers/scene` (package `hearts-scene`) is the "Table" renderer.
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `hearts`) holds the rules and the computer players, with their tests. Two renderers show it:
+
+- `renderers/scene` (package `hearts-scene`) is the "Table" renderer of the scene toolkit;
+- `renderers/dom` (package `hearts-dom`) is the "HTML" renderer, written by hand with the DOM kit. The hand is a fan at the bottom. A tap marks a card for the pass, and a button passes three. A card is played by dragging it to the table, by a double tap, or with Enter on the card and then on the table. The scores are in a panel that stays open on a wide screen.
