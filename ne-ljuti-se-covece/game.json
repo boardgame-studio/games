@@ -1,15 +1,10 @@
 {
   "manifestVersion": 1,
-  "name": "Ne ljuti se \u010dove\u010de",
+  "name": "Ne ljuti se čoveče",
   "description": "Race four pieces around the board, and send the others back to the start.",
   "platform": "^0.0.0",
   "rules": "core/src/rules/index.ts",
   "clients": [
-    {
-      "name": "Table",
-      "kind": "browser",
-      "module": "client/scene/src/index.ts"
-    },
     {
       "name": "HTML",
       "kind": "browser",

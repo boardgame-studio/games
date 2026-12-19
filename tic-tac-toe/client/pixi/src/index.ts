@@ -3,7 +3,7 @@ import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-pro
 import { createBoard } from './board.js';
 
 /**
- * Tic-tac-toe drawn with Pixi, with the helpers of the Pixi kit and no scene toolkit. Marks grow
+ * Tic-tac-toe drawn with Pixi, with the helpers of the Pixi kit. Marks grow
  * stroke by stroke, and the winning line is drawn across the board. A click places a mark, and the
  * keys work through invisible buttons over the cells.
  */

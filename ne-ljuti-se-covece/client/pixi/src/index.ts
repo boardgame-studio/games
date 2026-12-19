@@ -3,7 +3,7 @@ import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-pro
 import { createBoard } from './board.js';
 
 /**
- * Ne ljuti se čoveče drawn with Pixi, with the helpers of the Pixi kit and no scene toolkit. The die
+ * Ne ljuti se čoveče drawn with Pixi, with the helpers of the Pixi kit. The die
  * rolls when the player taps it, a piece moves with a tap or a drag to its target, pieces hop from
  * field to field, and a captured piece slides back home.
  */

@@ -34,7 +34,6 @@ The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.
 | `core`          | `gem-rivals`        | The rules and the computer players, with their tests               |
 | `client/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, and the choice of gems |
 | `client/assets` |                     | The images, drawn by `client/shared`                               |
-| `client/scene`  | `gem-rivals-scene`  | The "Table" renderer                                               |
 | `client/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
 | `client/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                |
 
@@ -42,7 +41,6 @@ The core knows no renderer. The shared package knows the rules, but no technolog
 
 ## Renderers
 
-- **Table** (`client/scene`): the scene adapter, drawn with Pixi.
 - **HTML** (`client/dom`): in HTML and CSS with the DOM kit. Players can:
   - tap gems on the board and take them with a button;
   - tap a card to buy or reserve it;
@@ -50,7 +48,7 @@ The core knows no renderer. The shared package knows the rules, but no technolog
 
   Its browser tests use the renderer testkit, and play a whole match against the real rules.
 
-- **Pixi** (`client/pixi`): drawn with Pixi through the Pixi kit, with no scene toolkit. Players can:
+- **Pixi** (`client/pixi`): drawn with Pixi through the Pixi kit. Players can:
   - tap gems on the board and take them with a button, or drag a gem to their own panel to take it with the gems chosen so far;
   - tap a card or a deck to buy or reserve it with a button;
   - drag a card to their own panel to buy it, or to its reserved cards to reserve it.

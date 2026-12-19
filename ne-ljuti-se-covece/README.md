@@ -33,8 +33,7 @@ Schmidt Spiele says that a six must bring in a piece. Many people play that the 
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `ne-ljuti-se-covece`) holds the rules, with their tests. `client/assets` holds the images of the die. Three renderers show it:
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `ne-ljuti-se-covece`) holds the rules, with their tests. `client/assets` holds the images of the die. Two clients show it:
 
-- `client/scene` (package `ne-ljuti-se-covece-scene`) is the "Table" renderer of the scene toolkit;
-- `client/dom` (package `ne-ljuti-se-covece-dom`) is the "HTML" renderer, written by hand with the DOM kit. The board is a CSS grid with the die in the middle. A tap on the die rolls it, and a tap on a marked piece moves it. Pointing at a piece, or focusing it, shows the fields that it passes and where it lands. The list of players and whose turn it is stay next to the board, or below it on a phone.
-- `client/pixi` (package `ne-ljuti-se-covece-pixi`) is the "Pixi" renderer, drawn with Pixi through the Pixi kit. A tap on the die rolls it, and it spins before it shows the number. A marked piece moves with a tap, or with a drag to its target; pointing at it, or focusing it, shows its path. Pieces hop from field to field, and a captured piece slides back to its yard. The players are listed next to the board, or below it on a phone.
+- `client/dom` (package `ne-ljuti-se-covece-dom`) is the "HTML" client, written by hand with the DOM kit. The board is a CSS grid with the die in the middle. A tap on the die rolls it, and a tap on a marked piece moves it. Pointing at a piece, or focusing it, shows the fields that it passes and where it lands. The list of players and whose turn it is stay next to the board, or below it on a phone.
+- `client/pixi` (package `ne-ljuti-se-covece-pixi`) is the "Pixi" client, drawn with Pixi through the Pixi kit. A tap on the die rolls it, and it spins before it shows the number. A marked piece moves with a tap, or with a drag to its target; pointing at it, or focusing it, shows its path. Pieces hop from field to field, and a captured piece slides back to its yard. The players are listed next to the board, or below it on a phone.

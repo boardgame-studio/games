@@ -1,15 +1,10 @@
 {
   "manifestVersion": 1,
-  "name": "Tabli\u0107",
+  "name": "Tablić",
   "description": "Take cards from the table that add up to the card that you play.",
   "platform": "^0.0.0",
   "rules": "core/src/rules/index.ts",
   "clients": [
-    {
-      "name": "Table",
-      "kind": "browser",
-      "module": "client/scene/src/index.ts"
-    },
     {
       "name": "HTML",
       "kind": "browser",

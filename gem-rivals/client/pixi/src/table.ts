@@ -131,9 +131,9 @@ export async function createTable(
 
   const camera = new Camera();
   const world = new Container();
-  const scene = new Container();
+  const drawing = new Container();
   const flying = new Container();
-  world.addChild(scene, flying);
+  world.addChild(drawing, flying);
   const pixi = await startPixi(root, {
     background: PALETTE.background,
     onResize: () => {
@@ -476,9 +476,9 @@ export async function createTable(
   };
 
   /** Takes everything off the table. The texts become spare, and the rest is destroyed. */
-  function clearScene(): void {
+  function clearDrawing(): void {
     const kept = new Set<Container>(drawnTexts.map(([, node]) => node));
-    for (const child of scene.removeChildren()) {
+    for (const child of drawing.removeChildren()) {
       if (!kept.has(child)) child.destroy({ children: true });
     }
     for (const [key, node] of drawnTexts) {
@@ -497,23 +497,23 @@ export async function createTable(
 
   function drawHead(current: Update, next: Layout): void {
     const status = text(describeStatus(current), 0, 4, 22, { weight: '700', width: next.width });
-    scene.addChild(status);
+    drawing.addChild(status);
     const last = describeLast(current);
     let y = status.y + status.height + 2;
     if (last) {
       const line = text(last, 0, y, 14, { fill: PALETTE.dim, width: next.width });
-      scene.addChild(line);
+      drawing.addChild(line);
       y += line.height;
     }
-    if (alert) scene.addChild(text(alert, 0, y, 14, { fill: PALETTE.alert, weight: '700' }));
+    if (alert) drawing.addChild(text(alert, 0, y, 14, { fill: PALETTE.alert, weight: '700' }));
     for (const button of next.buttons) {
       const { x, y: top, width, height } = button.rect;
       if (button.tone === 'label') {
-        scene.addChild(text(button.text, x, top + 10, 15, { fill: PALETTE.dim, weight: '700' }));
+        drawing.addChild(text(button.text, x, top + 10, 15, { fill: PALETTE.dim, weight: '700' }));
         continue;
       }
       const isPrimary = button.tone === 'primary' && button.isEnabled;
-      scene.addChild(
+      drawing.addChild(
         new Graphics()
           .roundRect(x, top, width, height, 8)
           .fill(isPrimary ? PALETTE.primary : button.isEnabled ? PALETTE.button : PALETTE.disabled)
@@ -526,13 +526,13 @@ export async function createTable(
       label.anchor.set(0.5);
       label.position.set(x + width / 2, top + height / 2);
       label.alpha = button.isEnabled ? 1 : 0.5;
-      scene.addChild(label);
+      drawing.addChild(label);
     }
   }
 
   function drawBoard(current: Update, next: Layout): void {
     const { view } = current;
-    scene.addChild(sprite('board', next.board, '#2c3042'));
+    drawing.addChild(sprite('board', next.board, '#2c3042'));
     const offered = isReady() ? findOffered(current) : new Set<number>();
     view.board.forEach((token, space) => {
       const rect = next.spaces[space];
@@ -545,24 +545,24 @@ export async function createTable(
         height: rect.height - 14,
       };
       if (offered.has(space) && !isChosen) {
-        scene.addChild(
+        drawing.addChild(
           new Graphics()
             .circle(rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width / 2 - 3)
             .stroke({ width: 2, color: PALETTE.offered, alpha: 0.7 }),
         );
       }
       if (isChosen) {
-        scene.addChild(
+        drawing.addChild(
           new Graphics()
             .circle(rect.x + rect.width / 2, rect.y + rect.height / 2, rect.width / 2 - 1)
             .stroke({ width: 5, color: PALETTE.mark }),
         );
       }
       if (token && !(drag?.kind === 'gem' && drag.space === space)) {
-        scene.addChild(tokenNode(token, inner));
+        drawing.addChild(tokenNode(token, inner));
       }
     });
-    scene.addChild(
+    drawing.addChild(
       text(
         `Bag: ${String(view.bagCount)} · Privileges on the table: ${String(view.privileges)}`,
         next.bag.x,
@@ -591,7 +591,7 @@ export async function createTable(
       const rect = next.decks[level];
       const deckCount = view.deckCounts[level];
       if (deckCount > 0) {
-        scene.addChild(sprite(`backs/${String(level)}`, rect, '#25365c'));
+        drawing.addChild(sprite(`backs/${String(level)}`, rect, '#25365c'));
         const badge = text(
           String(deckCount),
           rect.x + rect.width - 10,
@@ -603,9 +603,9 @@ export async function createTable(
           },
         );
         badge.anchor.set(1, 1);
-        scene.addChild(badge);
+        drawing.addChild(badge);
       } else {
-        scene.addChild(
+        drawing.addChild(
           new Graphics()
             .roundRect(rect.x, rect.y, rect.width, rect.height, 8)
             .stroke({ width: 2, color: PALETTE.zoneEdge }),
@@ -613,20 +613,20 @@ export async function createTable(
       }
       const deck: Thing = { kind: 'deck', level };
       if (ready && canAct(current, deck)) {
-        scene.addChild(outline(rect, picked !== null && thingKey(picked) === thingKey(deck)));
+        drawing.addChild(outline(rect, picked !== null && thingKey(picked) === thingKey(deck)));
       }
     }
     for (const [id, rect] of next.cards) {
       if (drag?.kind === 'thing' && drag.thing.kind === 'card' && drag.thing.id === id) continue;
       // The reserved cards are drawn with their panel.
       if (!LEVELS.some((level) => view.pyramid[level].includes(id))) continue;
-      scene.addChild(sprite(`cards/${id}`, rect));
+      drawing.addChild(sprite(`cards/${id}`, rect));
       const thing: Thing = { kind: 'card', id };
       if (ready && canAct(current, thing)) {
-        scene.addChild(outline(rect, picked !== null && thingKey(picked) === thingKey(thing)));
+        drawing.addChild(outline(rect, picked !== null && thingKey(picked) === thingKey(thing)));
       }
     }
-    scene.addChild(
+    drawing.addChild(
       text('Royal cards', next.royalRow.x, next.royalRow.y + 28, 15, {
         fill: PALETTE.dim,
         weight: '700',
@@ -634,8 +634,8 @@ export async function createTable(
     );
     const canChooseRoyal = ready && actionsOf(current, 'CHOOSE_ROYAL').length > 0;
     for (const [id, rect] of next.royals) {
-      scene.addChild(sprite(`royals/${id}`, rect, '#f6ecd2'));
-      if (canChooseRoyal) scene.addChild(outline(rect, false));
+      drawing.addChild(sprite(`royals/${id}`, rect, '#f6ecd2'));
+      if (canChooseRoyal) drawing.addChild(outline(rect, false));
     }
   }
 
@@ -647,13 +647,13 @@ export async function createTable(
     const isOwn = id === playerId;
     const isActive = view.activePlayer === id && !view.winner;
     const { x, y, width, height } = panel.rect;
-    scene.addChild(
+    drawing.addChild(
       new Graphics()
         .roundRect(x, y, width, height, 12)
         .fill(PALETTE.panel)
         .stroke({ width: isActive ? 4 : 1.5, color: isActive ? PALETTE.active : PALETTE.zoneEdge }),
     );
-    scene.addChild(
+    drawing.addChild(
       text(
         `${isActive ? '▶ ' : ''}${nameOf(id)}${isOwn ? ' (you)' : ''}: ${count(seat.points, 'point')}`,
         x + 10,
@@ -663,7 +663,7 @@ export async function createTable(
       ),
     );
     const best = Math.max(...COLORS.map((color) => seat.colorPoints[color]));
-    scene.addChild(
+    drawing.addChild(
       text(
         `Points ${String(seat.points)}/${String(GOALS.points)} · Crowns ${String(seat.crowns)}/${String(GOALS.crowns)} · One color ${String(best)}/${String(GOALS.color)} · Privileges ${String(seat.privileges)}`,
         x + 10,
@@ -682,12 +682,12 @@ export async function createTable(
         height: rect.width - 8,
       });
       icon.alpha = amount > 0 ? 1 : 0.3;
-      scene.addChild(icon);
+      drawing.addChild(icon);
       const label = text(String(amount), rect.x + rect.width / 2, rect.y + rect.width - 6, 14, {
         weight: '700',
       });
       label.anchor.set(0.5, 0);
-      scene.addChild(label);
+      drawing.addChild(label);
       const bonus = token === 'pearl' || token === 'gold' ? 0 : seat.bonuses[token];
       if (bonus > 0) {
         const tag = text(
@@ -701,7 +701,7 @@ export async function createTable(
           },
         );
         tag.anchor.set(0.5, 0);
-        scene.addChild(tag);
+        drawing.addChild(tag);
       }
     }
     const zone = (rect: Rectangle) =>
@@ -712,11 +712,11 @@ export async function createTable(
           width: isOwn && drag ? 3 : 1,
           color: isOwn && drag ? PALETTE.mark : PALETTE.zoneEdge,
         });
-    scene.addChild(zone(panel.buy));
+    drawing.addChild(zone(panel.buy));
     const owned = COLORS.filter((color) => seat.bonuses[color] > 0).map(
       (color) => `${String(seat.bonuses[color])} ${color}`,
     );
-    scene.addChild(
+    drawing.addChild(
       text(
         `${isOwn ? 'Bonuses (drop a card here to buy it)' : 'Bonuses'}\n${owned.length > 0 ? owned.join(', ') : 'No cards yet'}${seat.royals.length > 0 ? `; ${count(seat.royals.length, 'royal card')}` : ''}`,
         panel.buy.x + 8,
@@ -725,8 +725,8 @@ export async function createTable(
         { width: panel.buy.width - 16 },
       ),
     );
-    scene.addChild(zone(panel.reserve));
-    scene.addChild(
+    drawing.addChild(zone(panel.reserve));
+    drawing.addChild(
       text(
         `Reserved ${String(seat.reserved.length)}/${String(MAX_RESERVED)}${isOwn ? ' (drop a card or a deck here)' : ''}`,
         panel.reserve.x + 8 + panel.reserved.length * 62,
@@ -737,15 +737,17 @@ export async function createTable(
     );
     for (const card of panel.reserved) {
       if (card.id === null) {
-        scene.addChild(sprite(`backs/${String(card.level)}`, card.rect, '#25365c'));
+        drawing.addChild(sprite(`backs/${String(card.level)}`, card.rect, '#25365c'));
         continue;
       }
       if (drag?.kind === 'thing' && drag.thing.kind === 'card' && drag.thing.id === card.id)
         continue;
-      scene.addChild(sprite(`cards/${card.id}`, card.rect));
+      drawing.addChild(sprite(`cards/${card.id}`, card.rect));
       const thing: Thing = { kind: 'card', id: card.id };
       if (isOwn && isReady() && canAct(current, thing)) {
-        scene.addChild(outline(card.rect, picked !== null && thingKey(picked) === thingKey(thing)));
+        drawing.addChild(
+          outline(card.rect, picked !== null && thingKey(picked) === thingKey(thing)),
+        );
       }
     }
   }
@@ -766,7 +768,7 @@ export async function createTable(
       },
       pixi.size,
     );
-    clearScene();
+    clearDrawing();
     drawHead(current, next);
     drawBoard(current, next);
     drawMarket(current, next);

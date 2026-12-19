@@ -3,7 +3,7 @@ import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-pro
 import { createBoard } from './board.js';
 
 /**
- * Oware drawn with Pixi, with the helpers of the Pixi kit and no scene toolkit. A wooden board with
+ * Oware drawn with Pixi, with the helpers of the Pixi kit. A wooden board with
  * seeds as stones: sowing moves one seed at a time, and captured seeds fly to the store of the
  * player. A house is sown with a tap, or by dragging its seeds anywhere.
  */
