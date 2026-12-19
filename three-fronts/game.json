@@ -8,6 +8,16 @@
   "agents": "src/agents/index.ts",
   "assets": "assets",
   "plugins": ["@boardgame-studio/ismcts"],
+  "guides": [
+    {
+      "title": "Rules",
+      "file": "docs/rules.md"
+    },
+    {
+      "title": "Player aid",
+      "file": "docs/aid.md"
+    }
+  ],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "bluffing", "two-players"]
 }

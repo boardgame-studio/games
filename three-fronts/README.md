@@ -27,6 +27,8 @@ A card game for two commanders who fight on several fronts at once. They play ca
 
 9. **The next battle.** The fronts move one place to the right, and the players swap first and second.
 
+The rules and a player aid are also in [docs](docs), and the Studio opens them next to the table.
+
 ## The cards
 
 The 3 of each front flips an uncovered card in an adjacent front. The original name is for reference only.
