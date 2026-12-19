@@ -2,8 +2,9 @@
  * Draws every image of the game as SVG. The images come from the card data, so a test can check
  * that the files in `assets` are up to date.
  */
-import { SIZE, SPIRAL } from '../rules/board.js';
 import {
+  SIZE,
+  SPIRAL,
   CARDS,
   GEMS,
   LEVELS,
@@ -14,7 +15,7 @@ import {
   type Level,
   type RoyalCard,
   type Token,
-} from '../rules/cards.js';
+} from 'gem-rivals/rules';
 
 export const TOKEN_COLORS: Readonly<Record<Token, { fill: string; light: string; dark: string }>> =
   {

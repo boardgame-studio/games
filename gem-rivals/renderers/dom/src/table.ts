@@ -24,30 +24,33 @@ import {
   type Event,
   type Level,
   type View,
-} from '@boardgame-studio/example-gem-rivals/rules';
+} from 'gem-rivals/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { STYLES } from './styles.js';
 import {
+  actionsOf as sharedActionsOf,
+  canChoose,
   count,
   describeCard,
   describeEvent,
   describeRoyal,
+  findPrivilege,
+  findTake,
   nameCard,
   TOKEN_NAMES,
-} from './text.js';
+  toggleGem,
+} from 'gem-rivals-shared';
 
 type PlayerId = string;
 type Update = RendererUpdate<View, Command, Event>;
-type CommandOf<Type extends Command['type']> = Extract<Command, { readonly type: Type }>;
 
 /** The player's own panel stays open on a screen at least this wide. */
 const WIDE_SCREEN = '(min-width: 900px)';
 /** How long things appear, at the normal speed. */
 const DURATION = 300;
 
-function actionsOf<Type extends Command['type']>(update: Update, type: Type): CommandOf<Type>[] {
-  return update.actions.filter((action): action is CommandOf<Type> => action.type === type);
-}
+const actionsOf = <Type extends Command['type']>(update: Update, type: Type) =>
+  sharedActionsOf(update.actions, type);
 
 /** A card or a deck that the player can buy or reserve. */
 type Thing =
@@ -90,7 +93,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   let update: Update | null = null;
   let alert: string | null = null;
   /** Gems and pearls that the player marked on the board. */
-  let spaces: number[] = [];
+  let spaces: readonly number[] = [];
   /** The gold that the player marked for a reservation. */
   let gold: number | null = null;
   /** A joker that waits for its color. */
@@ -176,25 +179,17 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       play(takeToken);
       return;
     }
-    if (update.view.board[space] === 'gold') {
-      gold = gold === space ? null : space;
-    } else {
-      const next = spaces.includes(space)
-        ? spaces.filter((other) => other !== space)
-        : [...spaces, space].sort((a, b) => a - b);
-      spaces = next.length > 3 ? [space] : next;
-    }
+    ({ spaces, gold } = toggleGem(update.view.board, { spaces, gold }, space));
     render();
   };
 
-  /** The spaces that the player can mark or take now. */
-  const findOffered = (current: Update): Set<number> =>
+  /** The spaces that the player can mark, unmark or take now. */
+  const findOffered = ({ actions, view }: Update): Set<number> =>
     new Set([
-      ...actionsOf(current, 'TAKE').flatMap((action) => action.spaces),
-      ...actionsOf(current, 'USE_PRIVILEGE').map((action) => action.space),
-      ...actionsOf(current, 'TAKE_TOKEN').map((action) => action.space),
-      ...actionsOf(current, 'RESERVE').map((action) => action.gold),
-      ...actionsOf(current, 'RESERVE_FROM_DECK').map((action) => action.gold),
+      ...sharedActionsOf(actions, 'TAKE_TOKEN').map((action) => action.space),
+      ...view.board.flatMap((_token, space) =>
+        canChoose(actions, view.board, { spaces, gold }, space) ? [space] : [],
+      ),
     ]);
 
   const describeStatus = (current: Update): string => {
@@ -298,13 +293,8 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     }
     const children: Child[] = [];
     if (spaces.length > 0) {
-      const take = actionsOf(current, 'TAKE').find(
-        (action) => action.spaces.join() === spaces.join(),
-      );
-      const privilege =
-        spaces.length === 1
-          ? actionsOf(current, 'USE_PRIVILEGE').find((action) => action.space === spaces[0])
-          : undefined;
+      const take = findTake(current.actions, spaces);
+      const privilege = findPrivilege(current.actions, spaces);
       children.push(
         h('span', { class: 'gr-counter', role: 'status' }, `${String(spaces.length)} of 3 chosen`),
         button(

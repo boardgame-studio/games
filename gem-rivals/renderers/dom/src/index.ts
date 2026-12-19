@@ -1,4 +1,4 @@
-import type { Command, Event, View } from '@boardgame-studio/example-gem-rivals/rules';
+import type { Command, Event, View } from 'gem-rivals/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
 import { createTable } from './table.js';
 

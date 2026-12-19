@@ -1,0 +1,29 @@
+{
+  "name": "gem-rivals-scene",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Gem Rivals on a table of the scene toolkit: the \"Table\" renderer",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/scene-sdk": "workspace:*",
+    "gem-rivals": "workspace:*",
+    "gem-rivals-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*"
+  }
+}

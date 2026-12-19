@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { drawAssets } from '../src/presentation/art.js';
+import { drawAssets } from '../src/art.js';
 
-const ASSETS = path.join(import.meta.dirname, '../assets');
+const ASSETS = path.join(import.meta.dirname, '../../assets');
 
 function listFiles(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>

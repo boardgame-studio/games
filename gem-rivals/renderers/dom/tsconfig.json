@@ -6,8 +6,17 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../../../../renderer/kit-dom" },
-    { "path": "../../../../renderer/protocol" },
-    { "path": "../.." }
+    {
+      "path": "../../../../renderer/kit-dom"
+    },
+    {
+      "path": "../../../../renderer/protocol"
+    },
+    {
+      "path": "../../core"
+    },
+    {
+      "path": "../shared"
+    }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@boardgame-studio/example-gem-rivals-dom",
+  "name": "gem-rivals-dom",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -18,8 +18,9 @@
   ],
   "dependencies": {
     "@boardgame-studio/renderer-kit-dom": "workspace:*",
-    "@boardgame-studio/example-gem-rivals": "workspace:*",
-    "@boardgame-studio/renderer-protocol": "workspace:*"
+    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "gem-rivals": "workspace:*",
+    "gem-rivals-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/sdk": "workspace:*",

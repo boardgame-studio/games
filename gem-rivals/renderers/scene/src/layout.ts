@@ -1,5 +1,5 @@
 import type { Point } from '@boardgame-studio/scene-contract';
-import type { Level } from '../rules/cards.js';
+import type { Level } from 'gem-rivals/rules';
 
 export interface Box {
   readonly x: number;

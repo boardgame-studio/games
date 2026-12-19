@@ -2,10 +2,10 @@ import { findNode, listOfferedIntents } from '@boardgame-studio/scene-contract';
 import { buildModel } from '@boardgame-studio/scene-sdk';
 import { checkPresentation, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
-import adapter, { type Marked } from '../src/presentation/index.js';
-import game, { type State } from '../src/rules/index.js';
-import { getHiddenCards } from './privacy.js';
-import { boardOf, tokensOf } from './helpers.js';
+import adapter, { type Marked } from '../src/index.js';
+import game, { type State } from 'gem-rivals/rules';
+import { getHiddenCards } from '../../../core/test/privacy.js';
+import { boardOf, tokensOf } from '../../../core/test/helpers.js';
 
 const NOTHING: Marked = { spaces: [], gold: null, card: null, deck: null };
 

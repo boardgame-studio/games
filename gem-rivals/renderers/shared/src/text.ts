@@ -7,7 +7,7 @@ import {
   type JewelCard,
   type RoyalId,
   type Token,
-} from '@boardgame-studio/example-gem-rivals/rules';
+} from 'gem-rivals/rules';
 
 export const TOKEN_NAMES: Readonly<Record<Token, string>> = {
   white: 'white gem',

@@ -3,13 +3,21 @@
   "name": "Gem Rivals",
   "description": "Two rivals take gems from a board in lines, buy jewel cards and race to points, crowns or one color.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
+  "rules": "core/src/rules/index.ts",
   "renderers": [
-    { "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" },
-    { "name": "HTML", "kind": "browser", "module": "renderers/dom/src/index.ts" }
+    {
+      "name": "Table",
+      "kind": "browser",
+      "module": "renderers/scene/src/index.ts"
+    },
+    {
+      "name": "HTML",
+      "kind": "browser",
+      "module": "renderers/dom/src/index.ts"
+    }
   ],
-  "agents": "src/agents/index.ts",
-  "assets": "assets",
+  "agents": "core/src/agents/index.ts",
+  "assets": "renderers/assets",
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "engine-building", "two-players"]
 }

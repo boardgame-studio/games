@@ -1,6 +1,6 @@
 # Gem Rivals
 
-A game for two players. They take gems from a board, buy jewel cards, and race to points, crowns, or one color. The rules are those of Splendor Duel. The name, the look, and every image are our own: the images are drawn from the card data in `src/presentation/art.ts`.
+A game for two players. They take gems from a board, buy jewel cards, and race to points, crowns, or one color. The rules are those of Splendor Duel. The name, the look, and every image are our own: the images are drawn from the card data in `renderers/shared/src/art.ts`.
 
 ## Rules
 
@@ -25,10 +25,24 @@ When nobody has a privilege left, the player who should get one takes it from th
 - The other player sees a card that was reserved from the open cards, and only the level of a card from a deck.
 - The payment is automatic: own gems and pearls first, gold for the rest.
 
+## Folders
+
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). Each folder with code is a package of its own:
+
+| Folder             | Package             | Holds                                                              |
+| ------------------ | ------------------- | ------------------------------------------------------------------ |
+| `core`             | `gem-rivals`        | The rules and the computer players, with their tests               |
+| `renderers/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, and the choice of gems |
+| `renderers/assets` |                     | The images, drawn by `renderers/shared`                            |
+| `renderers/scene`  | `gem-rivals-scene`  | The "Table" renderer                                               |
+| `renderers/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
+
+The core knows no renderer. The shared package knows the rules, but no technology of pictures.
+
 ## Renderers
 
-- **Table** (`src/presentation`): the scene adapter, drawn with Pixi.
-- **HTML** (`renderers/dom`): its own package, in HTML and CSS with the DOM kit. It knows only the types of the core. Players can:
+- **Table** (`renderers/scene`): the scene adapter, drawn with Pixi.
+- **HTML** (`renderers/dom`): in HTML and CSS with the DOM kit. Players can:
   - tap gems on the board and take them with a button;
   - tap a card to buy or reserve it;
   - drag a card or a deck to their own panel.
@@ -39,4 +53,4 @@ Choose one under **Renderer** in the Studio.
 
 ## Images
 
-`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/test/art.test.ts` draws the images again after a change of the cards or of `src/presentation/art.ts`.
+`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/renderers/shared/test/art.test.ts` draws the images again after a change of the cards or of `renderers/shared/src/art.ts`.

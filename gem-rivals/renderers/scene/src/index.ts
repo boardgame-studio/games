@@ -20,9 +20,7 @@ import {
 } from '@boardgame-studio/scene-sdk';
 import {
   COLORS,
-  GEMS,
   getCard,
-  getRoyal,
   GOALS,
   LEVELS,
   MAX_TOKENS,
@@ -32,14 +30,26 @@ import {
   type Color,
   type Command,
   type Event,
-  type JewelCard,
   type Level,
   type LastAction,
-  type RoyalId,
   type SeatView,
   type Token,
   type View,
-} from '../rules/index.js';
+} from 'gem-rivals/rules';
+import {
+  actionsOf as sharedActionsOf,
+  canChoose,
+  count,
+  describeCard,
+  describeRoyal,
+  findPrivilege,
+  findTake,
+  nameCard,
+  NO_GEMS,
+  TOKEN_NAMES,
+  toggleGem,
+  type GemChoice,
+} from 'gem-rivals-shared';
 import {
   BOARD_SIZE,
   CARD,
@@ -61,17 +71,13 @@ import {
 } from './layout.js';
 
 /** What the player has marked before a command. */
-export interface Marked {
-  /** Gems and pearls on the board, sorted. */
-  readonly spaces: readonly number[];
-  /** A gold token for a reserve. */
-  readonly gold: number | null;
+export interface Marked extends GemChoice {
   readonly card: CardId | null;
   readonly deck: Level | null;
 }
 type Input = PresentationInput<View, Command, Marked>;
 
-const NOTHING: Marked = { spaces: [], gold: null, card: null, deck: null };
+const NOTHING: Marked = { ...NO_GEMS, card: null, deck: null };
 
 const STYLE = {
   background: '#1b1e2b',
@@ -84,17 +90,6 @@ const STYLE = {
   bar: '#3a3f55',
 } as const;
 
-const TOKEN_NAMES: Readonly<Record<Token, string>> = {
-  white: 'white gem',
-  blue: 'blue gem',
-  green: 'green gem',
-  red: 'red gem',
-  black: 'black gem',
-  pearl: 'pearl',
-  gold: 'gold',
-};
-
-const count = (amount: number, word: string) => `${amount} ${word}${amount === 1 ? '' : 's'}`;
 const nameOf = ({ names }: Input, id: PlayerId) => names[id] ?? id;
 const seatKey = ({ view }: Input, id: PlayerId) => `p${view.players.indexOf(id)}`;
 const cardNodeId = (id: CardId) => `card-${id}`;
@@ -106,79 +101,21 @@ function shapeOf({ screen }: Input): Shape {
 const layoutOf = (input: Input) => getLayout(shapeOf(input));
 const otherOf = ({ view, playerId }: Input) => view.players.find((id) => id !== playerId) ?? '';
 
-export function describeCard(card: JewelCard): string {
-  const kind =
-    card.color === null
-      ? 'card without a bonus'
-      : card.color === 'joker'
-        ? 'joker'
-        : `${card.color} card${card.bonus === 2 ? ' with a double bonus' : ''}`;
-  const parts = [`Level ${card.level} ${kind}`];
-  if (card.points > 0) parts.push(count(card.points, 'point'));
-  if (card.crowns > 0) parts.push(count(card.crowns, 'crown'));
-  const abilities = {
-    turn: 'another turn',
-    token: 'one more token of its color',
-    steal: 'a token from the other player',
-    privilege: 'a privilege',
-  } as const;
-  if (card.ability) parts.push(`gives ${abilities[card.ability]}`);
-  const cost = GEMS.filter((gem) => (card.cost[gem] ?? 0) > 0).map(
-    (gem) => `${card.cost[gem]} ${gem}`,
-  );
-  return `${parts.join(', ')}. Costs ${cost.join(', ')}`;
-}
-
-const describeRoyal = (id: RoyalId) => {
-  const { points, ability } = getRoyal(id);
-  const gives = {
-    turn: 'another turn',
-    steal: 'a token from the other player',
-    privilege: 'a privilege',
-  };
-  return `Royal card, ${count(points, 'point')}${ability ? `, gives ${gives[ability]}` : ''}`;
-};
-
 /** Says whether the player is choosing the main action, without a step after it. */
 const isChoosingMain = ({ view, playerId, pendingCommand }: Input) =>
   view.activePlayer === playerId && view.step === null && pendingCommand === null;
-
-const sameSpaces = (a: readonly number[], b: readonly number[]) => a.join(',') === b.join(',');
-const sorted = (spaces: readonly number[]) => [...spaces].sort((a, b) => a - b);
 
 /** The commands of one type, with their type known. */
 function actionsOf<Type extends Command['type']>(
   { actions, pendingCommand }: Input,
   type: Type,
 ): Extract<Command, { type: Type }>[] {
-  if (pendingCommand) return [];
-  return actions.filter(
-    (action): action is Extract<Command, { type: Type }> => action.type === type,
-  );
+  return pendingCommand ? [] : sharedActionsOf(actions, type);
 }
 
 /** Says whether a token of the board can be marked, or unmarked. */
-function canMark(input: Input, space: number): boolean {
-  const { spaces, gold } = input.interaction;
-  if (!isChoosingMain(input)) return false;
-  if (input.view.board[space] === 'gold') {
-    return (
-      gold === space ||
-      [...actionsOf(input, 'RESERVE'), ...actionsOf(input, 'RESERVE_FROM_DECK')].some(
-        (action) => action.gold === space,
-      )
-    );
-  }
-  if (spaces.includes(space)) return true;
-  const next = [...spaces, space];
-  const isPrivilege =
-    spaces.length === 0 &&
-    actionsOf(input, 'USE_PRIVILEGE').some((action) => action.space === space);
-  return (
-    isPrivilege ||
-    actionsOf(input, 'TAKE').some((action) => next.every((each) => action.spaces.includes(each)))
-  );
-}
+const canMark = (input: Input, space: number) =>
+  isChoosingMain(input) && canChoose(input.actions, input.view.board, input.interaction, space);
 
 function buildBoard(input: Input, layout: Layout): WorldNode[] {
   const { view, interaction } = input;
@@ -330,7 +267,7 @@ function cardNode(
     ...place,
     ...size,
     face: { asset: `cards/${id}` },
-    label: describeCard(getCard(id)),
+    label: describeCard(id),
     ...(isSelected ? { outline: { color: STYLE.marked, width: 6 } } : {}),
     ...(canSelect ? { interaction: { select: { selected: isSelected } } } : {}),
   };
@@ -534,7 +471,7 @@ function buildColumns(key: string, seat: SeatView, places: SeatPlaces): WorldNod
         y: places.columns.y + index * OWNED_STEP,
         ...OWNED,
         face: { asset: `cards/${id}` },
-        label: describeCard(getCard(id)),
+        label: describeCard(id),
       })),
     ];
   });
@@ -615,10 +552,10 @@ function describeLast(input: Input): string | null {
       return `${name} took ${last.tokens.map((token) => TOKEN_NAMES[token]).join(', ')}`;
     case 'RESERVE':
       return last.card
-        ? `${name} reserved: ${describeCard(getCard(last.card)).split('.')[0] ?? ''}`
+        ? `${name} reserved: ${nameCard(getCard(last.card))}`
         : `${name} reserved a card of level ${last.level}`;
     case 'BUY':
-      return `${name} bought: ${describeCard(getCard(last.card)).split('.')[0] ?? ''}`;
+      return `${name} bought: ${nameCard(getCard(last.card))}`;
     case 'PASS':
       return `${name} passed`;
   }
@@ -657,7 +594,7 @@ function buildControls(input: Input): ScreenNode[] {
   });
   const { spaces, card, deck } = interaction;
   if (spaces.length > 0) {
-    const canTake = actionsOf(input, 'TAKE').some((action) => sameSpaces(action.spaces, spaces));
+    const canTake = !input.pendingCommand && findTake(input.actions, spaces) !== undefined;
     buttons.push(button('take', `Take ${count(spaces.length, 'token')}`, canTake, true));
     const canUse =
       spaces.length === 1 &&
@@ -826,14 +763,10 @@ const adapter: GamePresentationAdapter<View, Command, Event, Marked> = {
     const { interaction, view } = input;
     const direct = (command: Command | undefined | null) => (command ? { command } : null);
     if (nodeId === 'take') {
-      return direct(
-        actionsOf(input, 'TAKE').find((action) => sameSpaces(action.spaces, interaction.spaces)),
-      );
+      return direct(input.pendingCommand ? null : findTake(input.actions, interaction.spaces));
     }
     if (nodeId === 'privilege') {
-      return direct(
-        actionsOf(input, 'USE_PRIVILEGE').find((action) => action.space === interaction.spaces[0]),
-      );
+      return direct(input.pendingCommand ? null : findPrivilege(input.actions, interaction.spaces));
     }
     if (nodeId === 'buy' || nodeId.startsWith('buy-')) {
       const color = nodeId.startsWith('buy-') ? nodeId.slice(4) : undefined;
@@ -852,13 +785,7 @@ const adapter: GamePresentationAdapter<View, Command, Event, Marked> = {
       const space = Number(token[1]);
       const take = actionsOf(input, 'TAKE_TOKEN').find((action) => action.space === space);
       if (take) return { command: take };
-      if (view.board[space] === 'gold') {
-        return { interaction: { ...interaction, gold: interaction.gold === space ? null : space } };
-      }
-      const spaces = interaction.spaces.includes(space)
-        ? interaction.spaces.filter((each) => each !== space)
-        : sorted([...interaction.spaces, space]);
-      return { interaction: { ...interaction, spaces } };
+      return { interaction: { ...interaction, ...toggleGem(view.board, interaction, space) } };
     }
     const card = /^card-(L\d-\d+)$/.exec(nodeId)?.[1] as CardId | undefined;
     if (card) {

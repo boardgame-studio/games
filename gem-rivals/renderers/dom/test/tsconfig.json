@@ -10,11 +10,26 @@
   "include": ["."],
   "exclude": [".tsbuild"],
   "references": [
-    { "path": ".." },
-    { "path": "../../../../../renderer/testkit" },
-    { "path": "../../../../../renderer/protocol" },
-    { "path": "../../../../../sdk" },
-    { "path": "../../../../../core/testkit" },
-    { "path": "../../.." }
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../../../renderer/testkit"
+    },
+    {
+      "path": "../../../../../renderer/protocol"
+    },
+    {
+      "path": "../../../../../sdk"
+    },
+    {
+      "path": "../../../../../core/testkit"
+    },
+    {
+      "path": "../../../core"
+    },
+    {
+      "path": "../../shared"
+    }
   ]
 }
