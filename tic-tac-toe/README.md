@@ -8,11 +8,12 @@ It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds
 
 The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md):
 
-| Folder            | Package             | What it holds                                         |
-| ----------------- | ------------------- | ----------------------------------------------------- |
-| `core`            | `tic-tac-toe`       | The rules, with their tests                           |
-| `renderers/scene` | `tic-tac-toe-scene` | The "Table" renderer, built with the scene toolkit    |
-| `renderers/dom`   | `tic-tac-toe-dom`   | The "HTML" renderer, written by hand with the DOM kit |
+| Folder            | Package             | What it holds                                          |
+| ----------------- | ------------------- | ------------------------------------------------------ |
+| `core`            | `tic-tac-toe`       | The rules, with their tests                            |
+| `renderers/scene` | `tic-tac-toe-scene` | The "Table" renderer, built with the scene toolkit     |
+| `renderers/dom`   | `tic-tac-toe-dom`   | The "HTML" renderer, written by hand with the DOM kit  |
+| `renderers/pixi`  | `tic-tac-toe-pixi`  | The "Pixi" renderer, written by hand with the Pixi kit |
 
 ## The HTML renderer
 
@@ -23,3 +24,12 @@ The smallest renderer of the protocol, in about 200 lines. The board is a grid o
 - the status and the result are above the board, and screen readers hear each move.
 
 The scene toolkit will go away ([ADR 10](../../../docs/ADR/0010-no-scene-toolkit.md)). Then the HTML renderer becomes the first one.
+
+## The Pixi renderer
+
+The same game drawn on a canvas with Pixi, with the helpers of the Pixi kit and no scene toolkit:
+
+- the marks grow stroke by stroke, and the winning line is drawn across the board;
+- a click or a tap places the mark, and a free cell shows the mark on hover and focus;
+- invisible buttons over the cells let the keys and screen readers play: Tab and the arrow keys move between the cells, and Enter places the mark;
+- the board fits the screen, on a wide window and on a phone.
