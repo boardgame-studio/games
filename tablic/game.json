@@ -4,7 +4,7 @@
   "description": "Take cards from the table that add up to the card that you play.",
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
-  "presentation": "src/presentation/index.ts",
+  "renderers": [{ "name": "Table", "kind": "browser", "module": "src/presentation/index.ts" }],
   "plugins": ["@boardgame-studio/playing-cards"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "fishing", "teams"]
