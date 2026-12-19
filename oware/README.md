@@ -27,4 +27,7 @@ Equal scores of 24 are a draw without a winner.
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `oware`) holds the rules, with their tests. `renderers/scene` (package `oware-scene`) is the "Table" renderer.
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `oware`) holds the rules, with their tests. Two renderers show it:
+
+- `renderers/scene` (package `oware-scene`) is the "Table" renderer of the scene toolkit;
+- `renderers/dom` (package `oware-dom`) is the "HTML" renderer, written by hand with the DOM kit. The player's own houses are at the bottom. A tap, a click or Enter sows a house, and the arrow keys move along the houses. Sowing moves one seed at a time, and captured seeds go to the store.

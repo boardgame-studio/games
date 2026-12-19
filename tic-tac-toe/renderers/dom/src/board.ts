@@ -1,6 +1,7 @@
 import {
   addStyles,
   createAnnouncer,
+  describeTurn,
   h,
   KIT_STYLES,
   waitForTransitions,
@@ -28,18 +29,13 @@ const markOf = (view: View, playerId: PlayerId) => MARKS[view.players.indexOf(pl
 const placeOf = (cell: number) =>
   `row ${String(Math.floor(cell / SIZE) + 1)}, column ${String((cell % SIZE) + 1)}`;
 
-/** The status line above the board: whose turn it is, or how the match ended. */
+/** The status line above the board: whose turn it is, with the mark, or how the match ended. */
 export function describeStatus(update: Update): string {
-  const name = (id: PlayerId) => update.names[id] ?? id;
-  if (update.result) {
-    const [winner] = update.result.winners;
-    if (winner === undefined) return 'A draw.';
-    return winner === update.playerId ? 'You win!' : `${name(winner)} wins.`;
-  }
   const [active] = update.activePlayers;
-  if (active === undefined) return '';
-  if (active === update.playerId) return `Your turn. You play ${markOf(update.view, active)}.`;
-  return `${name(active)} plays ${markOf(update.view, active)}.`;
+  if (update.result || active === undefined) return describeTurn(update);
+  const mark = markOf(update.view, active);
+  if (active === update.playerId) return `Your turn. You play ${mark}.`;
+  return `${update.names[active] ?? active} plays ${mark}.`;
 }
 
 /** The board of one player: the status, the nine cells and the two players. */
