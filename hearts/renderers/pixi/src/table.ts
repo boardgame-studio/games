@@ -16,10 +16,12 @@ import type { PlayingCard } from '@boardgame-studio/plugin-playing-cards/core';
 import {
   CARD_BACK_ASSET,
   CARD_SIZE,
-  createCardBack,
-  createCardFace,
+  CardStack,
+  FaceCard,
+  getCardBounds,
   getCardName,
   spreadCards,
+  type CardPose,
 } from '@boardgame-studio/plugin-playing-cards/pixi';
 import { PASS_SIZE, type Command, type Event, type PlayedCard, type View } from 'hearts/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
@@ -58,23 +60,11 @@ export interface Table {
   readonly stop: () => void;
 }
 
-/** Where a card is: its middle, its width, and how much it shows. */
-interface Pose {
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly alpha: number;
-}
-
 const plural = (count: number, word: string) => `${String(count)} ${word}${count === 1 ? '' : 's'}`;
 const sameCards = (a: readonly PlayingCard[], b: ReadonlySet<PlayingCard>) =>
   a.length === b.size && a.every((card) => b.has(card));
 const contains = ({ x, y, width, height }: Rectangle, point: Point) =>
   point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height;
-const cardRect = ({ x, y, width }: Pose): Rectangle => {
-  const height = (width * CARD_SIZE.height) / CARD_SIZE.width;
-  return { x: x - width / 2, y: y - height / 2, width, height };
-};
 
 /** What happened, in words, for the announcements. */
 function describeEvent(event: Event, name: (id: PlayerId) => string): string | null {
@@ -177,41 +167,6 @@ function geometry(isTall: boolean): Geometry {
   };
 }
 
-/** One card that shows its face, in the hand or on the table. It keeps its place, to move from it. */
-class CardNode {
-  readonly container = new Container();
-  readonly #outline = new Graphics();
-  #pose: Pose = { x: 0, y: 0, width: CARD_SIZE.width, alpha: 1 };
-
-  constructor(card: PlayingCard) {
-    this.container.addChild(createCardFace(card), this.#outline);
-  }
-
-  get pose(): Pose {
-    return this.#pose;
-  }
-
-  setPose(pose: Pose): void {
-    this.#pose = pose;
-    this.container.position.set(pose.x, pose.y);
-    this.container.scale.set(pose.width / CARD_SIZE.width);
-    this.container.alpha = pose.alpha;
-  }
-
-  setOutline(color: string | null): void {
-    this.#outline.clear();
-    if (!color) return;
-    const { width, height } = CARD_SIZE;
-    this.#outline
-      .roundRect(-width / 2 - 3, -height / 2 - 3, width + 6, height + 6, 12)
-      .stroke({ width: 5, color });
-  }
-
-  destroy(): void {
-    this.container.destroy({ children: true });
-  }
-}
-
 /** The table of one player: the other players around it, the trick in the middle, and the hand. */
 export async function createTable(
   host: BrowserHost,
@@ -269,28 +224,23 @@ export async function createTable(
     SEATS.map((seat) => {
       const container = new Container();
       const ring = new Graphics();
-      const back = createCardBack(assets.getTexture(CARD_BACK_ASSET));
-      const count = new Text({ text: '', style: { ...style, fontSize: 18 } });
-      const badge = new Graphics().circle(0, 0, 16).fill({ color: '#000000', alpha: 0.7 });
+      const hand = new CardStack(assets.getTexture(CARD_BACK_ASSET));
       const name = new Text({ text: '', style: { ...style, fontSize: 17 } });
       const points = new Text({
         text: '',
         style: { ...style, fill: COLORS.dim, fontSize: 14, fontWeight: '400' },
       });
-      for (const text of [count, name, points]) text.anchor.set(0.5, 0);
-      count.anchor.set(0.5);
-      container.addChild(ring, back, badge, count, name, points);
+      for (const text of [name, points]) text.anchor.set(0.5, 0);
+      container.addChild(ring, hand.container, name, points);
       seatLayer.addChild(container);
-      return [seat, { container, ring, back, badge, count, name, points }];
+      return [seat, { container, ring, hand, name, points }];
     }),
   ) as Record<
     Seat,
     {
       container: Container;
       ring: Graphics;
-      back: Container;
-      badge: Graphics;
-      count: Text;
+      hand: CardStack;
       name: Text;
       points: Text;
     }
@@ -321,9 +271,9 @@ export async function createTable(
   let shownTrick: readonly PlayedCard[] | null = null;
   let dragged: PlayingCard | null = null;
   let shape = geometry(false);
-  const nodes = new Map<PlayingCard, CardNode>();
+  const nodes = new Map<PlayingCard, FaceCard>();
   /** Where each card on the screen should be, from the last layout. */
-  let spots: { card: PlayingCard; pose: Pose; place: 'hand' | 'trick' }[] = [];
+  let spots: { card: PlayingCard; pose: CardPose; place: 'hand' | 'trick' }[] = [];
   const abort = new AbortController();
   const stopped = () => isStopped;
 
@@ -466,7 +416,7 @@ export async function createTable(
     for (const { card, pose, place } of spots) {
       let node = nodes.get(card);
       if (!node) {
-        node = new CardNode(card);
+        node = new FaceCard(card);
         nodes.set(card, node);
         node.setPose(pose);
       }
@@ -527,11 +477,8 @@ export async function createTable(
       const isWinner = current.result?.winners.includes(id) ?? false;
       const isMe = seat === 'bottom';
       views.container.position.set(at.x, at.y);
-      views.back.visible = !isMe && count > 0;
-      views.back.scale.set(shape.backWidth / CARD_SIZE.width);
-      views.count.visible = !isMe && count > 0;
-      views.badge.visible = views.count.visible;
-      views.count.text = String(count);
+      views.hand.setCount(isMe ? 0 : count);
+      views.hand.container.scale.set(shape.backWidth / CARD_SIZE.width);
       const below = isMe ? -12 : (shape.backWidth * 1.4) / 2 + 6;
       views.name.text = `${isActive ? '▶ ' : ''}${isWinner ? '★ ' : ''}${isMe ? `${nameOf(id)} (you)` : nameOf(id)}`;
       views.name.position.set(0, below);
@@ -640,7 +587,7 @@ export async function createTable(
         return {
           id: `card-${card}`,
           label: getCardName(card),
-          bounds: toScreen(cardRect(pose)),
+          bounds: toScreen(getCardBounds(pose)),
           isUsable: true,
           isDisabled: isPass
             ? !canMark() || (!marked.has(card) && marked.size >= PASS_SIZE)
@@ -656,7 +603,9 @@ export async function createTable(
   /** The card of the hand under a point of the world. The cards on the right lie on top. */
   function handCardAt(point: Point): PlayingCard | null {
     const hand = spots.filter(({ place }) => place === 'hand');
-    return [...hand].reverse().find(({ pose }) => contains(cardRect(pose), point))?.card ?? null;
+    return (
+      [...hand].reverse().find(({ pose }) => contains(getCardBounds(pose), point))?.card ?? null
+    );
   }
 
   const stopPointer = connectPointer(pixi.canvas, {
@@ -731,7 +680,7 @@ export async function createTable(
   /** Moves the cards from where they are to their spots, or to other poses for some of them. */
   async function animate(
     duration: number,
-    targets?: ReadonlyMap<PlayingCard, Pose>,
+    targets?: ReadonlyMap<PlayingCard, CardPose>,
   ): Promise<void> {
     const moves = [...nodes].map(([card, node]) => {
       const spot =
