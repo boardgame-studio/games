@@ -25,6 +25,18 @@ When nobody has a privilege left, the player who should get one takes it from th
 - The other player sees a card that was reserved from the open cards, and only the level of a card from a deck.
 - The payment is automatic: own gems and pearls first, gold for the rest.
 
+## Renderers
+
+- **Table** (`src/presentation`): the scene adapter, drawn with Pixi.
+- **HTML** (`renderers/dom`): its own package, in HTML and CSS with the DOM kit. It knows only the types of the core. Players can:
+  - tap gems on the board and take them with a button;
+  - tap a card to buy or reserve it;
+  - drag a card or a deck to their own panel.
+
+  Its browser tests use the renderer testkit, and play a whole match against the real rules.
+
+Choose one under **Renderer** in the Studio.
+
 ## Images
 
 `UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/test/art.test.ts` draws the images again after a change of the cards or of `src/presentation/art.ts`.
