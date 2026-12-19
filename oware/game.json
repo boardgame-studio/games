@@ -4,21 +4,21 @@
   "description": "Sow seeds around the board and capture more than your opponent.",
   "platform": "^0.0.0",
   "rules": "core/src/rules/index.ts",
-  "renderers": [
+  "clients": [
     {
       "name": "Table",
       "kind": "browser",
-      "module": "renderers/scene/src/index.ts"
+      "module": "client/scene/src/index.ts"
     },
     {
       "name": "HTML",
       "kind": "browser",
-      "module": "renderers/dom/src/index.ts"
+      "module": "client/dom/src/index.ts"
     },
     {
       "name": "Pixi",
       "kind": "browser",
-      "module": "renderers/pixi/src/index.ts"
+      "module": "client/pixi/src/index.ts"
     }
   ],
   "tags": ["abstract", "mancala"]

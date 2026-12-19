@@ -8,12 +8,12 @@ It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds
 
 The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md):
 
-| Folder            | Package             | What it holds                                          |
-| ----------------- | ------------------- | ------------------------------------------------------ |
-| `core`            | `tic-tac-toe`       | The rules, with their tests                            |
-| `renderers/scene` | `tic-tac-toe-scene` | The "Table" renderer, built with the scene toolkit     |
-| `renderers/dom`   | `tic-tac-toe-dom`   | The "HTML" renderer, written by hand with the DOM kit  |
-| `renderers/pixi`  | `tic-tac-toe-pixi`  | The "Pixi" renderer, written by hand with the Pixi kit |
+| Folder         | Package             | What it holds                                          |
+| -------------- | ------------------- | ------------------------------------------------------ |
+| `core`         | `tic-tac-toe`       | The rules, with their tests                            |
+| `client/scene` | `tic-tac-toe-scene` | The "Table" renderer, built with the scene toolkit     |
+| `client/dom`   | `tic-tac-toe-dom`   | The "HTML" renderer, written by hand with the DOM kit  |
+| `client/pixi`  | `tic-tac-toe-pixi`  | The "Pixi" renderer, written by hand with the Pixi kit |
 
 ## The HTML renderer
 
