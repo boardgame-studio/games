@@ -5,24 +5,17 @@
   "license": "MIT",
   "description": "A reference game with teams, and a turn with several commands: the core",
   "type": "module",
-  "sideEffects": false,
   "exports": {
-    "./rules": {
-      "types": "./dist/rules/index.d.ts",
-      "development": "./src/rules/index.ts",
-      "default": "./dist/rules/index.js"
-    }
+    "./rules": "./src/rules/index.ts"
   },
-  "files": [
-    "dist",
-    "src",
-    "!dist/.tsbuildinfo"
-  ],
+  "scripts": {
+    "typecheck": "tsc"
+  },
   "dependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/plugin-playing-cards": "workspace:*"
+    "@boardgame-studio/sdk": "^0.0.0",
+    "@boardgame-studio/plugin-playing-cards": "^0.0.0"
   },
   "devDependencies": {
-    "@boardgame-studio/core-testkit": "workspace:*"
+    "@boardgame-studio/core-testkit": "^0.0.0"
   }
 }

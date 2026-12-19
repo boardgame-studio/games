@@ -94,7 +94,7 @@ The fronts sit in a row, with your cards below them and the other player's cards
 
 ## Images
 
-`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/three-fronts/client/shared/test/art.test.ts` draws the images again after a change of the cards or of `client/shared/src/art.ts`.
+`UPDATE_ASSETS=1 pnpm vitest run three-fronts/client/shared/test/art.test.ts` in `games/` draws the images again after a change of the cards or of `client/shared/src/art.ts`.
 
 ## Folders
 

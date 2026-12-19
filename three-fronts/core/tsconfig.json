@@ -1,15 +1,4 @@
 {
-  "extends": "../../../../tooling/typescript/core.json",
-  "compilerOptions": {
-    "rootDir": "src"
-  },
-  "include": ["src"],
-  "references": [
-    {
-      "path": "../../../sdk"
-    },
-    {
-      "path": "../../../../plugins/ismcts"
-    }
-  ]
+  "extends": "../../tsconfig.base.json",
+  "include": ["src", "test", "../game.json"]
 }

@@ -59,4 +59,4 @@ Choose one under **Renderer** in the Studio.
 
 ## Images
 
-`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/client/shared/test/art.test.ts` draws the images again after a change of the cards or of `client/shared/src/art.ts`.
+`UPDATE_ASSETS=1 pnpm vitest run gem-rivals/client/shared/test/art.test.ts` in `games/` draws the images again after a change of the cards or of `client/shared/src/art.ts`.
