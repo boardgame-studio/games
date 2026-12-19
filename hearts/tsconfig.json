@@ -6,13 +6,13 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../game-sdk"
+      "path": "../../sdk"
     },
     {
-      "path": "../../presentation-contract"
+      "path": "../../scene/contract"
     },
     {
-      "path": "../../presentation-sdk"
+      "path": "../../scene/sdk"
     },
     {
       "path": "../../plugins/playing-cards"

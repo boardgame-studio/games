@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
 import {
   CARD_BACK,
@@ -19,13 +19,13 @@ import {
   type PresentationEffect,
   type ScreenNode,
   type WorldNode,
-} from '@boardgame-studio/presentation-contract';
+} from '@boardgame-studio/scene-contract';
 import {
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 import {
   getTeam,
   getValue,

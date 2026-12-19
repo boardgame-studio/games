@@ -1,5 +1,5 @@
-import type { PlayerId, Random } from '@boardgame-studio/game-sdk';
-import { createTestMatch, shuffleHidden } from '@boardgame-studio/testkit';
+import type { PlayerId, Random } from '@boardgame-studio/sdk';
+import { createTestMatch, shuffleHidden } from '@boardgame-studio/core-testkit';
 import game, { findPlace, type CardId, type Front, type State } from '../src/rules/index.js';
 
 /** A card on the table: `sky-1` lies face up, `~sky-1` face down. */

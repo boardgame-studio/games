@@ -1,5 +1,5 @@
-import { createRandom, randomAgent, type PlayerAgent } from '@boardgame-studio/game-sdk';
-import { createTestMatch } from '@boardgame-studio/testkit';
+import { createRandom, randomAgent, type PlayerAgent } from '@boardgame-studio/sdk';
+import { createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import { easy, medium } from '../src/agents/index.js';
 import game, { type Command, type View } from '../src/rules/index.js';

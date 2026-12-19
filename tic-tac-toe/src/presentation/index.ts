@@ -1,11 +1,11 @@
-import { parallel, sequence, type WorldNode } from '@boardgame-studio/presentation-contract';
+import { parallel, sequence, type WorldNode } from '@boardgame-studio/scene-contract';
 import {
   createSquareLayout,
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 import type { Command, MarkPlaced, View } from '../rules/index.js';
 
 const layout = createSquareLayout({ rows: 3, columns: 3, cellSize: 100, gap: 8 });

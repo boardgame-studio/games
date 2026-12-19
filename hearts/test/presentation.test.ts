@@ -1,4 +1,4 @@
-import { startPhase } from '@boardgame-studio/game-sdk';
+import { startPhase } from '@boardgame-studio/sdk';
 import {
   findNode,
   layoutScreen,
@@ -6,9 +6,9 @@ import {
   scheduleEffects,
   walkNodes,
   type PresentationEffect,
-} from '@boardgame-studio/presentation-contract';
-import { buildModel, type PresentationInput } from '@boardgame-studio/presentation-sdk';
-import { checkPresentation, createTestMatch } from '@boardgame-studio/testkit';
+} from '@boardgame-studio/scene-contract';
+import { buildModel, type PresentationInput } from '@boardgame-studio/scene-sdk';
+import { checkPresentation, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import adapter, { type Marked } from '../src/presentation/index.js';
 import game, { type Command, type State, type View } from '../src/rules/index.js';

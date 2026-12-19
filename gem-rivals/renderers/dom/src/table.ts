@@ -10,7 +10,7 @@ import {
   waitForTransitions,
   type Child,
   type Panel,
-} from '@boardgame-studio/dom-kit';
+} from '@boardgame-studio/renderer-kit-dom';
 import {
   COLORS,
   getCard,

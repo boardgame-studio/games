@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import { getCard, type Ability, type CardId, type Front, type Mode } from './cards.js';
 
 /** A card on the table. `card` is `null` when the viewer may not know it. */

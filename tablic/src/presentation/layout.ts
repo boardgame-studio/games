@@ -1,4 +1,4 @@
-import type { Point, Rectangle } from '@boardgame-studio/presentation-contract';
+import type { Point, Rectangle } from '@boardgame-studio/scene-contract';
 
 /** A place with the direction that a player faces, in degrees. */
 export interface Spot extends Point {

@@ -1,5 +1,5 @@
-import type { PlayerId, Random } from '@boardgame-studio/game-sdk';
-import { shuffleHidden } from '@boardgame-studio/testkit';
+import type { PlayerId, Random } from '@boardgame-studio/sdk';
+import { shuffleHidden } from '@boardgame-studio/core-testkit';
 import { getCard, LEVELS, type CardId, type Level, type State } from '../src/rules/index.js';
 
 /** The cards that the other player reserved from a deck. */

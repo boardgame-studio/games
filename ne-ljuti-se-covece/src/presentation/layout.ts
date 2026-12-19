@@ -1,5 +1,5 @@
-import { createSquareLayout } from '@boardgame-studio/presentation-sdk';
-import type { Point } from '@boardgame-studio/presentation-contract';
+import { createSquareLayout } from '@boardgame-studio/scene-sdk';
+import type { Point } from '@boardgame-studio/scene-contract';
 import { PIECES, SEATS, TRACK_LENGTH } from '../rules/index.js';
 
 export const CELL = 60;

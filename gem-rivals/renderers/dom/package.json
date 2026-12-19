@@ -17,13 +17,13 @@
     "!dist/.tsbuildinfo"
   ],
   "dependencies": {
-    "@boardgame-studio/dom-kit": "workspace:*",
+    "@boardgame-studio/renderer-kit-dom": "workspace:*",
     "@boardgame-studio/example-gem-rivals": "workspace:*",
     "@boardgame-studio/renderer-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/renderer-testkit": "workspace:*",
-    "@boardgame-studio/testkit": "workspace:*"
+    "@boardgame-studio/core-testkit": "workspace:*"
   }
 }

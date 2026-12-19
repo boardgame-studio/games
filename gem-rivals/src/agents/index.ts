@@ -1,4 +1,4 @@
-import type { PlayerAgent, PlayerChoice } from '@boardgame-studio/game-sdk';
+import type { PlayerAgent, PlayerChoice } from '@boardgame-studio/sdk';
 import {
   getCard,
   getPayment,

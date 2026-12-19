@@ -11,7 +11,7 @@ import {
   type Random,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import { findLines, isLine, SPIRAL, type Board } from './board.js';
 import {
   CARDS,

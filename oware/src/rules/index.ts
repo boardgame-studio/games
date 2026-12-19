@@ -15,7 +15,7 @@ import {
   type Scores,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 
 /** Each player owns this many houses: the first player 0 to 5, and the second player 6 to 11. */
 export const HOUSES_PER_PLAYER = 6;

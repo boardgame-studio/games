@@ -1,4 +1,4 @@
-import type { Point } from '@boardgame-studio/presentation-contract';
+import type { Point } from '@boardgame-studio/scene-contract';
 import type { Level } from '../rules/cards.js';
 
 export interface Box {

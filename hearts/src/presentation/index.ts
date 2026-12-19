@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
 import { fanOfBacks, getCardFace, getCardName } from '@boardgame-studio/playing-cards/presentation';
 import {
@@ -14,14 +14,14 @@ import {
   type PresentationEffect,
   type ScreenNode,
   type WorldNode,
-} from '@boardgame-studio/presentation-contract';
+} from '@boardgame-studio/scene-contract';
 import {
   createFreeformLayout,
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 import { PASS_SIZE, type Command, type Event, type View } from '../rules/index.js';
 import { sortForHand } from './cards.js';
 

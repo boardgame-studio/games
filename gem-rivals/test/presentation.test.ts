@@ -1,6 +1,6 @@
-import { findNode, listOfferedIntents } from '@boardgame-studio/presentation-contract';
-import { buildModel } from '@boardgame-studio/presentation-sdk';
-import { checkPresentation, createTestMatch } from '@boardgame-studio/testkit';
+import { findNode, listOfferedIntents } from '@boardgame-studio/scene-contract';
+import { buildModel } from '@boardgame-studio/scene-sdk';
+import { checkPresentation, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import adapter, { type Marked } from '../src/presentation/index.js';
 import game, { type State } from '../src/rules/index.js';

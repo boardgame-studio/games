@@ -18,12 +18,12 @@
     }
   },
   "dependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/playing-cards": "workspace:*",
-    "@boardgame-studio/presentation-contract": "workspace:*",
-    "@boardgame-studio/presentation-sdk": "workspace:*"
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/scene-sdk": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/testkit": "workspace:*"
+    "@boardgame-studio/core-testkit": "workspace:*"
   }
 }

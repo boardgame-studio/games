@@ -7,14 +7,14 @@ import {
   type PresentationEffect,
   type Size,
   type WorldNode,
-} from '@boardgame-studio/presentation-contract';
+} from '@boardgame-studio/scene-contract';
 import {
   createSquareLayout,
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 import { HOUSES_PER_PLAYER, type Command, type Event, type View } from '../rules/index.js';
 
 type Input = PresentationInput<View, Command, null>;

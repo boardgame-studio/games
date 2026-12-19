@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import { greedy } from '@boardgame-studio/example-gem-rivals/agents';
 import game, {
   CARDS,
@@ -14,7 +14,7 @@ import {
   type RendererHarness,
   type UpdateInput,
 } from '@boardgame-studio/renderer-testkit';
-import { createTestMatch } from '@boardgame-studio/testkit';
+import { createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import renderer from '../../src/index.js';

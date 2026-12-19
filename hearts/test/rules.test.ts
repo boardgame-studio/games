@@ -1,6 +1,6 @@
-import { parseManifest, startPhase } from '@boardgame-studio/game-sdk';
+import { parseManifest, startPhase } from '@boardgame-studio/sdk';
 import { createPlayingCards, type PlayingCard } from '@boardgame-studio/playing-cards/rules';
-import { checkGame, createTestMatch } from '@boardgame-studio/testkit';
+import { checkGame, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../game.json' with { type: 'json' };
 import { changeHiddenCards, getHiddenCards } from './privacy.js';

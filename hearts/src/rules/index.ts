@@ -23,7 +23,7 @@ import {
   type Scores,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import {
   createPlayingCards,
   rankOf,

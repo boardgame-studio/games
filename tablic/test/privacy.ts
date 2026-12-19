@@ -1,6 +1,6 @@
-import type { PlayerId, Random } from '@boardgame-studio/game-sdk';
+import type { PlayerId, Random } from '@boardgame-studio/sdk';
 import type { PlayingCard } from '@boardgame-studio/playing-cards/rules';
-import { shuffleHidden } from '@boardgame-studio/testkit';
+import { shuffleHidden } from '@boardgame-studio/core-testkit';
 import type { State } from '../src/rules/index.js';
 
 /** The last play can be from the previous deal, so its cards can be hidden again. */

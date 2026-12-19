@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import type { CardId, Front } from './cards.js';
 
 export interface BattleRecord {

@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 import {
   findNode,
   parallel,
@@ -8,13 +8,13 @@ import {
   type PresentationEffect,
   type ScreenNode,
   type WorldNode,
-} from '@boardgame-studio/presentation-contract';
+} from '@boardgame-studio/scene-contract';
 import {
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 import {
   describeCard,
   FRONT_NAMES,

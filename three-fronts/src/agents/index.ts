@@ -4,7 +4,7 @@ import type {
   PlayerChoice,
   PlayerId,
   Random,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import { createSearchAgent, type SearchModel } from '@boardgame-studio/ismcts/agents';
 import game, {
   getFrontStrength,

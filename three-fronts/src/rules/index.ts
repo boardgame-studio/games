@@ -7,7 +7,7 @@ import {
   type PlayerId,
   type Random,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import {
   CARDS,
   FRONTS,

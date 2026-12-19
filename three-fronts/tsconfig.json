@@ -6,16 +6,16 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../game-sdk"
+      "path": "../../sdk"
     },
     {
       "path": "../../plugins/ismcts"
     },
     {
-      "path": "../../presentation-contract"
+      "path": "../../scene/contract"
     },
     {
-      "path": "../../presentation-sdk"
+      "path": "../../scene/sdk"
     }
   ]
 }

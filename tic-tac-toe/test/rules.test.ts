@@ -1,5 +1,5 @@
-import { createRandom, parseManifest } from '@boardgame-studio/game-sdk';
-import { checkGame, createTestMatch } from '@boardgame-studio/testkit';
+import { createRandom, parseManifest } from '@boardgame-studio/sdk';
+import { checkGame, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../game.json' with { type: 'json' };
 import game, { type Command, type State } from '../src/rules/index.js';

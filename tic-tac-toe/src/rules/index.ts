@@ -10,7 +10,7 @@ import {
   type PlayerId,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 
 /** The nine cells from left to right and from top to bottom. A cell holds the player who took it. */
 export type Board = readonly (PlayerId | null)[];

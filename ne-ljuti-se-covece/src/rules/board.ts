@@ -1,4 +1,4 @@
-import type { PlayerId } from '@boardgame-studio/game-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
 
 export const PIECES = 4;
 export const TRACK_LENGTH = 40;

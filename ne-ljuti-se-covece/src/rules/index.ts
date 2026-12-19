@@ -10,7 +10,7 @@ import {
   type Random,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import {
   findCapture,
   findProblem,

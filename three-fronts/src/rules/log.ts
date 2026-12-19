@@ -1,4 +1,4 @@
-import type { DescribeEvent, PlayerId } from '@boardgame-studio/game-sdk';
+import type { DescribeEvent, PlayerId } from '@boardgame-studio/sdk';
 import { FRONT_NAMES, getCard, type CardId } from './cards.js';
 import type { Event } from './events.js';
 
