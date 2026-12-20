@@ -5,28 +5,21 @@
   "license": "MIT",
   "description": "Gem Rivals in HTML and CSS: a client of the renderer protocol, written by hand with the DOM kit",
   "type": "module",
-  "sideEffects": false,
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "development": "./src/index.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./src/index.ts"
   },
-  "files": [
-    "dist",
-    "src",
-    "!dist/.tsbuildinfo"
-  ],
+  "scripts": {
+    "typecheck": "tsc"
+  },
   "dependencies": {
-    "@boardgame-studio/renderer-kit-dom": "workspace:*",
-    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
     "gem-rivals": "workspace:*",
     "gem-rivals-shared": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/renderer-testkit": "workspace:*",
-    "@boardgame-studio/core-testkit": "workspace:*"
+    "@boardgame-studio/sdk": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/core-testkit": "^0.0.0"
   }
 }

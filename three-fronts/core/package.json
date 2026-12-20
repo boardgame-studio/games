@@ -5,29 +5,18 @@
   "license": "MIT",
   "description": "A reference game for two players: battles on several fronts, cards that flip, and abilities that chain: the core",
   "type": "module",
-  "sideEffects": false,
   "exports": {
-    "./rules": {
-      "types": "./dist/rules/index.d.ts",
-      "development": "./src/rules/index.ts",
-      "default": "./dist/rules/index.js"
-    },
-    "./agents": {
-      "types": "./dist/agents/index.d.ts",
-      "development": "./src/agents/index.ts",
-      "default": "./dist/agents/index.js"
-    }
+    "./rules": "./src/rules/index.ts",
+    "./agents": "./src/agents/index.ts"
   },
-  "files": [
-    "dist",
-    "src",
-    "!dist/.tsbuildinfo"
-  ],
+  "scripts": {
+    "typecheck": "tsc"
+  },
   "dependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/plugin-ismcts": "workspace:*"
+    "@boardgame-studio/sdk": "^0.0.0",
+    "@boardgame-studio/plugin-ismcts": "^0.0.0"
   },
   "devDependencies": {
-    "@boardgame-studio/core-testkit": "workspace:*"
+    "@boardgame-studio/core-testkit": "^0.0.0"
   }
 }

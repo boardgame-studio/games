@@ -5,23 +5,16 @@
   "license": "MIT",
   "description": "A reference game with a die, several moves in a turn, and players who finish early: the core",
   "type": "module",
-  "sideEffects": false,
   "exports": {
-    "./rules": {
-      "types": "./dist/rules/index.d.ts",
-      "development": "./src/rules/index.ts",
-      "default": "./dist/rules/index.js"
-    }
+    "./rules": "./src/rules/index.ts"
   },
-  "files": [
-    "dist",
-    "src",
-    "!dist/.tsbuildinfo"
-  ],
+  "scripts": {
+    "typecheck": "tsc"
+  },
   "dependencies": {
-    "@boardgame-studio/sdk": "workspace:*"
+    "@boardgame-studio/sdk": "^0.0.0"
   },
   "devDependencies": {
-    "@boardgame-studio/core-testkit": "workspace:*"
+    "@boardgame-studio/core-testkit": "^0.0.0"
   }
 }

@@ -1,22 +1,10 @@
 {
-  "extends": "../../../../../tooling/typescript/core.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vitest/browser"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
   },
-  "include": ["src"],
-  "references": [
-    {
-      "path": "../../../../renderer/kit-pixi"
-    },
-    {
-      "path": "../../../../renderer/protocol"
-    },
-    {
-      "path": "../../core"
-    },
-    {
-      "path": "../shared"
-    }
-  ]
+  "include": ["src", "test"]
 }

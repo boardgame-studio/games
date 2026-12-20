@@ -1,0 +1,5 @@
+# Made by `pnpm test:games` from the platform in this repository.
+.platform/
+# The packed platform changes with each change of its code, so the lock file would too.
+pnpm-lock.yaml
+.bgs/
