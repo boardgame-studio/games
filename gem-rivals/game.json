@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "gem-rivals",
   "name": "Gem Rivals",
   "description": "Two rivals take gems from a board in lines, buy jewel cards and race to points, crowns or one color.",
   "platform": "^0.0.0",

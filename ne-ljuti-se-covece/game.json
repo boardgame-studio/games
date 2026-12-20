@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "ne-ljuti-se-covece",
   "name": "Ne ljuti se čoveče",
   "description": "Race four pieces around the board, and send the others back to the start.",
   "platform": "^0.0.0",

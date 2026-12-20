@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "hearts",
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
   "platform": "^0.0.0",
