@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "three-fronts",
   "name": "Three Fronts",
   "description": "Two commanders fight battles on several fronts at once. Play cards face up for their abilities or face down as a bluff, and know when to withdraw.",
   "platform": "^0.0.0",

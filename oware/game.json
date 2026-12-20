@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "oware",
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
   "platform": "^0.0.0",
