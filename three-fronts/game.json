@@ -16,6 +16,11 @@
       "module": "client/pixi/src/index.ts"
     },
     {
+      "name": "3D",
+      "kind": "browser",
+      "module": "client/three/src/index.ts"
+    },
+    {
       "name": "Terminal",
       "kind": "terminal",
       "module": "client/terminal/src/index.ts"

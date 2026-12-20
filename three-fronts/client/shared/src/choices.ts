@@ -1,4 +1,4 @@
-import { describeTurn } from '@boardgame-studio/renderer-kit-pixi';
+import { describeTurn } from '@boardgame-studio/renderer-kit-dom';
 import {
   describeCard,
   FRONT_NAMES,

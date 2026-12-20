@@ -1,0 +1,27 @@
+{
+  "name": "three-fronts-three",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Three Fronts in 3D with three.js: cards with a thickness on a table, light and shadows, and a camera that turns",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "three": "0.187.0",
+    "three-fronts": "workspace:*",
+    "three-fronts-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0",
+    "@types/three": "0.187.0"
+  }
+}

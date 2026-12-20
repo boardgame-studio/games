@@ -23,7 +23,7 @@ import {
   type View,
 } from 'three-fronts/rules';
 import type { BrowserHost, HostMessage } from '@boardgame-studio/renderer-protocol';
-import { CardView, type Pose } from './card-view.js';
+import { CardView } from './card-view.js';
 import {
   canGoFaceUp,
   describeChoice,
@@ -34,9 +34,12 @@ import {
   NOTHING,
   tableUse,
   type Choice,
+  type Pose,
   type Update,
-} from './choices.js';
-import { COLORS, layOut, type Layout } from './layout.js';
+  COLORS,
+  layOut,
+  type Layout,
+} from 'three-fronts-shared';
 
 /** How long cards take to move, flip and fade, at the normal speed. */
 const DURATION = 400;

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "What the clients of Three Fronts can share: the images of the cards, drawn from the card data",
+  "description": "What the clients of Three Fronts share: the images of the cards, the choices of a player, and the layout of the table",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -12,6 +12,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
     "three-fronts": "workspace:*"
   }
 }

@@ -15,7 +15,8 @@
     "@boardgame-studio/renderer-kit-pixi": "^0.0.0",
     "@boardgame-studio/renderer-protocol": "^0.0.0",
     "pixi.js": "8.23.0",
-    "three-fronts": "workspace:*"
+    "three-fronts": "workspace:*",
+    "three-fronts-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "^0.0.0",

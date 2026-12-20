@@ -1,4 +1,3 @@
-import type { Rectangle } from '@boardgame-studio/renderer-kit-pixi';
 import {
   BATTLE_POINTS,
   describeCard,
@@ -9,7 +8,7 @@ import {
   type Command,
   type Front,
 } from 'three-fronts/rules';
-import { CARD, type Look, type Pose } from './card-view.js';
+import { CARD, type Look, type Pose, type Rectangle } from './card.js';
 import {
   find,
   frontCommand,
