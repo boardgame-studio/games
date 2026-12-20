@@ -1,0 +1,32 @@
+{
+  "name": "oware-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Oware drawn with Pixi through the Pixi kit, written by hand",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-pixi": "workspace:*",
+    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "oware": "workspace:*",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*",
+    "@boardgame-studio/renderer-testkit": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*"
+  }
+}
