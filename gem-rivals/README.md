@@ -1,6 +1,6 @@
 # Gem Rivals
 
-A game for two players. They take gems from a board, buy jewel cards, and race to points, crowns, or one color. The rules are those of Splendor Duel. The name, the look, and every image are our own: the images are drawn from the card data in `renderers/shared/src/art.ts`.
+A game for two players. They take gems from a board, buy jewel cards, and race to points, crowns, or one color. The rules are those of Splendor Duel. The name, the look, and every image are our own: the images are drawn from the card data in `client/shared/src/art.ts`.
 
 ## Rules
 
@@ -29,28 +29,28 @@ When nobody has a privilege left, the player who should get one takes it from th
 
 The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). Each folder with code is a package of its own:
 
-| Folder             | Package             | Holds                                                              |
-| ------------------ | ------------------- | ------------------------------------------------------------------ |
-| `core`             | `gem-rivals`        | The rules and the computer players, with their tests               |
-| `renderers/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, and the choice of gems |
-| `renderers/assets` |                     | The images, drawn by `renderers/shared`                            |
-| `renderers/scene`  | `gem-rivals-scene`  | The "Table" renderer                                               |
-| `renderers/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
-| `renderers/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                |
+| Folder          | Package             | Holds                                                              |
+| --------------- | ------------------- | ------------------------------------------------------------------ |
+| `core`          | `gem-rivals`        | The rules and the computer players, with their tests               |
+| `client/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, and the choice of gems |
+| `client/assets` |                     | The images, drawn by `client/shared`                               |
+| `client/scene`  | `gem-rivals-scene`  | The "Table" renderer                                               |
+| `client/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
+| `client/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                |
 
 The core knows no renderer. The shared package knows the rules, but no technology of pictures.
 
 ## Renderers
 
-- **Table** (`renderers/scene`): the scene adapter, drawn with Pixi.
-- **HTML** (`renderers/dom`): in HTML and CSS with the DOM kit. Players can:
+- **Table** (`client/scene`): the scene adapter, drawn with Pixi.
+- **HTML** (`client/dom`): in HTML and CSS with the DOM kit. Players can:
   - tap gems on the board and take them with a button;
   - tap a card to buy or reserve it;
   - drag a card or a deck to their own panel.
 
   Its browser tests use the renderer testkit, and play a whole match against the real rules.
 
-- **Pixi** (`renderers/pixi`): drawn with Pixi through the Pixi kit, with no scene toolkit. Players can:
+- **Pixi** (`client/pixi`): drawn with Pixi through the Pixi kit, with no scene toolkit. Players can:
   - tap gems on the board and take them with a button, or drag a gem to their own panel to take it with the gems chosen so far;
   - tap a card or a deck to buy or reserve it with a button;
   - drag a card to their own panel to buy it, or to its reserved cards to reserve it.
@@ -61,4 +61,4 @@ Choose one under **Renderer** in the Studio.
 
 ## Images
 
-`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/renderers/shared/test/art.test.ts` draws the images again after a change of the cards or of `renderers/shared/src/art.ts`.
+`UPDATE_ASSETS=1 pnpm vitest run packages/game-examples/gem-rivals/client/shared/test/art.test.ts` draws the images again after a change of the cards or of `client/shared/src/art.ts`.
