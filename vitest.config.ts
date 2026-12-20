@@ -22,6 +22,9 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: [browserTests],
+          // All clients draw with software WebGL at the same time. The checks of the protocol start
+          // and stop Pixi several times, and take about 10 s on a calm machine (#258).
+          testTimeout: 30_000,
           // The tests of a client run in a real browser, without a window.
           browser: {
             enabled: true,
