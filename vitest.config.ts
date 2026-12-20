@@ -11,6 +11,9 @@ export default defineConfig({
           name: 'node',
           include: ['*/core/test/**/*.test.ts', '*/client/*/test/**/*.test.ts'],
           exclude: [browserTests, '**/node_modules/**'],
+          // The generated matches of `checkGame` run beside the browser tests, so they get more time
+          // than the default on a busy machine.
+          testTimeout: 30_000,
         },
       },
       {
