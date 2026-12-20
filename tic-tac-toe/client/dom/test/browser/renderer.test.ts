@@ -6,7 +6,7 @@ import {
   type RendererHarness,
   type UpdateInput,
 } from '@boardgame-studio/renderer-testkit';
-import { createTestMatch } from '@boardgame-studio/core-testkit';
+import { createTestMatch, getPlayerUpdates } from '@boardgame-studio/core-testkit';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import renderer from '../../src/index.js';
@@ -56,6 +56,16 @@ describe('the DOM renderer of Tic-tac-toe', () => {
     await checkRenderer(renderer, [updateOf(match, 'ana'), updateOf(match, 'boris')], {
       animationSpeed: 50,
     });
+  });
+
+  it('shows every update of a saved match', async () => {
+    const match = newMatch();
+    for (const cell of [4, 0, 8, 2, 1, 7, 6, 5, 3]) {
+      const [playerId = 'ana'] = match.session.activePlayers;
+      if (match.session.result === null) match.send(playerId, { type: 'PLACE_MARK', cell });
+    }
+    const updates = getPlayerUpdates(game, match.session.save(), 'ana', { names: NAMES });
+    await checkRenderer(renderer, updates, { animationSpeed: 50 });
   });
 
   it('places a mark with a click, and shows whose turn it is', async () => {
