@@ -16,6 +16,7 @@ overrides:
   '@boardgame-studio/renderer-kit-terminal': 'file:./.platform/renderer-kit-terminal.tgz'
   '@boardgame-studio/renderer-testkit': 'file:./.platform/renderer-testkit.tgz'
   '@boardgame-studio/studio-protocol': 'file:./.platform/studio-protocol.tgz'
+  '@boardgame-studio/studio-project': 'file:./.platform/studio-project.tgz'
   '@boardgame-studio/studio-cli': 'file:./.platform/studio-cli.tgz'
   '@boardgame-studio/plugin-playing-cards': 'file:./.platform/plugin-playing-cards.tgz'
   '@boardgame-studio/plugin-ismcts': 'file:./.platform/plugin-ismcts.tgz'
