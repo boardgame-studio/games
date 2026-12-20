@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Gem Rivals in HTML and CSS: a renderer of the protocol, written without the scene toolkit",
+  "description": "Gem Rivals in HTML and CSS: a client of the renderer protocol, written by hand with the DOM kit",
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -6,19 +6,7 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../../../sdk"
-    },
-    {
-      "path": "../../../../scene/contract"
-    },
-    {
-      "path": "../../../../scene/sdk"
-    },
-    {
       "path": "../../core"
-    },
-    {
-      "path": "../shared"
     }
   ]
 }

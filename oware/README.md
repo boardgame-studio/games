@@ -27,8 +27,7 @@ Equal scores of 24 are a draw without a winner.
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `oware`) holds the rules, with their tests. Three renderers show it:
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `oware`) holds the rules, with their tests. Two clients show it:
 
-- `client/scene` (package `oware-scene`) is the "Table" renderer of the scene toolkit;
-- `client/dom` (package `oware-dom`) is the "HTML" renderer, written by hand with the DOM kit. The player's own houses are at the bottom. A tap, a click or Enter sows a house, and the arrow keys move along the houses. Sowing moves one seed at a time, and captured seeds go to the store.
-- `client/pixi` (package `oware-pixi`) is the "Pixi" renderer, drawn with Pixi through the Pixi kit. A wooden board with the seeds as stones; a house shows its number from 10 seeds. A tap sows a house, and so does dragging its seeds and letting them go anywhere. Each seed travels from house to house, and captured seeds fly to the store. On a tall screen the stores lie above and below the rows. Invisible buttons over the houses let the keys and screen readers play too.
+- `client/dom` (package `oware-dom`) is the "HTML" client, written by hand with the DOM kit. The player's own houses are at the bottom. A tap, a click or Enter sows a house, and the arrow keys move along the houses. Sowing moves one seed at a time, and captured seeds go to the store.
+- `client/pixi` (package `oware-pixi`) is the "Pixi" client, drawn with Pixi through the Pixi kit. A wooden board with the seeds as stones; a house shows its number from 10 seeds. A tap sows a house, and so does dragging its seeds and letting them go anywhere. Each seed travels from house to house, and captured seeds fly to the store. On a tall screen the stores lie above and below the rows. Invisible buttons over the houses let the keys and screen readers play too.
