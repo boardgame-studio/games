@@ -1,0 +1,31 @@
+{
+  "name": "three-fronts-dom",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Three Fronts in HTML and CSS: a renderer of the protocol, written by hand",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-dom": "workspace:*",
+    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "three-fronts": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "workspace:*",
+    "@boardgame-studio/renderer-testkit": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*"
+  }
+}

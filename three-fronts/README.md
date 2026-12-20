@@ -98,4 +98,7 @@ The fronts sit in a row, with your cards below them and the other player's cards
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `three-fronts`) holds the rules and the computer players, with their tests. `renderers/scene` (package `three-fronts-scene`) is the "Table" renderer, and `renderers/assets` holds the images.
+The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `three-fronts`) holds the rules and the computer players, with their tests. `renderers/assets` holds the images. Two renderers show it:
+
+- `renderers/scene` (package `three-fronts-scene`) is the "Table" renderer of the scene toolkit;
+- `renderers/dom` (package `three-fronts-dom`) is the "HTML" renderer, written by hand with the DOM kit. The fronts are columns, with the other commander's stacks above them and the player's own below. A card goes to a front by a drag, by a tap on the card and then on the front, or with the keys, and the "Face down" button plays it as a bluff. During an ability, the cards and fronts that can be chosen are marked, and the other choices are buttons under the status. Pointing at a card, or focusing it, shows its ability. The scores, the withdrawal table and the log are panels next to the table, or below it on a phone.
