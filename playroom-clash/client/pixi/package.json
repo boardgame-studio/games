@@ -1,0 +1,26 @@
+{
+  "name": "playroom-clash-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Playroom Clash drawn with Pixi through the Pixi kit, written by hand",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-pixi": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "pixi.js": "8.23.0",
+    "playroom-clash": "workspace:*",
+    "playroom-clash-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "catalog:",
+    "@boardgame-studio/renderer-testkit": "catalog:",
+    "@boardgame-studio/sdk": "catalog:"
+  }
+}

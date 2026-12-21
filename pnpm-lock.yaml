@@ -9,6 +9,9 @@ catalogs:
     '@boardgame-studio/core-testkit':
       specifier: 0.1.0-next.1
       version: 0.1.0-next.1
+    '@boardgame-studio/plugin-board-graph':
+      specifier: 0.1.0-next.1
+      version: 0.1.0-next.1
     '@boardgame-studio/plugin-ismcts':
       specifier: 0.1.0-next.1
       version: 0.1.0-next.1
@@ -301,6 +304,119 @@ importers:
 
   oware/core:
     dependencies:
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+
+  playroom-clash/client/dom:
+    dependencies:
+      '@boardgame-studio/renderer-kit-dom':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/renderer-protocol':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      playroom-clash:
+        specifier: workspace:*
+        version: link:../../core
+      playroom-clash-shared:
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/renderer-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+
+  playroom-clash/client/pixi:
+    dependencies:
+      '@boardgame-studio/renderer-kit-pixi':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1(pixi.js@8.23.0)
+      '@boardgame-studio/renderer-protocol':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+      playroom-clash:
+        specifier: workspace:*
+        version: link:../../core
+      playroom-clash-shared:
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/renderer-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+
+  playroom-clash/client/shared:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      playroom-clash:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+
+  playroom-clash/client/three:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      playroom-clash:
+        specifier: workspace:*
+        version: link:../../core
+      playroom-clash-shared:
+        specifier: workspace:*
+        version: link:../shared
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/renderer-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@types/three':
+        specifier: 0.187.0
+        version: 0.187.0
+
+  playroom-clash/core:
+    dependencies:
+      '@boardgame-studio/plugin-board-graph':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1
+      '@boardgame-studio/plugin-ismcts':
+        specifier: 'catalog:'
+        version: 0.1.0-next.1(@boardgame-studio/sdk@0.1.0-next.1)
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
         version: 0.1.0-next.1
@@ -606,6 +722,10 @@ packages:
 
   '@boardgame-studio/core-testkit@0.1.0-next.1':
     resolution: {integrity: sha512-3U35Ye6BcCOv5qI9Q2FVolu3x5hdM/+C1VcoN/5PCJEfcrr+Hjc5gTE7quYd9RK2dp7bo+7YkwcGeANAnupCdw==}
+    engines: {node: '>=24'}
+
+  '@boardgame-studio/plugin-board-graph@0.1.0-next.1':
+    resolution: {integrity: sha512-7S1efTHoM8isvI+TLTrDkV3O1gMXnh+xsGSEgQzKaIct3maHOdsFiJTskODeUo5IRh5cBcnDhXq+ckw8vmsejg==}
     engines: {node: '>=24'}
 
   '@boardgame-studio/plugin-ismcts@0.1.0-next.1':
@@ -1266,6 +1386,8 @@ snapshots:
       '@boardgame-studio/core-engine': 0.1.0-next.1
       '@boardgame-studio/runtime-headless': 0.1.0-next.1
       '@boardgame-studio/sdk': 0.1.0-next.1
+
+  '@boardgame-studio/plugin-board-graph@0.1.0-next.1': {}
 
   '@boardgame-studio/plugin-ismcts@0.1.0-next.1(@boardgame-studio/sdk@0.1.0-next.1)':
     dependencies:

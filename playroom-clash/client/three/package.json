@@ -1,0 +1,26 @@
+{
+  "name": "playroom-clash-three",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Playroom Clash in 3D with three.js: toy standees on a wooden board, light and shadows, and a camera that turns",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "playroom-clash": "workspace:*",
+    "playroom-clash-shared": "workspace:*",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "catalog:",
+    "@boardgame-studio/renderer-testkit": "catalog:",
+    "@boardgame-studio/sdk": "catalog:",
+    "@types/three": "0.187.0"
+  }
+}

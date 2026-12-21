@@ -1,0 +1,23 @@
+{
+  "name": "playroom-clash",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game for two players: toy troops fight for the bases of a playroom: the core",
+  "type": "module",
+  "exports": {
+    "./rules": "./src/rules/index.ts",
+    "./agents": "./src/agents/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/plugin-board-graph": "catalog:",
+    "@boardgame-studio/plugin-ismcts": "catalog:",
+    "@boardgame-studio/sdk": "catalog:"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "catalog:"
+  }
+}

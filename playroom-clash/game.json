@@ -1,0 +1,36 @@
+{
+  "manifestVersion": 2,
+  "id": "playroom-clash",
+  "name": "Playroom Clash",
+  "description": "Two players send toy troops across the playroom. Cover weaker toys, surround regions for medals, and race for the enemy headquarters.",
+  "platform": "^0.1.0-next.1",
+  "rules": "core/src/rules/index.ts",
+  "clients": [
+    {
+      "name": "HTML",
+      "kind": "browser",
+      "module": "client/dom/src/index.ts"
+    },
+    {
+      "name": "Pixi",
+      "kind": "browser",
+      "module": "client/pixi/src/index.ts"
+    },
+    {
+      "name": "3D",
+      "kind": "browser",
+      "module": "client/three/src/index.ts"
+    }
+  ],
+  "agents": "core/src/agents/index.ts",
+  "plugins": ["@boardgame-studio/plugin-board-graph", "@boardgame-studio/plugin-ismcts"],
+  "guides": [
+    {
+      "title": "Rules",
+      "file": "docs/rules.md"
+    }
+  ],
+  "capabilities": ["hidden-information", "randomness"],
+  "tags": ["board", "area-control", "two-players"],
+  "assets": "client/assets"
+}
