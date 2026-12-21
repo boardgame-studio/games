@@ -7,6 +7,8 @@ import {
   type JewelCard,
   type RoyalId,
   type Token,
+  type WinReason,
+  GOALS,
 } from 'gem-rivals/rules';
 
 export const TOKEN_NAMES: Readonly<Record<Token, string>> = {
@@ -85,4 +87,19 @@ export function describeEvent(event: Event, nameOf: (id: string) => string): str
     case 'EXTRA_TURN':
       return null;
   }
+}
+
+/** The words of the banner at the end of the game: "You win!" and how. */
+export function describeWin(
+  winner: { readonly playerId: string; readonly reason: WinReason },
+  me: string,
+  name: string,
+): { readonly title: string; readonly detail: string; readonly isMine: boolean } {
+  const isMine = winner.playerId === me;
+  const detail = {
+    points: `${String(GOALS.points)} points`,
+    crowns: `${String(GOALS.crowns)} crowns`,
+    color: `${String(GOALS.color)} points in one color`,
+  }[winner.reason];
+  return { title: isMine ? 'You win!' : `${name} wins`, detail: `With ${detail}.`, isMine };
 }
