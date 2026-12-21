@@ -25,13 +25,18 @@ import {
   type View,
 } from 'playroom-clash/rules';
 import {
+  BACK_ASSET,
   baseCommand,
   buttonsOf,
   canPlace,
   describeBase,
+  describeBox,
   describeCounts,
+  describeDiscard,
+  describeHiddenRack,
   describeKind,
   describeSpecial,
+  discardOf,
   HIGHLIGHT,
   INK,
   instruction,
@@ -58,7 +63,10 @@ const BASE_RADIUS = STEP * 0.31;
 const HQ_RADIUS = STEP * 0.42;
 const TOY = 76;
 const TOY_GAP = 10;
-const TOP = 170;
+const TOP = 250;
+/** A face-down troop of the enemy rack, and a troop in a pile. */
+const BACK = 32;
+const PILE = 26;
 /** How long a troop takes to drop onto its base, at the normal speed. */
 const DURATION = 320;
 const HIDDEN =
@@ -234,15 +242,7 @@ export async function createTable(
   function hitAt(point: Point, tolerance = 0): string | null {
     const at = camera.toWorld(point);
     const slack = tolerance / Math.max(camera.view.scale, 0.01);
-    for (const hit of hits) {
-      if (!hit.id.startsWith('base:')) {
-        if (inside(at, hit.bounds, slack)) return hit.id;
-        continue;
-      }
-      const place = hit.id.slice(5);
-      const center = pointOf(place);
-      if (Math.hypot(at.x - center.x, at.y - center.y) <= radiusOf(place) + slack) return hit.id;
-    }
+    for (const hit of hits) if (inside(at, hit.bounds, slack)) return hit.id;
     return null;
   }
 
@@ -372,7 +372,22 @@ export async function createTable(
       {
         id: 'enemy',
         label: `${nameOf(rival)}: ${describeCounts(view, rival)}`,
-        bounds: toScreen({ x: 0, y: TOP - 50, width, height: 36 }),
+        bounds: toScreen({ x: 0, y: TOP - 130, width, height: 24 }),
+      },
+      {
+        id: 'enemy-rack',
+        label: describeHiddenRack(view, rival, current.names),
+        bounds: toScreen({ x: 0, y: TOP - 100, width, height: BACK + 4 }),
+      },
+      {
+        id: 'enemy-discard',
+        label: describeDiscard(view, rival, current.names),
+        bounds: toScreen({ x: 0, y: TOP - 56, width: width / 2, height: PILE + 6 }),
+      },
+      {
+        id: 'enemy-box',
+        label: describeBox(view, rival, current.names),
+        bounds: toScreen({ x: width / 2, y: TOP - 56, width: width / 2, height: PILE + 6 }),
       },
       ...(board?.places ?? []).map((place) => {
         const center = pointOf(place);
@@ -405,6 +420,26 @@ export async function createTable(
         label: `You: ${describeCounts(view, view.me)}`,
         bounds: toScreen({ x: 0, y: rackTop(), width, height: 30 }),
       },
+      {
+        id: 'my-discard',
+        label: describeDiscard(view, view.me, current.names),
+        bounds: toScreen({
+          x: 0,
+          y: rackTop() + 34 + TOY + 12,
+          width: width / 2,
+          height: PILE + 6,
+        }),
+      },
+      {
+        id: 'my-box',
+        label: describeBox(view, view.me, current.names),
+        bounds: toScreen({
+          x: width / 2,
+          y: rackTop() + 34 + TOY + 12,
+          width: width / 2,
+          height: PILE + 6,
+        }),
+      },
     ]);
   }
 
@@ -418,11 +453,15 @@ export async function createTable(
     scale = 1,
   ): void {
     const r = radius * scale;
-    const disc = new Graphics()
-      .circle(center.x, center.y, r)
+    // A toy block: the colour of its owner, with a darker lower edge.
+    const block = new Graphics()
+      .roundRect(center.x - r, center.y - r, r * 2, r * 2, r * 0.36)
       .fill({ color: SEAT_COLORS[seat(view, troop.owner)], alpha })
+      .roundRect(center.x - r + 2, center.y + r * 0.72, r * 2 - 4, r * 0.24, r * 0.12)
+      .fill({ color: '#000000', alpha: 0.22 * alpha })
+      .roundRect(center.x - r, center.y - r, r * 2, r * 2, r * 0.36)
       .stroke({ width: 3, color: INK, alpha });
-    tokens.addChild(disc);
+    tokens.addChild(block);
     const texture = assets.getTexture(toyAsset(troop.kind));
     if (texture) {
       const sprite = new Sprite(texture);
@@ -436,7 +475,7 @@ export async function createTable(
     const badge = { x: center.x - r * 0.78, y: center.y + r * 0.78 };
     tokens.addChild(
       new Graphics()
-        .circle(badge.x, badge.y, r * 0.36)
+        .circle(badge.x, badge.y, Math.max(r * 0.36, 7))
         .fill({ color: PAPER, alpha })
         .stroke({ width: 2, color: INK, alpha }),
     );
@@ -447,6 +486,50 @@ export async function createTable(
     label.alpha = alpha;
     label.resolution = window.devicePixelRatio * camera.view.scale;
     tokens.addChild(label);
+  }
+
+  /** A face-down troop: a block of its owner's colour with the back printed on it. */
+  function drawBack(view: View, owner: PlayerId, center: Point, size: number, alpha = 1): void {
+    ui.addChild(
+      new Graphics()
+        .roundRect(center.x - size / 2, center.y - size / 2, size, size, size * 0.2)
+        .fill({ color: SEAT_COLORS[seat(view, owner)], alpha })
+        .stroke({ width: 2, color: INK, alpha }),
+    );
+    const texture = assets.getTexture(BACK_ASSET);
+    if (!texture) return;
+    const sprite = new Sprite(texture);
+    sprite.anchor.set(0.5);
+    sprite.width = size * 0.8;
+    sprite.height = size * 0.8;
+    sprite.alpha = alpha;
+    sprite.position.set(center.x, center.y);
+    ui.addChild(sprite);
+  }
+
+  /** One line: the discard of a player face up, and their troops in the box face down. */
+  function drawPiles(view: View, owner: PlayerId, x: number, y: number): void {
+    const label = (words: string, at: number) => {
+      const item = text(14, '#f3e2c4');
+      item.text = words;
+      item.anchor.set(0, 0.5);
+      item.position.set(at, y);
+      item.resolution = window.devicePixelRatio * camera.view.scale;
+      ui.addChild(item);
+      return at + item.width + 8;
+    };
+    let at = label('Discard', x);
+    const discard = discardOf(view, owner);
+    if (discard.length === 0) at = label('—', at);
+    for (const troop of discard) {
+      drawToken(view, troop, { x: at + PILE / 2, y }, PILE / 2);
+      at += PILE + 4;
+    }
+    at = label('Box', Math.max(at + 16, x + width / 2 - 40));
+    for (let index = 0; index < (view.removedSizes[owner] ?? 0); index++) {
+      drawBack(view, owner, { x: at + 11, y }, 22, 0.7);
+      at += 26;
+    }
   }
 
   function drawButton(button: Button, bounds: Rectangle): void {
@@ -551,12 +634,27 @@ export async function createTable(
           radius * 2,
           radius * 0.4,
         );
-      else ground.circle(center.x, center.y, radius);
+      else
+        ground.roundRect(
+          center.x - radius,
+          center.y - radius,
+          radius * 2,
+          radius * 2,
+          radius * 0.3,
+        );
       ground.fill(fill).stroke({ width: 3, color: INK });
       const live = targets.has(place) || (kind === null && isBaseLive(place));
-      if (live) marks.circle(center.x, center.y, radius + 7).stroke({ width: 5, color: HIGHLIGHT });
+      const halo = (grow: number) =>
+        marks.roundRect(
+          center.x - radius - grow,
+          center.y - radius - grow,
+          (radius + grow) * 2,
+          (radius + grow) * 2,
+          radius * 0.4,
+        );
+      if (live) halo(7).stroke({ width: 5, color: HIGHLIGHT });
       if (hovered === `base:${place}` || focused === `base:${place}`) {
-        marks.circle(center.x, center.y, radius + 12).stroke({ width: 3, color: PAPER });
+        halo(12).stroke({ width: 3, color: PAPER });
       }
       if (hq) {
         const label = text(16, INK, '700');
@@ -629,18 +727,22 @@ export async function createTable(
     const rival = otherPlayer(view, view.me);
     const isActive = (id: PlayerId) => !current.result && current.activePlayers.includes(id);
     enemyLine.text = `${isActive(rival) ? '▶ ' : ''}${nameOf(rival)} · ${describeCounts(view, rival)}`;
-    const backs = new Graphics();
+    enemyLine.position.set(left + 0.25 * STEP, TOP - 118);
     const count = view.rackSizes[rival] ?? 0;
     for (let index = 0; index < count; index++) {
-      backs.circle(left + 0.25 * STEP + index * 22 + 9, TOP - 8, 9);
+      drawBack(
+        view,
+        rival,
+        { x: left + 0.25 * STEP + index * (BACK + 6) + BACK / 2, y: TOP - 82 },
+        BACK,
+      );
     }
-    backs.fill(SEAT_COLORS[seat(view, rival)]).stroke({ width: 2, color: INK });
-    ui.addChild(backs);
-    enemyLine.position.set(left + 0.25 * STEP, TOP - 34);
+    drawPiles(view, rival, left + 0.25 * STEP, TOP - 40);
 
     // The player's line and rack.
     myLine.text = `${isActive(view.me) ? '▶ ' : ''}You · ${describeCounts(view, view.me)}`;
     myLine.position.set(left + 0.25 * STEP, rackTop() + 12);
+    drawPiles(view, view.me, left + 0.25 * STEP, rackTop() + 34 + TOY + 28);
     view.rack.forEach((troop, index) => {
       const bounds = toyBounds(index);
       hits.push({ id: `toy:${String(index)}`, bounds });
@@ -652,9 +754,13 @@ export async function createTable(
       }
       drawToken(view, { owner: view.me, kind: troop }, center, TOY / 2, legal ? 1 : 0.5);
       if (picked === index)
-        marks.circle(center.x, center.y, TOY / 2 + 6).stroke({ width: 5, color: HIGHLIGHT });
+        marks
+          .roundRect(center.x - TOY / 2 - 6, center.y - TOY / 2 - 6, TOY + 12, TOY + 12, 18)
+          .stroke({ width: 5, color: HIGHLIGHT });
       if (hovered === `toy:${String(index)}` || focused === `toy:${String(index)}`) {
-        marks.circle(center.x, center.y, TOY / 2 + 11).stroke({ width: 3, color: PAPER });
+        marks
+          .roundRect(center.x - TOY / 2 - 11, center.y - TOY / 2 - 11, TOY + 22, TOY + 22, 20)
+          .stroke({ width: 3, color: PAPER });
       }
     });
     if (dragging) {
@@ -690,7 +796,7 @@ export async function createTable(
         ? describeBase(message.view, hovered.slice(5), message.names)
         : '';
       width = Math.max(board.width * STEP, 8 * (TOY + TOY_GAP) + 40);
-      height = rackTop() + 34 + TOY + 20;
+      height = rackTop() + 34 + TOY + 60;
       boardLeft = (width - board.width * STEP) / 2;
       const said = message.events.map((event) =>
         describeEvent(event, message.names, message.view.terrain),

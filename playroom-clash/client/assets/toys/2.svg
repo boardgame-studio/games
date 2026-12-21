@@ -5,4 +5,4 @@
 <path d="M84 68 q10 0 8 -10 q-2 -8 6 -10" fill="none"/>
 <path d="M56 38 v-12" fill="none"/>
 <path d="M56 26 q-12 -4 -12 -12 q8 0 12 8 q4 -8 12 -8 q0 8 -12 12 Z" fill="#f4b740"/>
-<circle cx="34" cy="74" r="5" fill="#3a2e2a"/><circle cx="70" cy="74" r="5" fill="#3a2e2a"/></g></svg>
+<circle cx="34" cy="74" r="5" fill="#3a2e2a"/><circle cx="70" cy="74" r="5" fill="#3a2e2a"/><g class="effect" transform="translate(74 76) scale(1.25)"><circle r="15" fill="#fff7e6" stroke-width="3"/><g stroke="#3a2e2a" stroke-linecap="round" stroke-linejoin="round"><path d="M7 -3 A8 8 0 1 0 7 5" fill="none" stroke-width="3"/><path d="M3 -8 L8 -3 L2 0" fill="none" stroke-width="3"/></g></g></g></svg>

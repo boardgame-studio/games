@@ -4,4 +4,4 @@
 <ellipse cx="50" cy="66" rx="15" ry="12" fill="#e3b98f"/>
 <circle cx="38" cy="46" r="3" fill="#3a2e2a"/><circle cx="62" cy="46" r="3" fill="#3a2e2a"/>
 <ellipse cx="50" cy="61" rx="5" ry="3.5" fill="#3a2e2a"/>
-<path d="M44 70 q6 5 12 0" fill="none"/></g></svg>
+<path d="M44 70 q6 5 12 0" fill="none"/><g class="effect" transform="translate(74 76) scale(1.25)"><circle r="15" fill="#fff7e6" stroke-width="3"/><g stroke="#3a2e2a" stroke-linecap="round" stroke-linejoin="round"><rect x="-9" y="-8" width="11" height="15" rx="2" fill="#dfe8f0" stroke-width="2"/><path d="M8 -6 v8 M4 -2 h8" fill="none" stroke-width="2.5"/></g></g></g></svg>

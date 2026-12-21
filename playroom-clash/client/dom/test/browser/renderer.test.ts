@@ -135,7 +135,7 @@ describe('the DOM renderer of Playroom Clash', () => {
     await play(match, harness, 'ana', { type: 'KNOCK', base: 'c3' });
     await expect.element(base('c3')).toHaveAccessibleName('Base c3: empty');
     await expect
-      .element(page.getByRole('listitem', { name: "Boris's Toy Tank (7)" }))
+      .element(page.getByRole('img', { name: "Boris's discard: Toy Tank (7)" }))
       .toBeInTheDocument();
   });
 
@@ -152,6 +152,23 @@ describe('the DOM renderer of Playroom Clash', () => {
     await base('c5').hover();
     await expect
       .element(page.getByText("Base c5: your Sneaky Cat (5), on top of Boris's Bouncy Ball (1)"))
+      .toBeInTheDocument();
+  });
+
+  it('shows the enemy rack face down, and the box of each player', async () => {
+    const match = startWith({
+      racks: { ana: [7], boris: [1, 2, 3] },
+      change: { removed: { ana: [5, 5], boris: [6, 6, 6, 6] } },
+    });
+    await start(match);
+    await expect
+      .element(page.getByRole('img', { name: "Boris's rack: 3 hidden troops" }))
+      .toBeInTheDocument();
+    await expect
+      .element(page.getByRole('img', { name: "In the box: 4 of Boris's troops, unseen" }))
+      .toBeInTheDocument();
+    await expect
+      .element(page.getByRole('img', { name: 'In the box: 2 of your troops, unseen' }))
       .toBeInTheDocument();
   });
 

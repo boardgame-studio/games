@@ -153,6 +153,23 @@ describe('the 3D renderer of Playroom Clash', () => {
     expect(harness.commands).toEqual([]);
   });
 
+  it('shows the enemy rack face down, the discards and the boxes', async () => {
+    const match = startWith({
+      racks: { ana: [7], boris: [1, 2, 3] },
+      change: {
+        removed: { ana: [5, 5], boris: [6, 6, 6, 6] },
+        discard: [{ owner: 'boris', kind: 7 }],
+      },
+    });
+    await start(match);
+    const read = (name: string) => page.getByRole('img', { name, exact: true });
+    await expect.element(read("Boris's rack: 3 hidden troops")).toBeInTheDocument();
+    await expect.element(read("Boris's discard: Toy Tank (7)")).toBeInTheDocument();
+    await expect.element(read('Your discard is empty')).toBeInTheDocument();
+    await expect.element(read("In the box: 4 of Boris's troops, unseen")).toBeInTheDocument();
+    await expect.element(read('In the box: 2 of your troops, unseen')).toBeInTheDocument();
+  });
+
   it('reads the stack of a base', async () => {
     const match = startWith({
       stacks: {
