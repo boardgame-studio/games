@@ -1,6 +1,5 @@
-import type { PlayerId } from '@boardgame-studio/sdk';
+import type { DescribeEvent, PlayerId } from '@boardgame-studio/sdk';
 import type { Event } from './index.js';
-import { TERRAINS, type TerrainId } from './terrains.js';
 import { getTroop, type Kind } from './troops.js';
 
 const troopName = (kind: Kind) => `${getTroop(kind).name} (${kind === 0 ? 'X' : String(kind)})`;
@@ -11,12 +10,8 @@ export function describePlace(place: string): string {
   return `base ${place}`;
 }
 
-/** One line of the log, for every client. `names` gives the name of each player. */
-export function describeEvent(
-  event: Event,
-  names: Readonly<Record<PlayerId, string>>,
-  terrain: TerrainId,
-): string {
+/** One line of the log, for the Studio and every client. */
+export const describeEvent: DescribeEvent<Event> = (event, { names }) => {
   const name = (id: PlayerId) => names[id] ?? id;
   switch (event.type) {
     case 'DREW': {
@@ -39,8 +34,7 @@ export function describeEvent(
     case 'SALVAGED':
       return `${name(event.player)} took the ${troopName(event.troop)} back from the discard.`;
     case 'CLAIMED': {
-      const region = TERRAINS[terrain].regions.find(({ id }) => id === event.region);
-      const around = region ? ` around ${region.border.join(', ')}` : '';
+      const around = event.border.length > 0 ? ` around ${event.border.join(', ')}` : '';
       return `${name(event.player)} won the region${around}: ${String(event.medals)} medal${event.medals === 1 ? '' : 's'}.`;
     }
     case 'SKIPPED':
@@ -55,4 +49,4 @@ export function describeEvent(
       return `${name(event.winner)} won ${how}.`;
     }
   }
-}
+};

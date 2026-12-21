@@ -798,8 +798,8 @@ export async function createTable(
       width = Math.max(board.width * STEP, 8 * (TOY + TOY_GAP) + 40);
       height = rackTop() + 34 + TOY + 60;
       boardLeft = (width - board.width * STEP) / 2;
-      const said = message.events.map((event) =>
-        describeEvent(event, message.names, message.view.terrain),
+      const said = message.events.flatMap(
+        (event) => describeEvent(event, { playerId: message.playerId, names: message.names }) ?? [],
       );
       if (message.result) said.push(instruction(message, null, false));
       if (said.length > 0) announcer.textContent = said.join(' ');

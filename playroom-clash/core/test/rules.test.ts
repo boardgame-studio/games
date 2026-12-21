@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import manifest from '../../game.json' with { type: 'json' };
 import { chooseGreedy } from '../src/agents/index.js';
 import game, {
+  describeEvent,
   fullSet,
   listBases,
   TERRAIN_IDS,
@@ -282,6 +283,30 @@ describe('the special bases', () => {
   });
 });
 
+describe('the log', () => {
+  it('describes events as the Studio asks, with the reader and the names', () => {
+    const names = { ana: 'Ana', boris: 'Boris' };
+    expect(
+      describeEvent(
+        {
+          type: 'CLAIMED',
+          player: 'ana',
+          region: 'r-b4',
+          border: ['b4', 'c4', 'c5', 'b5'],
+          medals: 1,
+        },
+        { playerId: 'boris', names },
+      ),
+    ).toBe('Ana won the region around b4, c4, c5, b5: 1 medal.');
+    expect(
+      describeEvent(
+        { type: 'DREW', player: 'boris', troops: [null, null] },
+        { playerId: 'ana', names },
+      ),
+    ).toBe('Boris drew 2 troops.');
+  });
+});
+
 describe('regions', () => {
   it('surrounding a region wins its medals for good', () => {
     const match = startWith({ ana: { b5: 7, c5: 7, b4: 7 }, racks: { ana: [7] } })
@@ -289,7 +314,13 @@ describe('regions', () => {
       .expectState({ medals: { ana: 1 }, claimed: { 'r-b4': 'ana' } })
       .expectEvents([
         { type: 'PLACED' },
-        { type: 'CLAIMED', player: 'ana', region: 'r-b4', medals: 1 },
+        {
+          type: 'CLAIMED',
+          player: 'ana',
+          region: 'r-b4',
+          border: ['b4', 'c4', 'c5', 'b5'],
+          medals: 1,
+        },
       ]);
     // Losing a base later does not take the medals away.
     match.play({ type: 'DRAW' }).expectState({ medals: { ana: 1 } });

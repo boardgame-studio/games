@@ -133,6 +133,8 @@ export type Event =
       readonly type: 'CLAIMED';
       readonly player: PlayerId;
       readonly region: string;
+      /** The bases around the region, so that the log can name them. */
+      readonly border: readonly string[];
       readonly medals: number;
     }
   | { readonly type: 'SKIPPED'; readonly player: PlayerId }
@@ -414,12 +416,19 @@ function claimRegions(change: Change, mover: PlayerId): void {
     );
     for (const id of surrounded) {
       if (change.state.claimed[id] !== undefined) continue;
-      const medals = terrain.regions.find((region) => region.id === id)?.medals ?? 0;
+      const region = terrain.regions.find((known) => known.id === id);
+      const medals = region?.medals ?? 0;
       set(change, {
         claimed: { ...change.state.claimed, [id]: player },
         medals: { ...change.state.medals, [player]: (change.state.medals[player] ?? 0) + medals },
       });
-      change.events.push({ type: 'CLAIMED', player, region: id, medals });
+      change.events.push({
+        type: 'CLAIMED',
+        player,
+        region: id,
+        border: region?.border ?? [],
+        medals,
+      });
     }
   }
   for (const player of [mover, otherPlayer(change.state, mover)]) {
