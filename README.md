@@ -1,16 +1,19 @@
-# Example games
+# Boardgame Studio games
 
-The reference games of the platform, each in the layout of [ADR 9](../docs/ADR/0009-repository-layout.md): `game.json`, a `core` with the rules, and its clients in `client/`.
+The reference games of [Boardgame Studio](https://github.com/boardgame-studio/core), each in the layout of [ADR 9](https://github.com/boardgame-studio/core/blob/main/docs/ADR/0009-repository-layout.md): `game.json`, a `core` with the rules, and its clients in `client/`.
 
-This folder is a pnpm workspace of its own. It uses the platform as a game outside this repository does, as packed packages: the overrides in `pnpm-workspace.yaml` lead each package of the platform to its file in `.platform/`. Nothing here imports the source of the platform, and the platform knows no game.
+This repository is a pnpm workspace. It installs the core from npm, as any designer's game does, and nothing here reaches into the core's source. The version of the core is named once, in the catalog of `pnpm-workspace.yaml`, and `platform` in each `game.json` names the same version.
 
-From the top of the repository:
+You need Node.js 24 and [pnpm](https://pnpm.io).
 
 ```sh
-pnpm test:games # pack the platform, install the games with it, and type-check, lint and test them
-pnpm studio     # the same install, then all the games in the Studio
+pnpm install
+pnpm dev        # all the games in the Studio
+pnpm typecheck
+pnpm test
+pnpm exec bgs build tic-tac-toe   # the bundle of one game, and a match played with it
 ```
 
-After the install, `pnpm typecheck`, `pnpm test` and `pnpm dev` also work in this folder. Run `pnpm test:games` again after a change of the platform, so that the games get the new packages.
+To move to a new version of the core, change the catalog and `platform` in each `game.json`, then run `pnpm install`.
 
 Each package declares what it uses in its `package.json`, and pnpm lets it import only that. So the core of a game cannot import a kit for pictures, and a client sees only its core, its shared package, its kit and the levels of plugins that it names.

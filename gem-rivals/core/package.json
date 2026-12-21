@@ -13,9 +13,9 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@boardgame-studio/sdk": "^0.0.0"
+    "@boardgame-studio/sdk": "catalog:"
   },
   "devDependencies": {
-    "@boardgame-studio/core-testkit": "^0.0.0"
+    "@boardgame-studio/core-testkit": "catalog:"
   }
 }

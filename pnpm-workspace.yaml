@@ -1,26 +1,20 @@
-# The example games, as a workspace of their own. They use the platform as packed packages, as a
-# game outside this repository does: `pnpm test:games` at the top packs them into .platform/.
+# The reference games, as a workspace of their own. They install the core from npm, as any
+# designer's game does. The catalog names the version of the core in one place.
 packages:
   - '*/core'
   - '*/client/*'
 
-overrides:
-  '@boardgame-studio/sdk': 'file:./.platform/sdk.tgz'
-  '@boardgame-studio/core-engine': 'file:./.platform/core-engine.tgz'
-  '@boardgame-studio/runtime-headless': 'file:./.platform/runtime-headless.tgz'
-  '@boardgame-studio/runtime-local': 'file:./.platform/runtime-local.tgz'
-  '@boardgame-studio/core-testkit': 'file:./.platform/core-testkit.tgz'
-  '@boardgame-studio/renderer-protocol': 'file:./.platform/renderer-protocol.tgz'
-  '@boardgame-studio/renderer-kit-dom': 'file:./.platform/renderer-kit-dom.tgz'
-  '@boardgame-studio/renderer-kit-pixi': 'file:./.platform/renderer-kit-pixi.tgz'
-  '@boardgame-studio/renderer-kit-terminal': 'file:./.platform/renderer-kit-terminal.tgz'
-  '@boardgame-studio/renderer-testkit': 'file:./.platform/renderer-testkit.tgz'
-  '@boardgame-studio/studio-protocol': 'file:./.platform/studio-protocol.tgz'
-  '@boardgame-studio/studio-project': 'file:./.platform/studio-project.tgz'
-  '@boardgame-studio/studio-cli': 'file:./.platform/studio-cli.tgz'
-  '@boardgame-studio/plugin-playing-cards': 'file:./.platform/plugin-playing-cards.tgz'
-  '@boardgame-studio/plugin-ismcts': 'file:./.platform/plugin-ismcts.tgz'
-  '@boardgame-studio/plugin-board-graph': 'file:./.platform/plugin-board-graph.tgz'
+catalog:
+  '@boardgame-studio/core-testkit': 0.1.0-next.1
+  '@boardgame-studio/plugin-ismcts': 0.1.0-next.1
+  '@boardgame-studio/plugin-playing-cards': 0.1.0-next.1
+  '@boardgame-studio/renderer-kit-dom': 0.1.0-next.1
+  '@boardgame-studio/renderer-kit-pixi': 0.1.0-next.1
+  '@boardgame-studio/renderer-kit-terminal': 0.1.0-next.1
+  '@boardgame-studio/renderer-protocol': 0.1.0-next.1
+  '@boardgame-studio/renderer-testkit': 0.1.0-next.1
+  '@boardgame-studio/sdk': 0.1.0-next.1
+  '@boardgame-studio/studio-cli': 0.1.0-next.1
 
 engineStrict: true
 saveExact: true
