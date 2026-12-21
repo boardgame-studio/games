@@ -507,8 +507,8 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       isWaiting = false;
       alert.textContent = '';
       moves.pick(null);
-      const said = message.events.map((event) =>
-        describeEvent(event, message.names, message.view.terrain),
+      const said = message.events.flatMap(
+        (event) => describeEvent(event, { playerId: message.playerId, names: message.names }) ?? [],
       );
       lines.push(...said);
       lines.splice(0, Math.max(lines.length - LOG_SIZE, 0));

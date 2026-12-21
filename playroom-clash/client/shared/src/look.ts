@@ -27,6 +27,8 @@ export const TERRAIN_LOOKS: Readonly<Record<TerrainId, TerrainLook>> = {
 
 /** The asset IDs of the art. */
 export const toyAsset = (kind: Kind) => `toys/${String(kind)}`;
+/** The effect of a kind of troop, as a symbol alone. */
+export const effectAsset = (kind: Kind) => `effects/${String(kind)}`;
 /** The back of a troop that a player cannot see. */
 export const BACK_ASSET = 'toys/back';
 export const specialAsset = (special: Special) => `bases/${special}`;
