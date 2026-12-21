@@ -186,6 +186,19 @@ export class CardMesh {
     this.#rotate();
   }
 
+  /** Burns the card away, from 0 to 1: it shakes, rises a little, reddens and fades. */
+  setBurn(amount: number): void {
+    const shake = Math.sin(amount * Math.PI * 9) * 0.06 * (1 - amount);
+    this.group.position.set(this.#place.x + shake, this.#place.y + amount * 0.25, this.#place.z);
+    this.group.rotation.z = shake * 1.5;
+    const red = Math.min(amount * 2, 1);
+    for (const material of [this.#top, this.#bottom, this.#edge]) {
+      material.emissive.setRGB(red * 0.7, red * 0.15, 0);
+      material.transparent = true;
+      material.opacity = this.#place.alpha * (1 - amount);
+    }
+  }
+
   #rotate(): void {
     this.group.rotation.set(this.#turn - this.#place.tilt * 0.45, 0, 0);
   }

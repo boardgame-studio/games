@@ -7,8 +7,8 @@ import {
   describeTurn,
   h,
   KIT_STYLES,
-  waitForTransitions,
 } from '@boardgame-studio/renderer-kit-dom';
+import { describeBattle, NO_MOTION, planMotion, shareOf, type Motion } from 'three-fronts-shared';
 import {
   BATTLE_POINTS,
   describeCard,
@@ -22,9 +22,11 @@ import {
   type Event,
   type Step,
   type View,
+  type BattleRecord,
   type ViewCard,
 } from 'three-fronts/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
+import { play, snapshot } from './motion.js';
 import { STYLES } from './styles.js';
 
 type PlayerId = string;
@@ -34,7 +36,9 @@ type Of<Type extends Command['type']> = Extract<Command, { type: Type }>;
 /** The panels stay open on a screen at least this wide. */
 const WIDE_SCREEN = '(min-width: 1000px)';
 /** How long cards take to come, go and flip, at the normal speed. */
-const DURATION = 350;
+const DURATION = 520;
+/** How long the banner at the end of a battle stays, at the normal speed. */
+const BANNER = 2400;
 /** The log keeps this many lines. */
 const LOG_SIZE = 60;
 
@@ -79,10 +83,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   const head = h('div', { class: 'tf-head' }, status, alert, controls, info);
   const other = h('div', { class: 'tf-other' });
   const field = h('div', { class: 'tf-field' });
-  const hand = h('div', { class: 'tf-hand', role: 'group', 'aria-label': 'Your hand' });
+  const handCards = h('div', { class: 'tf-hand-cards' });
+  const hand = h('div', { class: 'tf-hand', role: 'group', 'aria-label': 'Your hand' }, handCards);
   const scores = createPanel({ title: 'Scores', keepOpenWhen: WIDE_SCREEN });
   const log = createPanel({ title: 'Log' });
   const announcer = createAnnouncer();
+  /** Who won a battle, over the table for a while. Screen readers hear it from the log. */
+  const banner = h('div', { class: 'tf-banner', 'aria-hidden': 'true', hidden: '' });
   const root = h(
     'div',
     { class: 'tf', role: 'region', 'aria-label': host.label },
@@ -92,6 +99,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     hand,
     h('div', { class: 'tf-side' }, scores.element, log.element),
     announcer.element,
+    banner,
   );
   addStyles(root, KIT_STYLES + STYLES);
   host.element.append(root);
@@ -104,6 +112,11 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   let isConfirming = false;
   const lines: string[] = [];
   const missing = new Set<string>();
+  /** What moves now, read from the events of the last update. */
+  let motion: Motion = NO_MOTION;
+  /** The share of each front's strength that the viewer had, while the bars move from it. */
+  let shares: readonly number[] = [];
+  let bannerTimer = 0;
 
   const nameOf = (id: PlayerId) => update?.names[id] ?? id;
   const otherOf = ({ view }: Update) => view.players.find((id) => id !== view.me) ?? view.me;
@@ -478,6 +491,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
             { class: `tf-stack ${owner === view.me ? 'is-mine' : 'is-theirs'}` },
             ...(table.stacks[owner] ?? []).map((item) => tableCard(current, item, front, owner)),
           );
+        const holds = table.controller === view.me ? 'mine' : 'theirs';
+        const captured = motion.captured.get(front);
+        const share = shares[front] ?? shareOf(table.strength, view.me);
         return h(
           'div',
           {
@@ -490,7 +506,11 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           h(
             'button',
             {
-              class: `tf-tile${command ? ' is-usable' : ''}`,
+              class: `tf-tile is-held-${holds}${command ? ' is-usable' : ''}${
+                captured === undefined
+                  ? ''
+                  : ` is-captured-${captured === view.me ? 'mine' : 'theirs'}`
+              }`,
               type: 'button',
               'aria-label': `${name}: you ${String(strength(view.me))}, ${nameOf(rival)} ${String(
                 strength(rival),
@@ -502,6 +522,17 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
             line(rival),
             h('span', { class: 'tf-board' }, image(`fronts/${table.front}`, name)),
             line(view.me),
+            // Theirs from the top and mine from the bottom, as a tug of war.
+            h(
+              'span',
+              {
+                class: 'tf-bar',
+                'aria-hidden': 'true',
+                'data-share': String(shareOf(table.strength, view.me)),
+                style: `--share: ${String(share)}`,
+              },
+              h('span', { class: 'tf-bar-mine' }),
+            ),
           ),
           stack(view.me),
         );
@@ -541,7 +572,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       ),
     );
 
-    hand.replaceChildren(
+    handCards.replaceChildren(
       ...view.hand.map((id) => {
         const reveal = find('REVEAL', (action) => action.card === id);
         const isThing =
@@ -569,7 +600,8 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         );
       }),
     );
-    hand.style.setProperty('--count', String(Math.max(view.hand.length, 1)));
+    handCards.style.setProperty('--count', String(Math.max(view.hand.length, 1)));
+    hand.classList.toggle('is-active', !current.result && current.activePlayers.includes(view.me));
   }
 
   function renderScores(current: Update): void {
@@ -665,6 +697,27 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     );
   }
 
+  /** Shows who won a battle for a while, over the table. It does not hold up the game. */
+  function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
+    const current = update;
+    if (!current) return;
+    const { title, detail, isMine } = describeBattle(record, current.view.me, {
+      ...current.names,
+      [current.view.me]: 'You',
+    });
+    banner.replaceChildren(
+      h('strong', { class: 'tf-banner-title' }, title),
+      h('span', { class: 'tf-banner-detail' }, detail),
+    );
+    banner.classList.toggle('is-mine', isMine);
+    banner.classList.toggle('is-moving', isMoving);
+    banner.hidden = false;
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => {
+      banner.hidden = true;
+    }, BANNER / speed);
+  }
+
   function render(): void {
     const current = update;
     if (!current) return;
@@ -679,13 +732,6 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     );
     moves.refresh();
   }
-
-  const uidsOf = (view: View) =>
-    new Set(
-      view.fronts.flatMap((table) =>
-        Object.values(table.stacks).flatMap((stack) => stack.map(({ uid }) => uid)),
-      ),
-    );
 
   return {
     async receive(message) {
@@ -709,41 +755,38 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       lines.splice(0, Math.max(lines.length - LOG_SIZE, 0));
       if (message.result) said.push(describeTurn(message));
       if (said.length > 0) announcer.announce(said.join('. '));
-      root.style.setProperty(
-        '--duration',
-        `${String(DURATION / Math.max(host.getAnimationSpeed(), 0.1))}ms`,
-      );
+      const speed = Math.max(host.getAnimationSpeed(), 0.1);
+      const duration = DURATION / speed;
+      root.style.setProperty('--duration', `${String(duration)}ms`);
       // After a jump, as in a replay, or at a new battle, nothing moves.
       const isNewBattle = message.events.some(({ type }) => type === 'BATTLE_STARTED');
-      if (previous && message.events.length > 0 && !isNewBattle) {
-        const gone = new Set(
-          message.events.flatMap((event) =>
-            event.type === 'DESTROYED' || event.type === 'RETURNED' ? [event.uid] : [],
-          ),
-        );
-        let isLeaving = false;
-        for (const element of field.querySelectorAll<HTMLElement>('[data-uid]')) {
-          if (!gone.has(Number(element.dataset.uid))) continue;
-          element.classList.add('is-leaving');
-          isLeaving = true;
-        }
-        if (isLeaving) await waitForTransitions(root, 1500);
-        const before = uidsOf(previous);
-        const flipped = new Set(
-          message.events.flatMap((event) => (event.type === 'FLIPPED' ? [event.uid] : [])),
-        );
-        render();
-        for (const element of field.querySelectorAll<HTMLElement>('[data-uid]')) {
-          const uid = Number(element.dataset.uid);
-          if (!before.has(uid)) element.classList.add('is-new');
-          else if (flipped.has(uid)) element.classList.add('is-flipped');
-        }
-        await waitForTransitions(root, 1500);
+      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isLive = previous !== null && message.events.length > 0 && !isNewBattle && !isReduced;
+      const before = isLive ? snapshot(root) : new Map();
+      motion = planMotion(previous, message.view, message.events, new Set(before.keys()));
+      shares =
+        isLive && previous
+          ? previous.fronts.map((table) => shareOf(table.strength, previous.me))
+          : [];
+      render();
+      if (motion.battle && previous) showBanner(motion.battle, speed, !isReduced);
+      if (isLive) {
+        // The bars of strength grow from where they were.
+        requestAnimationFrame(() => {
+          for (const bar of field.querySelectorAll<HTMLElement>('.tf-bar')) {
+            bar.style.setProperty('--share', bar.dataset.share ?? '0.5');
+          }
+        });
+        await play(root, before, motion, duration);
       }
+      motion = NO_MOTION;
+      shares = [];
       render();
       return message.revision;
     },
     stop() {
+      window.clearTimeout(bannerTimer);
+      for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
       moves.stop();
       scores.stop();
       log.stop();

@@ -14,7 +14,8 @@
   "dependencies": {
     "@boardgame-studio/renderer-kit-dom": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
-    "three-fronts": "workspace:*"
+    "three-fronts": "workspace:*",
+    "three-fronts-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "catalog:",

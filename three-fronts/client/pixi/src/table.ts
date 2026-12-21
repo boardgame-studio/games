@@ -12,7 +12,7 @@ import {
   type Point,
   type Rectangle,
 } from '@boardgame-studio/renderer-kit-pixi';
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import {
   describeCard,
   describeEvent,
@@ -37,12 +37,23 @@ import {
   type Pose,
   type Update,
   COLORS,
+  describeBattle,
+  drawFelt,
   layOut,
+  NO_MOTION,
+  planMotion,
+  shareOf,
+  type Exit,
   type Layout,
+  type Look,
+  type Motion,
 } from 'three-fronts-shared';
+import type { BattleRecord } from 'three-fronts/rules';
 
 /** How long cards take to move, flip and fade, at the normal speed. */
-const DURATION = 400;
+const DURATION = 520;
+/** How long the banner at the end of a battle stays, at the normal speed. */
+const BANNER = 2400;
 /** Hidden from the eye, but read by screen readers. */
 const HIDDEN =
   'position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap';
@@ -115,7 +126,13 @@ export async function createTable(
     },
   });
   for (const text of [status, score, info]) text.anchor.set(0.5, 0.5);
-  world.addChild(ui, cardLayer, status, score, info);
+  /** What moves with the cards: the strength bars of the fronts and the pulses of a capture. */
+  const fx = new Graphics();
+  const banner = new Container();
+  banner.visible = false;
+  world.addChild(ui, fx, cardLayer, status, score, info, banner);
+  /** The felt of the table, under everything, in the size of the screen. */
+  const felt = new Sprite(Texture.from(drawFelt()));
 
   const pixi = await startPixi(root, {
     background: COLORS.background,
@@ -123,7 +140,7 @@ export async function createTable(
       paint();
     },
   });
-  pixi.stage.addChild(world);
+  pixi.stage.addChild(felt, world);
   const layer = createAccessLayer({
     label: 'Table',
     onActivate: (id) => {
@@ -140,6 +157,15 @@ export async function createTable(
   let isAnimating = false;
   let dragged: { key: string; hit: string; isMoving: boolean } | null = null;
   const views = new Map<string, CardView>();
+  /** Cards that leave the table, while they go. */
+  const leaving = new Map<string, { view: CardView; exit: Exit }>();
+  /** What moves now, read from the events of the last update. */
+  let motion: Motion = NO_MOTION;
+  /** The share of each front's strength that the viewer had before the last update. */
+  let shares: readonly number[] = [];
+  /** How far the moving things are, from 0 to 1. */
+  let progress = 1;
+  let bannerTimer = 0;
   const abort = new AbortController();
 
   const rivalOf = ({ view }: Update) => view.players.find((id) => id !== view.me) ?? view.me;
@@ -414,6 +440,35 @@ export async function createTable(
     for (const child of ui.removeChildren()) child.destroy({ children: true });
     const { view } = current;
     const rival = rivalOf(current);
+    // A soft glow behind the hand of the commander whose turn it is.
+    if (!current.result) {
+      const mine = current.activePlayers.includes(view.me);
+      const theirs = current.activePlayers.includes(rival);
+      const glow = (prefix: string, color: string) => {
+        const hand = next.cards.filter(({ key }) => key.startsWith(prefix));
+        if (hand.length === 0) return;
+        const left = Math.min(...hand.map(({ pose }) => pose.x - pose.width / 2));
+        const right = Math.max(...hand.map(({ pose }) => pose.x + pose.width / 2));
+        const top = Math.min(...hand.map(({ pose }) => pose.y - pose.width * 0.7));
+        const bottom = Math.max(...hand.map(({ pose }) => pose.y + pose.width * 0.7));
+        const shine = new Graphics();
+        for (let ring = 4; ring >= 1; ring--) {
+          const grow = ring * 7;
+          shine
+            .roundRect(
+              left - grow,
+              top - grow,
+              right - left + grow * 2,
+              bottom - top + grow * 2,
+              12 + grow,
+            )
+            .fill({ color, alpha: 0.05 });
+        }
+        ui.addChild(shine);
+      };
+      if (mine) glow('hand-', COLORS.mine);
+      if (theirs) glow('other-', COLORS.theirs);
+    }
     for (const front of next.fronts) {
       const table = view.fronts[front.index];
       if (!table) continue;
@@ -424,13 +479,17 @@ export async function createTable(
           .fill({ color: COLORS.marked, alpha: 0.08 })
           .stroke({ width: 3, color: COLORS.marked });
       }
+      // The tile wears the colour of the commander who holds the front.
+      const holder = table.controller === view.me ? COLORS.mine : COLORS.theirs;
       box
+        .roundRect(front.tile.x + 2, front.tile.y + 4, front.tile.width, front.tile.height, 10)
+        .fill({ color: '#000000', alpha: 0.25 })
         .roundRect(front.tile.x, front.tile.y, front.tile.width, front.tile.height, 10)
-        .fill({ color: '#000000', alpha: 0.2 })
+        .fill({ color: holder, alpha: 0.12 })
         .stroke({
-          width: 2,
-          color: front.isLit ? COLORS.marked : '#ffffff',
-          alpha: front.isLit ? 1 : 0.2,
+          width: front.isLit ? 3 : 2,
+          color: front.isLit ? COLORS.marked : holder,
+          alpha: front.isLit ? 1 : 0.55,
         });
       ui.addChild(box);
       const texture = assets.getTexture(`fronts/${table.front}`);
@@ -540,10 +599,15 @@ export async function createTable(
   /** Brings the card views in line with the layout: new ones appear, and gone ones leave. */
   function syncCards(next: Layout, move: boolean): void {
     const keys = new Set(next.cards.map(({ key }) => key));
+    const origins = new Set(motion.origins.values());
     for (const [key, view] of views) {
       if (keys.has(key)) continue;
-      view.destroy();
       views.delete(key);
+      // A card that becomes another, as a card of the hand that is played, needs no way out.
+      if (isAnimating && !origins.has(key)) {
+        leaving.set(key, { view, exit: motion.exits.get(key) ?? 'away' });
+        cardLayer.addChild(view.container);
+      } else view.destroy();
     }
     for (const spot of next.cards) {
       let view = views.get(spot.key);
@@ -583,59 +647,190 @@ export async function createTable(
     status.position.set(next.center, 22);
     score.position.set(next.center, 50);
     info.position.set(next.center, 74);
+    felt.width = pixi.size.width;
+    felt.height = pixi.size.height;
     drawUi(current, next);
+    drawEffects(current, next);
     syncCards(next, !isAnimating);
     place();
   }
 
-  /** Moves, flips, brings and takes away cards between two layouts. */
+  /** Draws what moves with the cards: the strength bar of each front, and the pulse of a capture. */
+  function drawEffects(current: Update, next: Layout): void {
+    fx.clear();
+    const { view } = current;
+    for (const front of next.fronts) {
+      const table = view.fronts[front.index];
+      if (!table) continue;
+      // A bar beside the front, theirs from the top and mine from the bottom, as a tug of war.
+      const now = shareOf(table.strength, view.me);
+      const share = mix(shares[front.index] ?? now, now, progress);
+      const bar = { x: front.tile.x + front.tile.width - 9, y: front.tile.y + 30, height: 80 };
+      const split = bar.y + bar.height * (1 - share);
+      fx.roundRect(bar.x - 1, bar.y - 1, 6, bar.height + 2, 3).fill({
+        color: '#000000',
+        alpha: 0.35,
+      });
+      if (split > bar.y) fx.rect(bar.x, bar.y, 4, split - bar.y).fill(COLORS.theirs);
+      if (split < bar.y + bar.height) {
+        fx.rect(bar.x, split, 4, bar.y + bar.height - split).fill(COLORS.mine);
+      }
+      const holder = motion.captured.get(front.index);
+      if (holder !== undefined && progress < 1) {
+        const grow = progress * 22;
+        fx.roundRect(
+          front.tile.x - grow,
+          front.tile.y - grow,
+          front.tile.width + grow * 2,
+          front.tile.height + grow * 2,
+          10 + grow,
+        ).stroke({
+          width: 6 * (1 - progress) + 1,
+          color: holder === view.me ? COLORS.mine : COLORS.theirs,
+          alpha: 1 - progress,
+        });
+      }
+    }
+  }
+
+  /** Shows who won a battle for a while, over the fronts. It does not hold up the game. */
+  function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
+    const current = update;
+    if (!current || !layout) return;
+    const { title, detail, isMine } = describeBattle(record, current.view.me, {
+      ...current.names,
+      [current.view.me]: 'You',
+    });
+    for (const child of banner.removeChildren()) child.destroy({ children: true });
+    const heading = new Text({
+      text: title,
+      style: { fill: COLORS.buttonText, fontSize: 26, fontWeight: '800', align: 'center' },
+    });
+    const words = new Text({
+      text: detail,
+      style: { fill: COLORS.buttonText, fontSize: 16, align: 'center' },
+    });
+    for (const text of [heading, words]) {
+      text.anchor.set(0.5);
+      text.resolution = window.devicePixelRatio * camera.view.scale * 1.5;
+    }
+    heading.position.set(0, -12);
+    words.position.set(0, 20);
+    const width = Math.max(heading.width, words.width) + 64;
+    banner.addChild(
+      new Graphics()
+        .roundRect(-width / 2 + 4, -42, width, 92, 16)
+        .fill({ color: '#000000', alpha: 0.35 })
+        .roundRect(-width / 2, -46, width, 92, 16)
+        .fill(isMine ? COLORS.mine : COLORS.theirs)
+        .stroke({ width: 3, color: '#ffffff', alpha: 0.7 }),
+      heading,
+      words,
+    );
+    const tile = layout.fronts[0]?.tile;
+    banner.position.set(layout.center, tile ? tile.y + tile.height / 2 : layout.height / 2);
+    banner.visible = true;
+    banner.alpha = 1;
+    banner.scale.set(1);
+    if (isMoving) {
+      void tween({
+        duration: 320 / speed,
+        signal: abort.signal,
+        onUpdate: (amount) => {
+          banner.scale.set(0.6 + 0.4 * amount + Math.sin(amount * Math.PI) * 0.08);
+          banner.alpha = amount;
+          pixi.redraw();
+        },
+      });
+    }
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => {
+      banner.visible = false;
+      pixi.redraw();
+    }, BANNER / speed);
+    pixi.redraw();
+  }
+
+  /** Moves, turns over, brings and takes away cards between two layouts. */
   async function animate(
-    before: Map<string, Pose>,
-    events: readonly Event[],
+    before: ReadonlyMap<string, { pose: Pose; look: Look | null }>,
     duration: number,
   ): Promise<void> {
-    if (!layout || duration <= 0) return;
-    const flipped = new Set(
-      events.flatMap((event) => (event.type === 'FLIPPED' ? [`card-${String(event.uid)}`] : [])),
-    );
-    const played = new Map<string, Extract<Event, { type: 'PLAYED' }>>(
-      events.flatMap((event) =>
-        event.type === 'PLAYED' ? [[`card-${String(event.uid)}`, event] as const] : [],
-      ),
-    );
+    const current = update;
+    if (!layout || !current || duration <= 0) return;
     const moves = layout.cards.map((spot) => {
-      const old = before.get(spot.key);
-      const event = played.get(spot.key);
-      const from =
-        old ??
-        (event && event.player === update?.view.me && event.card
-          ? before.get(`hand-${event.card}`)
-          : event
-            ? before.get('other-0')
-            : undefined);
-      return { spot, from: from ?? { ...spot.pose, alpha: 0 }, isFlip: flipped.has(spot.key) };
+      const origin = motion.origins.get(spot.key);
+      const from = before.get(spot.key)?.pose ??
+        (origin ? before.get(origin)?.pose : undefined) ?? {
+          ...spot.pose,
+          y: spot.pose.y + 24,
+          alpha: 0,
+        };
+      const distance = Math.hypot(spot.pose.x - from.x, spot.pose.y - from.y);
+      const turnFrom = motion.flips.has(spot.key) ? (before.get(spot.key)?.look ?? null) : null;
+      return { spot, from, distance, turnFrom };
     });
+    // A card that goes back to the hand goes to the place of its new self there.
+    const targets = new Map(
+      [...motion.origins].flatMap(([key, origin]) => {
+        const spot = layout?.cards.find((card) => card.key === key);
+        return spot ? [[origin, spot.pose] as const] : [];
+      }),
+    );
+    const exits = [...leaving].map(([key, { view, exit }]) => ({
+      view,
+      exit,
+      from: view.pose,
+      to: targets.get(key) ?? null,
+    }));
     isAnimating = true;
     try {
       await tween({
         duration,
         signal: abort.signal,
-        onUpdate: (progress) => {
-          for (const { spot, from, isFlip } of moves) {
+        onUpdate: (amount) => {
+          progress = amount;
+          for (const { spot, from, distance, turnFrom } of moves) {
             const view = views.get(spot.key);
             if (!view) continue;
             view.setPose({
-              x: mix(from.x, spot.pose.x, progress),
-              y: mix(from.y, spot.pose.y, progress),
-              width: mix(from.width, spot.pose.width, progress),
-              alpha: mix(from.alpha, spot.pose.alpha, progress),
+              x: mix(from.x, spot.pose.x, amount),
+              y: mix(from.y, spot.pose.y, amount),
+              width: mix(from.width, spot.pose.width, amount),
+              alpha: mix(from.alpha, spot.pose.alpha, amount),
             });
-            if (isFlip) view.setSqueeze(Math.abs(1 - 2 * progress));
+            // A card that travels or turns over rises from the table on its way.
+            const rise = Math.sin(amount * Math.PI);
+            view.setLift(turnFrom ? rise : rise * Math.min(distance / 160, 1));
+            if (turnFrom) {
+              view.setLook(amount < 0.5 ? turnFrom : spot.look);
+              view.setSqueeze(Math.abs(1 - 2 * amount));
+            }
           }
+          for (const { view, exit, from, to } of exits) {
+            if (exit === 'destroyed') view.setBurn(amount);
+            else if (exit === 'to-hand' && to) {
+              view.setPose({
+                x: mix(from.x, to.x, amount),
+                y: mix(from.y, to.y, amount),
+                width: mix(from.width, to.width, amount),
+                alpha: from.alpha * (1 - amount),
+              });
+              view.setLift(Math.sin(amount * Math.PI));
+            } else view.setPose({ ...from, alpha: from.alpha * (1 - amount) });
+          }
+          if (update && layout) drawEffects(update, layout);
           pixi.redraw();
         },
       });
     } finally {
+      for (const view of views.values()) {
+        view.setLift(0);
+        view.setSqueeze(1);
+      }
+      for (const { view } of leaving.values()) view.destroy();
+      leaving.clear();
+      progress = 1;
       isAnimating = false;
     }
   }
@@ -649,7 +844,9 @@ export async function createTable(
         return null;
       }
       const previous = update?.view ?? null;
-      const before = new Map([...views].map(([key, view]) => [key, view.pose]));
+      const before = new Map(
+        [...views].map(([key, view]) => [key, { pose: view.pose, look: view.look }]),
+      );
       update = message;
       isWaiting = false;
       choice = NOTHING;
@@ -668,15 +865,26 @@ export async function createTable(
         !message.events.some(({ type }) => type === 'BATTLE_STARTED');
       const speed = Math.max(host.getAnimationSpeed(), 0.1);
       const duration = isLive && !prefersReducedMotion() ? DURATION / speed : 0;
+      motion = planMotion(previous, message.view, message.events, new Set(before.keys()));
+      shares =
+        previous && isLive
+          ? previous.fronts.map((table) => shareOf(table.strength, previous.me))
+          : [];
       isAnimating = duration > 0;
+      progress = duration > 0 ? 0 : 1;
       paint();
-      await animate(before, message.events, duration);
+      if (motion.battle && previous) {
+        showBanner(motion.battle, speed, !prefersReducedMotion());
+      }
+      await animate(before, duration);
+      motion = NO_MOTION;
       paint();
       pixi.draw();
       return message.revision;
     },
     stop() {
       abort.abort();
+      window.clearTimeout(bannerTimer);
       stopPointer();
       layer.stop();
       for (const view of views.values()) view.destroy();

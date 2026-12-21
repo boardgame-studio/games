@@ -175,6 +175,36 @@ describe('the DOM renderer of Three Fronts', () => {
     expect(await sent).toEqual({ type: 'WITHDRAW' });
   });
 
+  it('keeps the hand above the panels on a narrow screen', async () => {
+    await page.viewport(880, 830);
+    onTestFinished(async () => {
+      await page.viewport(1280, 900);
+    });
+    await start(
+      startWith({
+        ana: [['sky-6'], ['~ground-2'], ['sea-5', 'sea-3']],
+        hands: { ana: ['sea-1', 'ground-3', 'ground-1', 'sky-4'], boris: ['sky-2'] },
+      }),
+    );
+    const hand = page.getByRole('group', { name: 'Your hand' }).element().getBoundingClientRect();
+    const cards = document.querySelector('.tf-hand-cards .tf-card')?.getBoundingClientRect();
+    const side = document.querySelector('.tf-side')?.getBoundingClientRect();
+    expect(cards && cards.bottom <= hand.bottom + 1).toBe(true);
+    expect(side && side.top >= hand.bottom).toBe(true);
+  });
+
+  it('shows who won a battle', async () => {
+    const match = startWith({ hands: { ana: ['sky-6', 'sea-6'], boris: ['ground-6'] } });
+    const harness = await start(match);
+    match.send('ana', { type: 'WITHDRAW' });
+    const events = match.events.flatMap((event) => game.getPlayerEvent(event, 'ana') ?? []);
+    await harness.update(updateOf(match, 'ana', events));
+    const banner = document.querySelector<HTMLElement>('.tf-banner');
+    expect(banner?.hidden).toBe(false);
+    expect(banner?.textContent).toContain('Battle 1: Boris wins');
+    expect(banner?.textContent).toContain('You withdrew.');
+  });
+
   it('follows a match to its end, and shows the result', { timeout: 60_000 }, async () => {
     const match = createTestMatch(game, { players: ['ana', 'boris'], seed: 'end' });
     const harness = await start(match);
