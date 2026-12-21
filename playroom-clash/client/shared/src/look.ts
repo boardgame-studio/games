@@ -23,6 +23,7 @@ export const TERRAIN_LOOKS: Readonly<Record<TerrainId, TerrainLook>> = {
   shelf: { floor: '#3f3a4f', ground: '#a07850', path: '#e6cfa6', base: '#f3e2c4' },
   sandbox: { floor: '#4f7a46', ground: '#e3c88d', path: '#c9a866', base: '#f6e8c3' },
   fort: { floor: '#2f4858', ground: '#8fa9c4', path: '#e4ecf5', base: '#f4f7fb' },
+  kite: { floor: '#3e5a7a', ground: '#e8574a', path: '#f6e3b4', base: '#fff3dc' },
 };
 
 /** The asset IDs of the art. */

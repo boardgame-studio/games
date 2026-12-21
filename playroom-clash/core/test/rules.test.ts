@@ -35,6 +35,51 @@ describe('the terrains', () => {
     for (const place of Object.keys(terrain.specials))
       expect(terrain.board.places).toContain(place);
   });
+
+  it.each(TERRAIN_IDS)('%s is the same from both sides', (id) => {
+    const terrain = TERRAINS[id];
+    const placeAt = new Map(
+      Object.entries(terrain.positions).map(([place, { x, y }]) => [
+        `${String(x)},${String(y)}`,
+        place,
+      ]),
+    );
+    const turned = (place: string) => {
+      const { x, y } = terrain.positions[place] ?? { x: 0, y: 0 };
+      return placeAt.get(`${String(terrain.width - x)},${String(terrain.height - y)}`);
+    };
+    const linkKey = (a: string, b: string) => [a, b].sort().join('-');
+    const links = new Set(terrain.board.links.map(([a, b]) => linkKey(a, b)));
+    for (const [a, b] of terrain.board.links) {
+      expect(links.has(linkKey(turned(a) ?? '', turned(b) ?? ''))).toBe(true);
+    }
+    for (const [place, special] of Object.entries(terrain.specials)) {
+      expect(terrain.specials[turned(place) ?? '']).toBe(special);
+    }
+  });
+
+  it('runs every path of the kite at a slant, around a six-sided outline', () => {
+    const kite = TERRAINS.kite;
+    expect(kite.board.places).toHaveLength(21 + 2);
+    for (const [a, b] of kite.board.links) {
+      if (a.startsWith('hq-') || b.startsWith('hq-')) continue;
+      const from = kite.positions[a] ?? { x: 0, y: 0 };
+      const to = kite.positions[b] ?? { x: 0, y: 0 };
+      expect([Math.abs(from.x - to.x), Math.abs(from.y - to.y)]).toEqual([1, 1]);
+    }
+    expect(kite.regions).toHaveLength(12);
+    expect(kite.regions.reduce((sum, { medals }) => sum + medals, 0)).toBe(16);
+    // The rows widen to four in the middle and narrow to two at each end.
+    const rows = new Map<number, number>();
+    for (const place of kite.board.places) {
+      if (place.startsWith('hq-')) continue;
+      const { y } = kite.positions[place] ?? { y: 0 };
+      rows.set(y, (rows.get(y) ?? 0) + 1);
+    }
+    expect([...rows.entries()].sort(([a], [b]) => a - b).map(([, count]) => count)).toEqual([
+      2, 3, 4, 3, 4, 3, 2,
+    ]);
+  });
 });
 
 describe('setup', () => {

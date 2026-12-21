@@ -5,6 +5,7 @@ import {
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
+  ExtrudeGeometry,
   Group,
   HemisphereLight,
   Mesh,
@@ -58,6 +59,7 @@ import {
   instruction,
   isBaseUsable,
   layoutBoard,
+  outlineOf,
   PAPER,
   SEAT_COLORS,
   SEAT_TINTS,
@@ -611,11 +613,25 @@ export async function createTable(
     const look = TERRAIN_LOOKS[view.terrain];
     floorMaterial.color.set(look.floor);
     scene.background = new Color(look.floor).multiplyScalar(0.7);
+    // The ground follows the outline of the bases, with a rounded edge.
+    const outline = new Shape();
+    outlineOf(next, 0.5).forEach(({ x, y }, index) => {
+      const point = [x - next.width / 2, -(y - next.height / 2)] as const;
+      if (index === 0) outline.moveTo(...point);
+      else outline.lineTo(...point);
+    });
     const slab = new Mesh(
-      new BoxGeometry(next.width - 0.3, 0.2, next.height + 0.7),
+      new ExtrudeGeometry(outline, {
+        depth: 0.14,
+        bevelEnabled: true,
+        bevelThickness: 0.03,
+        bevelSize: 0.1,
+        bevelSegments: 3,
+      }).rotateX(-Math.PI / 2),
       new MeshStandardMaterial({ color: look.ground, roughness: 0.8 }),
     );
-    slab.position.y = -0.1;
+    // Its top, with the bevel, is level with the table at 0.
+    slab.position.y = -0.17;
     slab.receiveShadow = true;
     boardGroup.add(slab);
     for (const region of next.regions) {

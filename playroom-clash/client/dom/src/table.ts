@@ -39,6 +39,7 @@ import {
   instruction,
   isBaseUsable,
   layoutBoard,
+  outlineOf,
   SEAT_COLORS,
   SEAT_TINTS,
   specialAsset,
@@ -320,13 +321,15 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       svg.append(element);
       return element;
     };
-    add('rect', {
-      x: '0.2',
-      y: '-0.3',
-      width: String(layout.width - 0.4),
-      height: String(height - 0.4),
-      rx: '0.4',
+    // The ground follows the outline of the bases, softened at its corners by a stroke.
+    add('polygon', {
+      points: outlineOf(layout)
+        .map(({ x, y }) => `${String(x)},${String(y)}`)
+        .join(' '),
       fill: look.ground,
+      stroke: look.ground,
+      'stroke-width': '0.3',
+      'stroke-linejoin': 'round',
     });
     for (const region of layout.regions) {
       const owner = view.claimed[region.id];
