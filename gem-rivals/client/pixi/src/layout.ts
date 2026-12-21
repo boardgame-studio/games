@@ -55,6 +55,7 @@ export interface Layout {
   readonly width: number;
   readonly height: number;
   readonly isTall: boolean;
+  readonly shape: Shape;
   readonly status: Rectangle;
   readonly buttons: readonly PlacedButton[];
   readonly board: Rectangle;
@@ -124,18 +125,31 @@ function layOutPanel(
 }
 
 /**
+ * How the parts of the table stand. `wide`: board, market and panels side by side. `square`: board
+ * and market side by side, with the panels next to each other below. `tall`: everything under each
+ * other, with the panels next to each other at the end.
+ */
+export type Shape = 'wide' | 'square' | 'tall';
+export const SHAPES: readonly Shape[] = ['wide', 'square', 'tall'];
+
+/**
  * Lays out the table: the header with the status and the buttons, the board, the market with the
- * royal cards, and a panel for each player, the own one first. On a wide screen they stand side by
- * side; on a tall one they stand under each other, with the panels next to each other.
+ * royal cards, and a panel for each player, the own one first.
  */
 export function layOut(
   view: View,
   playerId: PlayerId,
-  isTall: boolean,
+  shape: Shape,
   buttons: readonly ButtonSpec[],
 ): Layout {
+  const isTall = shape === 'tall';
   const marketWidth = 6 * CARD.width + 5 * GAP;
-  const width = isTall ? marketWidth + 2 * 24 : BOARD_SIZE + 20 + marketWidth + 20 + 300;
+  const width =
+    shape === 'tall'
+      ? marketWidth + 2 * 24
+      : shape === 'square'
+        ? BOARD_SIZE + 20 + marketWidth
+        : BOARD_SIZE + 20 + marketWidth + 20 + 300;
   const placed = placeButtons(buttons, width, 66);
   const head = Math.max(HEAD, ...placed.map(({ rect }) => rect.y + rect.height + 10));
   const board = {
@@ -179,20 +193,27 @@ export function layOut(
   });
 
   const players = [...view.players].sort((a, b) => Number(b === playerId) - Number(a === playerId));
-  const panels = isTall
-    ? players.map((id, index) => {
-        const panelWidth = (width - GAP) / 2;
-        return layOutPanel(
-          view,
-          id,
-          index * (panelWidth + GAP),
-          royalRow.y + royalRow.height + 16,
-          panelWidth,
+  const panels =
+    shape !== 'wide'
+      ? players.map((id, index) => {
+          const panelWidth = (width - GAP) / 2;
+          return layOutPanel(
+            view,
+            id,
+            index * (panelWidth + GAP),
+            Math.max(royalRow.y + royalRow.height, bag.y + bag.height) + 16,
+            panelWidth,
+          );
+        })
+      : players.map((id, index) =>
+          layOutPanel(
+            view,
+            id,
+            market.x + marketWidth + 20,
+            head + index * (PANEL_HEIGHT + 12),
+            300,
+          ),
         );
-      })
-    : players.map((id, index) =>
-        layOutPanel(view, id, market.x + marketWidth + 20, head + index * (PANEL_HEIGHT + 12), 300),
-      );
   // The cards of the own panel are buttons too.
   for (const panel of panels) {
     for (const card of panel.reserved) if (card.id) cards.set(card.id, card.rect);
@@ -205,6 +226,7 @@ export function layOut(
     width,
     height: bottom + 8,
     isTall,
+    shape,
     status: { x: 0, y: 0, width, height: 62 },
     buttons: placed,
     board,

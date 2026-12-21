@@ -80,11 +80,14 @@ function tokenBody(token: Token): string {
   if (token === 'gold') {
     return `<circle cx="50" cy="50" r="42" fill="${fill}" stroke="${dark}" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="none" stroke="${dark}" stroke-width="2" opacity="0.6"/><g transform="translate(26 26) scale(0.48)" fill="${dark}">${CROWN}</g>`;
   }
+  // A cut gem: lit from the top left, with a table facet, and a sparkle on its rim.
   return [
-    shape(0, `fill="${fill}" stroke="${dark}" stroke-width="4"`),
-    shape(14, `fill="${light}" opacity="0.45"`),
+    `<defs><radialGradient id="gem-${token}" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="${light}"/><stop offset="0.45" stop-color="${fill}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>`,
+    shape(0, `fill="url(#gem-${token})" stroke="${dark}" stroke-width="4"`),
+    shape(14, `fill="${light}" opacity="0.4"`),
     `<path d="M50 10 L50 90 M10 50 L90 50" stroke="${light}" stroke-width="2" opacity="0.35"/>`,
-    '<ellipse cx="36" cy="32" rx="10" ry="6" fill="#ffffff" opacity="0.7"/>',
+    '<ellipse cx="36" cy="32" rx="10" ry="6" fill="#ffffff" opacity="0.75"/>',
+    '<path d="M70 18 L72.5 25.5 L80 28 L72.5 30.5 L70 38 L67.5 30.5 L60 28 L67.5 25.5 Z" fill="#ffffff" opacity="0.9"/>',
   ].join('');
 }
 

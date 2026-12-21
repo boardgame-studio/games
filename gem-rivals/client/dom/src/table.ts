@@ -7,7 +7,6 @@ import {
   h,
   KIT_STYLES,
   toNodes,
-  waitForTransitions,
   type Child,
   type Panel,
 } from '@boardgame-studio/renderer-kit-dom';
@@ -26,6 +25,7 @@ import {
   type View,
 } from 'gem-rivals/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
+import { measure, play as playMotion } from './motion.js';
 import { STYLES } from './styles.js';
 import {
   actionsOf as sharedActionsOf,
@@ -34,6 +34,7 @@ import {
   describeCard,
   describeEvent,
   describeRoyal,
+  describeWin,
   findPrivilege,
   findTake,
   nameCard,
@@ -47,7 +48,7 @@ type Update = RendererUpdate<View, Command, Event>;
 /** The player's own panel stays open on a screen at least this wide. */
 const WIDE_SCREEN = '(min-width: 900px)';
 /** How long things appear, at the normal speed. */
-const DURATION = 300;
+const DURATION = 560;
 
 const actionsOf = <Type extends Command['type']>(update: Update, type: Type) =>
   sharedActionsOf(update.actions, type);
@@ -77,6 +78,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   const table = h('div', { class: 'gr-table' });
   const side = h('div', { class: 'gr-side' });
   const announcer = createAnnouncer();
+  /** Who won, over the table for a while at the end. Screen readers hear it from the log. */
+  const banner = h('div', { class: 'gr-banner', 'aria-hidden': 'true', hidden: true });
+  let bannerTimer = 0;
   const root = h(
     'div',
     { class: 'gr', role: 'region', 'aria-label': host.label },
@@ -84,6 +88,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     table,
     side,
     announcer.element,
+    banner,
   );
   addStyles(root, KIT_STYLES + STYLES);
   host.element.append(root);
@@ -98,8 +103,6 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   let gold: number | null = null;
   /** A joker that waits for its color. */
   let joker: CardId | null = null;
-  /** What appeared with the last update, to show it coming. */
-  let fresh = { spaces: new Set<number>(), cards: new Set<string>() };
 
   const nameOf = (id: PlayerId) => update?.names[id] ?? id;
 
@@ -388,12 +391,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           'button',
           {
             type: 'button',
-            class: classes(
-              'gr-space',
-              fresh.spaces.has(space) && 'is-new',
-              isOffered && 'is-offered',
-            ),
+            class: classes('gr-space', isOffered && 'is-offered'),
             'data-key': `space-${String(space)}`,
+            'data-at': `space-${String(space)}`,
             'aria-label': `${token ? TOKEN_NAMES[token] : 'Empty'}, ${where}`,
             'aria-pressed': String(spaces.includes(space) || gold === space),
             disabled: !isOffered,
@@ -407,7 +407,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       h(
         'div',
         { class: 'gr-board-info' },
-        h('span', {}, `Bag: ${String(view.bagCount)}`),
+        h('span', { 'data-at': 'bag' }, `Bag: ${String(view.bagCount)}`),
         h('span', {}, `Privileges on the table: ${String(view.privileges)}`),
       ),
     );
@@ -419,10 +419,11 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       actionsOf(current, 'BUY').some(({ card }) => card === id) ||
       actionsOf(current, 'RESERVE').some(({ card }) => card === id);
     const attributes = {
-      class: classes('gr-card', small && 'is-small', fresh.cards.has(id) && 'is-new'),
+      class: classes('gr-card', small && 'is-small'),
       title: label,
       'aria-label': label,
       'data-key': `card-${id}`,
+      'data-at': `card-${id}`,
     };
     return canAct
       ? h(
@@ -456,6 +457,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
               class: 'gr-card',
               'aria-label': deckLabel,
               'data-key': `deck-${String(level)}`,
+              'data-at': `deck-${String(level)}`,
               'data-thing': `deck:${String(level)}`,
             },
             image(`backs/${String(level)}`, ''),
@@ -464,11 +466,21 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         : deckCount > 0
           ? h(
               'div',
-              { class: 'gr-card', role: 'img', 'aria-label': deckLabel },
+              {
+                class: 'gr-card',
+                role: 'img',
+                'aria-label': deckLabel,
+                'data-at': `deck-${String(level)}`,
+              },
               image(`backs/${String(level)}`, ''),
               h('span', { class: 'gr-deck-count', 'aria-hidden': 'true' }, deckCount),
             )
-          : h('div', { class: 'gr-card', role: 'img', 'aria-label': deckLabel });
+          : h('div', {
+              class: 'gr-card',
+              role: 'img',
+              'aria-label': deckLabel,
+              'data-at': `deck-${String(level)}`,
+            });
       return h(
         'div',
         { class: 'gr-row', role: 'group', 'aria-label': `Cards of level ${String(level)}` },
@@ -478,6 +490,12 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         ),
       );
     });
+    return h('div', { class: 'gr-market' }, ...rows);
+  };
+
+  /** The royal cards, next to the board, where they are always in sight. */
+  const buildRoyals = (current: Update) => {
+    const { view } = current;
     const royals = h(
       'div',
       { class: 'gr-royals', role: 'group', 'aria-label': 'Royal cards' },
@@ -487,6 +505,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           class: 'gr-card is-small',
           'aria-label': describeRoyal(id),
           title: describeRoyal(id),
+          'data-at': `royal-${id}`,
         };
         return choose
           ? h(
@@ -504,7 +523,12 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           : h('div', { ...attributes, role: 'img' }, image(`royals/${id}`, ''));
       }),
     );
-    return h('div', { class: 'gr-market' }, ...rows, royals);
+    return h(
+      'div',
+      { class: 'gr-royal-side' },
+      h('p', { class: 'gr-zone-label', 'aria-hidden': 'true' }, 'Royal cards'),
+      royals,
+    );
   };
 
   const showPanel = (current: Update, id: PlayerId) => {
@@ -520,6 +544,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         ...(isOwn ? { keepOpenWhen: WIDE_SCREEN } : {}),
       });
       panel.element.classList.add('gr-panel');
+      panel.element.dataset.at = `panel-${id}`;
       panels.set(id, panel);
       side.append(panel.element);
     }
@@ -552,7 +577,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           const label = `${count(seat.tokens[token], TOKEN_NAMES[token])}${bonus > 0 ? `, bonus ${String(bonus)}` : ''}`;
           return h(
             'div',
-            { class: 'gr-token', role: 'listitem', 'aria-label': label, title: label },
+            {
+              class: 'gr-token',
+              role: 'listitem',
+              'aria-label': label,
+              title: label,
+              'data-at': `tokens-${id}-${token}`,
+            },
             image(`tokens/${token}`, ''),
             h('span', { 'aria-hidden': 'true' }, seat.tokens[token]),
             bonus > 0
@@ -568,9 +599,33 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       ),
       h(
         'div',
-        { class: 'gr-zone', ...(isOwn ? { 'data-place': 'buy' } : {}) },
-        owned.length > 0 ? owned.join(', ') : 'No cards yet',
-        seat.royals.length > 0 ? `; ${count(seat.royals.length, 'royal card')}` : '',
+        {
+          class: 'gr-zone',
+          'data-at': `buy-${id}`,
+          'aria-label': `Bonuses: ${owned.length > 0 ? owned.join(', ') : 'no cards yet'}${
+            seat.royals.length > 0 ? `; ${count(seat.royals.length, 'royal card')}` : ''
+          }`,
+          role: 'group',
+          ...(isOwn ? { 'data-place': 'buy' } : {}),
+        },
+        // Each colour of the cards bought, as a little stack of cards with its count.
+        ...COLORS.filter((color) => seat.bonuses[color] > 0).map((color) =>
+          h(
+            'span',
+            { class: `gr-chip is-${color}`, 'aria-hidden': 'true' },
+            String(seat.bonuses[color]),
+          ),
+        ),
+        owned.length === 0
+          ? h('span', { class: 'gr-none', 'aria-hidden': 'true' }, 'No cards yet')
+          : null,
+        seat.royals.length > 0
+          ? h(
+              'span',
+              { class: 'gr-royal-count', 'aria-hidden': 'true' },
+              `♛ ${String(seat.royals.length)}`,
+            )
+          : null,
       ),
       h(
         'p',
@@ -579,7 +634,11 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       ),
       h(
         'div',
-        { class: 'gr-zone', ...(isOwn ? { 'data-place': 'reserve' } : {}) },
+        {
+          class: 'gr-zone',
+          'data-at': `reserve-${id}`,
+          ...(isOwn ? { 'data-place': 'reserve' } : {}),
+        },
         ...seat.reserved.map((reserved) =>
           reserved.id === null
             ? buildBack(reserved.level, `A reserved card of level ${String(reserved.level)}`, true)
@@ -588,6 +647,25 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       ),
     );
   };
+
+  /** Shows who won for a while, over the table. It does not hold up the game. */
+  function showBanner(current: Update, speed: number, isMoving: boolean): void {
+    const winner = current.view.winner;
+    if (!winner) return;
+    const { title, detail, isMine } = describeWin(
+      winner,
+      current.playerId,
+      nameOf(winner.playerId),
+    );
+    banner.replaceChildren(h('strong', { class: 'gr-banner-title' }, title), h('span', {}, detail));
+    banner.classList.toggle('is-mine', isMine);
+    banner.classList.toggle('is-moving', isMoving);
+    banner.hidden = false;
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => {
+      banner.hidden = true;
+    }, 3200 / speed);
+  }
 
   function render(): void {
     const current = update;
@@ -608,7 +686,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         ),
       ]),
     );
-    table.replaceChildren(buildBoard(current), buildMarket(current));
+    table.replaceChildren(buildBoard(current), buildRoyals(current), buildMarket(current));
     const players = [...current.view.players].sort(
       (a, b) => Number(b === current.playerId) - Number(a === current.playerId),
     );
@@ -638,32 +716,38 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       gold = null;
       joker = null;
       alert = null;
-      fresh = { spaces: new Set(), cards: new Set() };
-      // After a jump, as in a replay, nothing comes: the table is simply as it is.
-      if (previous && message.events.length > 0) {
-        message.view.board.forEach((token, space) => {
-          if (token !== null && previous.board[space] === null) fresh.spaces.add(space);
-        });
-        const before = new Set(LEVELS.flatMap((level) => previous.pyramid[level]));
-        for (const level of LEVELS) {
-          for (const id of message.view.pyramid[level])
-            if (id && !before.has(id)) fresh.cards.add(id);
-        }
-      }
       const said = message.events
         .map((event) => describeEvent(event, nameOf))
         .filter((text) => text !== null);
       if (said.length > 0) announcer.announce(said.join('. '));
-      root.style.setProperty(
-        '--duration',
-        `${String(DURATION / Math.max(host.getAnimationSpeed(), 0.1))}ms`,
-      );
+      const speed = Math.max(host.getAnimationSpeed(), 0.1);
+      const duration = DURATION / speed;
+      root.style.setProperty('--duration', `${String(duration)}ms`);
       moves.pick(null);
+      // After a jump, as in a replay, nothing moves: the table is simply as it is.
+      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isLive = previous !== null && message.events.length > 0 && !isReduced;
+      const before = isLive ? measure(root) : new Map<string, DOMRect>();
       render();
-      await waitForTransitions(root, 1500);
+      if (message.events.some(({ type }) => type === 'GAME_WON')) {
+        showBanner(message, speed, !isReduced);
+      }
+      if (isLive && previous) {
+        await playMotion(
+          root,
+          host.assets,
+          before,
+          previous,
+          message.view,
+          message.events,
+          duration,
+        );
+      }
       return message.revision;
     },
     stop() {
+      window.clearTimeout(bannerTimer);
+      for (const animation of root.getAnimations({ subtree: true })) animation.cancel();
       moves.stop();
       for (const panel of panels.values()) panel.stop();
       root.remove();

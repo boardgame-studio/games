@@ -33,6 +33,7 @@ import {
   count,
   describeCard,
   describeEvent,
+  describeWin,
   describeRoyal,
   findPrivilege,
   findTake,
@@ -49,6 +50,7 @@ import {
   type ButtonSpec,
   type Layout,
   type PanelLayout,
+  SHAPES,
 } from './layout.js';
 
 type PlayerId = string;
@@ -133,7 +135,11 @@ export async function createTable(
   const world = new Container();
   const drawing = new Container();
   const flying = new Container();
-  world.addChild(drawing, flying);
+  /** Who won, over the table for a while at the end. */
+  const banner = new Container();
+  banner.visible = false;
+  let bannerTimer = 0;
+  world.addChild(drawing, flying, banner);
   const pixi = await startPixi(root, {
     background: PALETTE.background,
     onResize: () => {
@@ -163,6 +169,8 @@ export async function createTable(
   let drag: Drag | null = null;
   let isWaiting = false;
   let isAnimating = false;
+  /** The cards that come into the market now, from their decks. */
+  let arriving = new Set<CardId>();
   let isStopped = false;
   const abort = new AbortController();
   const stopped = () => isStopped;
@@ -620,6 +628,8 @@ export async function createTable(
       if (drag?.kind === 'thing' && drag.thing.kind === 'card' && drag.thing.id === id) continue;
       // The reserved cards are drawn with their panel.
       if (!LEVELS.some((level) => view.pyramid[level].includes(id))) continue;
+      // A card that comes from its deck shows where it lands only when it is there.
+      if (isAnimating && arriving.has(id)) continue;
       drawing.addChild(sprite(`cards/${id}`, rect));
       const thing: Thing = { kind: 'card', id };
       if (ready && canAct(current, thing)) {
@@ -647,6 +657,17 @@ export async function createTable(
     const isOwn = id === playerId;
     const isActive = view.activePlayer === id && !view.winner;
     const { x, y, width, height } = panel.rect;
+    if (isActive) {
+      // A soft glow around the panel of the player whose turn it is.
+      const glow = new Graphics();
+      for (let ring = 4; ring >= 1; ring--) {
+        const grow = ring * 5;
+        glow
+          .roundRect(x - grow, y - grow, width + grow * 2, height + grow * 2, 12 + grow)
+          .fill({ color: PALETTE.active, alpha: 0.07 });
+      }
+      drawing.addChild(glow);
+    }
     drawing.addChild(
       new Graphics()
         .roundRect(x, y, width, height, 12)
@@ -713,18 +734,48 @@ export async function createTable(
           color: isOwn && drag ? PALETTE.mark : PALETTE.zoneEdge,
         });
     drawing.addChild(zone(panel.buy));
-    const owned = COLORS.filter((color) => seat.bonuses[color] > 0).map(
-      (color) => `${String(seat.bonuses[color])} ${color}`,
-    );
+    const owned = COLORS.filter((color) => seat.bonuses[color] > 0);
     drawing.addChild(
       text(
-        `${isOwn ? 'Bonuses (drop a card here to buy it)' : 'Bonuses'}\n${owned.length > 0 ? owned.join(', ') : 'No cards yet'}${seat.royals.length > 0 ? `; ${count(seat.royals.length, 'royal card')}` : ''}`,
+        isOwn ? 'Bonuses (drop a card here to buy it)' : 'Bonuses',
         panel.buy.x + 8,
-        panel.buy.y + 6,
+        panel.buy.y + 5,
         12,
-        { width: panel.buy.width - 16 },
+        { fill: PALETTE.dim, width: panel.buy.width - 16 },
       ),
     );
+    // Each colour of the cards bought, as a little stack of cards with its count.
+    let chipX = panel.buy.x + 8;
+    const chipY = panel.buy.y + 22;
+    for (const color of owned) {
+      const colors = TOKEN_COLORS[color];
+      drawing.addChild(
+        new Graphics()
+          .roundRect(chipX + 3, chipY - 2, 30, 22, 4)
+          .fill({ color: colors.dark, alpha: 0.6 })
+          .roundRect(chipX, chipY, 30, 22, 4)
+          .fill(colors.fill)
+          .stroke({ width: 1.5, color: colors.dark }),
+      );
+      const label = text(String(seat.bonuses[color]), chipX + 15, chipY + 11, 14, {
+        weight: '700',
+        fill: color === 'white' ? '#1f2430' : '#ffffff',
+      });
+      label.anchor.set(0.5);
+      drawing.addChild(label);
+      chipX += 38;
+    }
+    const extra = [
+      owned.length === 0 ? 'No cards yet' : '',
+      seat.royals.length > 0 ? `♛ ${count(seat.royals.length, 'royal card')}` : '',
+    ].filter(Boolean);
+    if (extra.length > 0) {
+      drawing.addChild(
+        text(extra.join(' · '), chipX + (owned.length > 0 ? 4 : 0), chipY + 3, 12, {
+          width: panel.buy.x + panel.buy.width - chipX - 8,
+        }),
+      );
+    }
     drawing.addChild(zone(panel.reserve));
     drawing.addChild(
       text(
@@ -756,8 +807,14 @@ export async function createTable(
   function paint(): void {
     const current = update;
     if (!current || isStopped) return;
-    const isTall = pixi.size.width < pixi.size.height;
-    const next = layOut(current.view, current.playerId, isTall, findButtons(current));
+    // The shape of the table that shows it largest on this screen.
+    const buttons = findButtons(current);
+    const fit = ({ width, height }: Layout) =>
+      Math.min((pixi.size.width - 16) / width, (pixi.size.height - 16) / height);
+    const next = SHAPES.map((shape) =>
+      layOut(current.view, current.playerId, shape, buttons),
+    ).reduce((best, item) => (fit(item) > fit(best) + 0.01 ? item : best));
+    const isTall = next.shape;
     layout = next;
     camera.update(
       {
@@ -1098,6 +1155,12 @@ export async function createTable(
     readonly node: Container;
     readonly from: Point;
     readonly to: Point;
+    /** When it starts, as a part of the whole motion, so that gems fly one after another. */
+    delay: number;
+    /** How much the node grows to fit its place at the end: a card shrinks into a panel. */
+    readonly scale: number;
+    /** A card that comes face down from its deck turns over on its way. */
+    readonly turn: Container | null;
   }
 
   function flight(id: string, from: Rectangle, to: Rectangle, fallback?: string): Flight {
@@ -1112,7 +1175,14 @@ export async function createTable(
     const start = middle(from);
     node.position.set(start.x, start.y);
     flying.addChild(node);
-    return { node, from: start, to: middle(to) };
+    return {
+      node,
+      from: start,
+      to: middle(to),
+      delay: 0,
+      scale: Math.min(to.width / from.width, to.height / from.height),
+      turn: null,
+    };
   }
 
   /** The flights of the events: taken gems, paid gems, and bought or reserved cards. */
@@ -1191,7 +1261,97 @@ export async function createTable(
           break;
       }
     }
+    // A card that is new in the market comes face down from its deck and turns over.
+    for (const level of LEVELS) {
+      for (const id of view.pyramid[level]) {
+        if (!id || before.cards.has(id)) continue;
+        const to = after.cards.get(id);
+        if (!to) continue;
+        const item = flight(`cards/${id}`, before.decks[level], to);
+        const back = sprite(
+          `backs/${String(level)}`,
+          {
+            x: -to.width / 2,
+            y: -to.height / 2,
+            width: to.width,
+            height: to.height,
+          },
+          '#25365c',
+        );
+        item.node.addChild(back);
+        flights.push({ ...item, delay: 0.25, turn: back });
+      }
+    }
+    // Gems and cards set off one after another, and the last lands at the end.
+    const count = flights.filter(({ turn }) => turn === null).length;
+    let index = 0;
+    for (const item of flights) {
+      if (item.turn !== null) continue;
+      item.delay = count > 1 ? (index / (count - 1)) * 0.25 : 0;
+      index += 1;
+    }
     return flights;
+  }
+
+  /** Shows who won for a while, over the middle of the table. It does not hold up the game. */
+  function showBanner(current: Update, speed: number, isMoving: boolean): void {
+    const winner = current.view.winner;
+    if (!winner || !layout) return;
+    const { title, detail, isMine } = describeWin(
+      winner,
+      current.playerId,
+      nameOf(winner.playerId),
+    );
+    for (const child of banner.removeChildren()) child.destroy({ children: true });
+    const heading = text(title, 0, -14, 28, { weight: '700', fill: '#1f2430' });
+    const words = text(detail, 0, 20, 16, { fill: '#1f2430' });
+    heading.anchor.set(0.5);
+    words.anchor.set(0.5);
+    const width = Math.max(heading.width, words.width) + 70;
+    banner.addChild(
+      new Graphics()
+        .roundRect(-width / 2 + 5, -44, width, 96, 16)
+        .fill({ color: '#000000', alpha: 0.3 })
+        .roundRect(-width / 2, -48, width, 96, 16)
+        .fill(isMine ? '#7fd18b' : PALETTE.active)
+        .stroke({ width: 3, color: '#ffffff', alpha: 0.8 }),
+      heading,
+      words,
+    );
+    banner.position.set(layout.width / 2, layout.height / 2);
+    banner.visible = true;
+    banner.alpha = 1;
+    banner.scale.set(1);
+    if (isMoving) {
+      void tween({
+        duration: 360 / speed,
+        signal: abort.signal,
+        onUpdate: (amount) => {
+          banner.scale.set(0.6 + 0.4 * amount + Math.sin(amount * Math.PI) * 0.08);
+          banner.alpha = amount;
+          pixi.redraw();
+        },
+      });
+    }
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => {
+      banner.visible = false;
+      pixi.redraw();
+    }, 3200 / speed);
+    pixi.redraw();
+  }
+
+  /** A burst where something lands, from 0 to 1. */
+  function landing(at: Point, color: string): (amount: number) => void {
+    const ring = new Graphics();
+    flying.addChild(ring);
+    return (amount) => {
+      ring.clear();
+      if (amount <= 0 || amount >= 1) return;
+      ring
+        .circle(at.x, at.y, 10 + amount * 22)
+        .stroke({ width: 4 * (1 - amount), color, alpha: 1 - amount });
+    };
   }
 
   async function animate(before: Layout, events: readonly Event[], speed: number): Promise<void> {
@@ -1200,18 +1360,36 @@ export async function createTable(
     if (!current || !after) return;
     const flights = findFlights(before, after, current.view, events);
     if (flights.length === 0) return;
+    const bursts = flights.map(({ to }) => landing(to, PALETTE.active));
+    // Each flight takes this part of the whole, then its burst a fifth; the last ends at the end.
+    const span = 0.55;
     await tween({
-      duration: DURATION / speed,
+      duration: (DURATION * 1.6) / speed,
       signal: abort.signal,
       onUpdate: (progress) => {
-        const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
-        for (const { node, from, to } of flights) {
-          node.position.set(mix(from.x, to.x, eased), mix(from.y, to.y, eased));
-        }
+        flights.forEach(({ node, from, to, delay, scale, turn }, index) => {
+          const local = Math.min(Math.max((progress - delay) / span, 0), 1);
+          const eased = local < 0.5 ? 2 * local * local : 1 - (-2 * local + 2) ** 2 / 2;
+          // Things fly in an arc over the table, a little larger at its top.
+          const height = Math.min(Math.hypot(to.x - from.x, to.y - from.y) * 0.25, 90);
+          node.position.set(
+            mix(from.x, to.x, eased),
+            mix(from.y, to.y, eased) - Math.sin(eased * Math.PI) * height,
+          );
+          node.scale.set(mix(1, scale, eased) * (1 + Math.sin(eased * Math.PI) * 0.15));
+          node.visible = progress >= delay || turn !== null;
+          if (turn) {
+            // The back shows for the first half, and the face after it.
+            node.scale.x *= Math.max(Math.abs(1 - 2 * eased), 0.02);
+            turn.visible = eased < 0.5;
+          }
+          bursts[index]?.((progress - delay - span) / 0.2);
+        });
         pixi.redraw();
       },
     });
     for (const { node } of flights) node.destroy({ children: true });
+    flying.removeChildren().forEach((child) => child.destroy({ children: true }));
   }
 
   return {
@@ -1250,6 +1428,11 @@ export async function createTable(
         DURATION / speed >= 4 &&
         !prefersReducedMotion();
       if (isMoving) {
+        arriving = new Set(
+          LEVELS.flatMap((level) =>
+            message.view.pyramid[level].flatMap((id) => (id && !before.cards.has(id) ? [id] : [])),
+          ),
+        );
         isAnimating = true;
         try {
           paint();
@@ -1260,11 +1443,15 @@ export async function createTable(
       }
       if (stopped()) return null;
       paint();
+      if (message.events.some(({ type }) => type === 'GAME_WON')) {
+        showBanner(message, speed, !prefersReducedMotion());
+      }
       pixi.draw();
       return message.revision;
     },
     stop() {
       isStopped = true;
+      window.clearTimeout(bannerTimer);
       abort.abort();
       stopPointer();
       layer.element.removeEventListener('keydown', onKey);

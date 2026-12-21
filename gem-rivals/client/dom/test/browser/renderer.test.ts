@@ -276,4 +276,60 @@ describe('the DOM renderer of Gem Rivals', () => {
     expect(board.right).toBeLessThanOrEqual(400);
     await page.viewport(1280, 720);
   });
+
+  it('flies the taken gems from the board to the player, one after another', async () => {
+    await page.viewport(1200, 800);
+    const match = newMatch();
+    const [first = 'ana'] = match.session.activePlayers;
+    const harness = await start(match, first);
+    const take = harness.last?.actions.find(
+      (command): command is Extract<Command, { type: 'TAKE' }> =>
+        command.type === 'TAKE' && command.spaces.length === 3,
+    );
+    if (!take) throw new Error('No line of three.');
+    // Notes each flight as it starts, with where it starts and how long it waits.
+    const flights: { left: number; delay: number }[] = [];
+    const animate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = function (this: HTMLElement, keyframes, options) {
+      if (this.classList.contains('gr-flying') && typeof options === 'object') {
+        flights.push({ left: parseFloat(this.style.left), delay: Number(options.delay ?? 0) });
+      }
+      return animate.call(this, keyframes, options);
+    };
+    onTestFinished(() => {
+      HTMLElement.prototype.animate = animate;
+    });
+    match.send(first, take);
+    await harness.update(
+      updateOf(match, first, match.session.getPlayerEvents(match.events, first)),
+    );
+    expect(flights).toHaveLength(3);
+    expect(new Set(flights.map(({ delay }) => delay)).size).toBe(3);
+    // The motion is over: nothing flies any more, and the gems are in the panel.
+    expect(harness.element.querySelector('.gr-fx')).toBeNull();
+    await expect.element(page.getByRole('list', { name: 'Tokens, 3 of 10' })).toBeInTheDocument();
+  });
+
+  it('shows the bonuses as a chip for each color', async () => {
+    const match = newMatch('bonus');
+    const harness = await start(match, 'ana');
+    // Plays until somebody has bought a card.
+    for (let turn = 0; turn < 60; turn++) {
+      const [playerId = 'ana'] = match.session.activePlayers;
+      const command = greedy.chooseCommand({
+        playerId,
+        view: match.view(playerId),
+        actions: match.session.getAvailableActions(playerId),
+        random: RANDOM,
+      }) as Command;
+      match.send(playerId, command);
+      const seats = Object.values(match.view('ana').seats);
+      if (seats.some((seat) => Object.values(seat.bonuses).some((bonus) => bonus > 0))) break;
+    }
+    await harness.update(updateOf(match, 'ana'));
+    const chips = [...harness.element.querySelectorAll<HTMLElement>('.gr-chip')];
+    expect(chips.length).toBeGreaterThan(0);
+    const zone = harness.element.querySelector<HTMLElement>('[data-at^="buy-"][aria-label*="1 "]');
+    expect(zone?.getAttribute('aria-label')).toMatch(/^Bonuses: \d+ \w+/);
+  });
 });

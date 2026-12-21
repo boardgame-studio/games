@@ -18,6 +18,7 @@ export {
   describeCard,
   describeEvent,
   describeRoyal,
+  describeWin,
   nameCard,
   TOKEN_NAMES,
 } from './text.js';
