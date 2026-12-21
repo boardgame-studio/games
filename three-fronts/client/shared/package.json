@@ -12,8 +12,8 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@boardgame-studio/renderer-kit-dom": "^0.0.0",
-    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "@boardgame-studio/renderer-kit-dom": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
     "three-fronts": "workspace:*"
   }
 }

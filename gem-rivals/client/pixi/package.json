@@ -12,15 +12,15 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@boardgame-studio/renderer-kit-pixi": "^0.0.0",
-    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "@boardgame-studio/renderer-kit-pixi": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
     "gem-rivals": "workspace:*",
     "gem-rivals-shared": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
-    "@boardgame-studio/sdk": "^0.0.0",
-    "@boardgame-studio/renderer-testkit": "^0.0.0",
-    "@boardgame-studio/core-testkit": "^0.0.0"
+    "@boardgame-studio/sdk": "catalog:",
+    "@boardgame-studio/renderer-testkit": "catalog:",
+    "@boardgame-studio/core-testkit": "catalog:"
   }
 }

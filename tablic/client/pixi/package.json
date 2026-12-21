@@ -12,15 +12,15 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@boardgame-studio/plugin-playing-cards": "^0.0.0",
-    "@boardgame-studio/renderer-kit-pixi": "^0.0.0",
-    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "@boardgame-studio/plugin-playing-cards": "catalog:",
+    "@boardgame-studio/renderer-kit-pixi": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
     "pixi.js": "8.23.0",
     "tablic": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/core-testkit": "^0.0.0",
-    "@boardgame-studio/renderer-testkit": "^0.0.0",
-    "@boardgame-studio/sdk": "^0.0.0"
+    "@boardgame-studio/core-testkit": "catalog:",
+    "@boardgame-studio/renderer-testkit": "catalog:",
+    "@boardgame-studio/sdk": "catalog:"
   }
 }

@@ -3,7 +3,7 @@
   "id": "tic-tac-toe",
   "name": "Tic-tac-toe",
   "description": "Place three marks in a row before your opponent does.",
-  "platform": "^0.0.0",
+  "platform": "^0.1.0-next.1",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
