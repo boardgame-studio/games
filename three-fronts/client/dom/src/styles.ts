@@ -14,7 +14,9 @@ export const STYLES = `
   grid-template-areas: 'head side' 'other side' 'field side' 'hand side';
   grid-template-rows: auto auto 1fr auto;
   gap: 10px;
-  background: #2c3a2e;
+  /* Felt, lit in the middle and darker at the edges. */
+  background:
+    radial-gradient(ellipse at 50% 40%, #3b5040 0%, #2c3a2e 60%, #18211a 100%) fixed;
   color: #f4f1ea;
   font: 15px/1.4 system-ui, sans-serif;
 }
@@ -84,8 +86,8 @@ export const STYLES = `
   border-radius: 6px;
   overflow: hidden;
   background: #d8d2c4;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
-  transition: transform 120ms, opacity var(--duration), scale var(--duration);
+  box-shadow: 0 2px 5px rgb(0 0 0 / 45%);
+  transition: transform 120ms, box-shadow 120ms;
 }
 button.tf-card { cursor: pointer; }
 .tf-card.is-usable { box-shadow: 0 0 0 4px #f7c948; z-index: 1; }
@@ -115,12 +117,12 @@ button.tf-card { cursor: pointer; }
   font-weight: 800;
   text-align: center;
 }
-.tf-card.is-new { animation: tf-arrive var(--duration) ease-out; }
-.tf-card.is-flipped { animation: tf-flip var(--duration) ease-out; }
-.tf-card.is-leaving { opacity: 0; scale: 0.6; }
-@keyframes tf-arrive { from { opacity: 0; translate: 0 24px; } }
-@keyframes tf-flip { from { transform: rotateY(90deg); } }
+/* Copies of cards that leave, over the page while they go. */
+.tf-fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; perspective: 900px; }
+.tf-ghost { position: fixed; box-shadow: 0 8px 18px rgb(0 0 0 / 40%); }
+.tf-field, .tf-hand-cards { perspective: 900px; }
 .tf-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -133,7 +135,32 @@ button.tf-card { cursor: pointer; }
   background: rgb(0 0 0 / 20%);
   cursor: pointer;
 }
+.tf-tile.is-held-mine { border-color: rgb(127 209 139 / 60%); background: rgb(127 209 139 / 12%); }
+.tf-tile.is-held-theirs { border-color: rgb(240 138 126 / 60%); background: rgb(240 138 126 / 12%); }
 .tf-tile.is-usable { border-color: #f7c948; box-shadow: 0 0 0 3px #f7c948; }
+.tf-tile.is-captured-mine { animation: tf-capture-mine calc(var(--duration) * 1.6) ease-out; }
+.tf-tile.is-captured-theirs { animation: tf-capture-theirs calc(var(--duration) * 1.6) ease-out; }
+@keyframes tf-capture-mine { from { box-shadow: 0 0 0 0 #7fd18b, 0 0 24px 6px #7fd18b; } to { box-shadow: 0 0 0 18px transparent; } }
+@keyframes tf-capture-theirs { from { box-shadow: 0 0 0 0 #f08a7e, 0 0 24px 6px #f08a7e; } to { box-shadow: 0 0 0 18px transparent; } }
+/* The strengths of a front as a tug of war: theirs from the top, mine from the bottom. */
+.tf-bar {
+  position: absolute;
+  top: 26px;
+  bottom: 26px;
+  right: 3px;
+  width: 5px;
+  border-radius: 3px;
+  background: #f08a7e;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 35%);
+}
+.tf-bar-mine {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--share, 0.5) * 100%);
+  background: #7fd18b;
+  transition: height var(--duration) ease-in-out;
+}
 .tf-board { display: block; width: 100%; aspect-ratio: 140 / 84; border-radius: 6px; overflow: hidden; }
 .tf-board img { object-fit: contain; }
 .tf-board .bgs-missing-asset { display: grid; place-items: center; width: 100%; height: 100%; font-weight: 700; }
@@ -142,8 +169,12 @@ button.tf-card { cursor: pointer; }
 .tf-side-strength.is-theirs { color: #f08a7e; }
 .tf-supplies { display: inline-flex; align-items: center; gap: 1px; font-weight: 600; }
 .tf-supplies img { width: 1.1em; height: 1.1em; }
-.tf-hand {
-  grid-area: hand;
+.tf-hand { grid-area: hand; min-width: 0; border-radius: 18px; transition: background var(--duration); }
+/* A soft glow under the hand when it is the player's turn. */
+.tf-hand.is-active { background: radial-gradient(ellipse at 50% 60%, rgb(127 209 139 / 22%), transparent 70%); }
+/* The cards measure the row, not the grid item: a grid item that is a container would hide its
+   height from the grid, and the hand would lie over what comes after it. */
+.tf-hand-cards {
   display: flex;
   /* Cards keep their own height, and a hand wider than the screen scrolls from its first card. */
   align-items: flex-start;
@@ -151,14 +182,37 @@ button.tf-card { cursor: pointer; }
   gap: 6px;
   padding: 14px 6px 6px;
   overflow-x: auto;
-  /* A row that scrolls could shrink to nothing in a full grid. */
-  min-height: max-content;
   container-type: inline-size;
 }
 .tf-hand .tf-card { --card-w: clamp(48px, calc((100cqi - 12px) / var(--count) - 6px), 96px); }
 .tf-hand .tf-card[aria-disabled='true'] { filter: brightness(0.75); cursor: default; }
 .tf-hand .tf-card.is-legal { cursor: grab; transform: translateY(-6px); }
 .tf-hand .tf-card.is-legal:hover, .tf-hand .tf-card.is-picked { transform: translateY(-14px); }
+/* Who won a battle, over the table for a while. */
+.tf-banner {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  translate: -50% -50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 32px;
+  border: 3px solid rgb(255 255 255 / 70%);
+  border-radius: 16px;
+  background: #f08a7e;
+  color: #1f2430;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  text-align: center;
+}
+.tf-banner[hidden] { display: none; }
+.tf-banner.is-mine { background: #7fd18b; }
+.tf-banner.is-moving { animation: tf-banner 320ms ease-out; }
+.tf-banner-title { font-size: 1.6em; font-weight: 800; }
+@keyframes tf-banner { from { opacity: 0; scale: 0.6; } 70% { opacity: 1; scale: 1.08; } }
 .tf-side { grid-area: side; display: flex; flex-direction: column; gap: 10px; }
 .tf-side .bgs-panel > summary { font-weight: 600; padding: 4px 0; }
 .tf-table { width: 100%; border-collapse: collapse; margin: 4px 0; }

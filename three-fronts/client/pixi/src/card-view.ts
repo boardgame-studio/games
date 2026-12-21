@@ -4,6 +4,16 @@ import { getCard } from 'three-fronts/rules';
 import { CARD, type Look, type Pose } from 'three-fronts-shared';
 
 /** One card on the table or in a hand. It keeps its place, so that it can move to a new one. */
+/** Mixes two colours, from 0 (the first) to 1 (the second). */
+function mixColor(from: number, to: number, amount: number): number {
+  const channel = (shift: number) => {
+    const a = (from >> shift) & 0xff;
+    const b = (to >> shift) & 0xff;
+    return Math.round(a + (b - a) * amount) << shift;
+  };
+  return channel(16) | channel(8) | channel(0);
+}
+
 export class CardView {
   readonly container = new Container();
   readonly #assets: Assets;
@@ -30,6 +40,12 @@ export class CardView {
     style: { fill: '#1f2430', fontSize: 18, fontWeight: '800' },
   });
   readonly #outline = new Graphics();
+  /** The shadow on the table, which falls further when the card is lifted. */
+  readonly #shadow = new Graphics()
+    .roundRect(-CARD.width / 2, -CARD.height / 2, CARD.width, CARD.height, 8)
+    .fill({ color: '#000000', alpha: 0.28 });
+  /** Everything of the card but its shadow, so that it can turn, lift and burn on its own. */
+  readonly #body = new Container();
   #look: Look | null = null;
   #pose: Pose = { x: 0, y: 0, width: CARD.width, alpha: 1 };
 
@@ -44,7 +60,7 @@ export class CardView {
     this.#badgeText.anchor.set(0.5);
     this.#badge.addChild(new Graphics().circle(0, 0, 15).fill('#f7c948'), this.#badgeText);
     this.#badge.position.set(CARD.width / 2 - 16, CARD.height / 2 - 16);
-    this.container.addChild(
+    this.#body.addChild(
       this.#face,
       this.#fallback,
       this.#noteBox,
@@ -52,6 +68,8 @@ export class CardView {
       this.#badge,
       this.#outline,
     );
+    this.#shadow.position.set(2, 3);
+    this.container.addChild(this.#shadow, this.#body);
   }
 
   get pose(): Pose {
@@ -99,9 +117,28 @@ export class CardView {
     this.container.alpha = pose.alpha;
   }
 
-  /** Squeezes the card sideways, from 1 to 0, for the first half of a flip. */
+  /** Lifts the card over the table, from 0 to 1: it grows a little and its shadow falls away. */
+  setLift(amount: number): void {
+    this.#body.scale.set(1 + amount * 0.08);
+    this.#body.position.y = -amount * 8;
+    this.#shadow.position.set(2 + amount * 10, 3 + amount * 14);
+    this.#shadow.alpha = 1 - amount * 0.4;
+  }
+
+  /** Turns the card around its upright middle: 1 shows it flat, 0 shows its edge. */
   setSqueeze(amount: number): void {
-    this.container.scale.x = (this.#pose.width / CARD.width) * amount;
+    this.#body.scale.x = this.#body.scale.y * Math.max(amount, 0.02);
+    this.#shadow.scale.x = Math.max(amount, 0.02);
+  }
+
+  /** Burns the card away, from 0 to 1: it shakes, reddens, grows a little and fades. */
+  setBurn(amount: number): void {
+    const shake = Math.sin(amount * Math.PI * 9) * 6 * (1 - amount);
+    this.#body.position.x = shake;
+    this.#body.scale.set(1 + amount * 0.12);
+    this.#body.rotation = shake * 0.01;
+    this.#face.tint = mixColor(0xffffff, 0xff5a3c, Math.min(amount * 2, 1));
+    this.container.alpha = this.#pose.alpha * (1 - amount);
   }
 
   destroy(): void {

@@ -502,6 +502,9 @@ importers:
       three-fronts:
         specifier: workspace:*
         version: link:../../core
+      three-fronts-shared:
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'

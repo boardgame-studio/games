@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   CanvasTexture,
   Color,
   DirectionalLight,
@@ -28,6 +29,7 @@ import {
   type Command,
   type Event,
   type View,
+  type BattleRecord,
 } from 'three-fronts/rules';
 import type { BrowserHost, HostMessage } from '@boardgame-studio/renderer-protocol';
 import {
@@ -39,9 +41,16 @@ import {
   frontCommand,
   handUse,
   isForced,
+  describeBattle,
+  drawFelt,
   layOut,
+  NO_MOTION,
   NOTHING,
+  planMotion,
+  shareOf,
   tableUse,
+  type Exit,
+  type Motion,
   type CardSpot,
   type Choice,
   type FrontSpot,
@@ -56,7 +65,9 @@ import { CardMesh, SCALE, THICKNESS, type Place } from './card-mesh.js';
 import { drawImage, loadImages, type Images } from './images.js';
 
 /** How long cards take to move and turn over, at the normal speed. */
-const DURATION = 500;
+const DURATION = 560;
+/** How long the banner at the end of a battle stays, at the normal speed. */
+const BANNER = 2400;
 /** How high a lifted card floats over the table. */
 const LIFT = 0.35;
 /** A pointer that moves less than this, in pixels, taps. */
@@ -91,6 +102,13 @@ function tween(duration: number, signal: AbortSignal, onUpdate: (progress: numbe
     };
     requestAnimationFrame(step);
   });
+}
+
+/** The felt of the table, as a texture for the cloth under everything. */
+function feltTexture(): CanvasTexture {
+  const texture = new CanvasTexture(drawFelt(1024));
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
 }
 
 /** Draws words on a flat label that lies on the table. */
@@ -156,6 +174,14 @@ export async function createTable(
   header.append(status, score, info);
   const stage = document.createElement('div');
   stage.style.cssText = 'position: relative; min-width: 0; min-height: 0; touch-action: none';
+  /** Who won a battle, over the table for a while. Screen readers hear it from the log. */
+  const banner = document.createElement('div');
+  banner.setAttribute('aria-hidden', 'true');
+  banner.style.cssText =
+    'position: absolute; left: 50%; top: 42%; translate: -50% -50%; padding: 16px 32px;' +
+    'border-radius: 16px; border: 3px solid rgba(255, 255, 255, 0.7); text-align: center;' +
+    `color: ${COLORS.buttonText}; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45); pointer-events: none;` +
+    'display: none; z-index: 2';
   const panel = document.createElement('aside');
   panel.setAttribute('aria-label', 'Battles and withdrawal');
   panel.style.cssText = `width: 260px; overflow: auto; padding: 10px; background: ${COLORS.panel}; font-size: 14px`;
@@ -183,7 +209,7 @@ export async function createTable(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.domElement.style.cssText = 'display: block; width: 100%; height: 100%';
-  stage.append(renderer.domElement);
+  stage.append(renderer.domElement, banner);
 
   const scene = new Scene();
   scene.background = new Color(COLORS.background);
@@ -198,13 +224,26 @@ export async function createTable(
   scene.add(sun, sun.target);
   const cloth = new Mesh(
     new PlaneGeometry(60, 60).rotateX(-Math.PI / 2),
-    new MeshStandardMaterial({ color: '#3b5a41', roughness: 1 }),
+    new MeshStandardMaterial({ map: feltTexture(), roughness: 1 }),
   );
   cloth.receiveShadow = true;
   scene.add(cloth);
   const frontLayer = new Group();
   const cardLayer = new Group();
-  scene.add(frontLayer, cardLayer);
+  /** What moves with the cards: the strength bars and the pulses of a capture. */
+  const fxLayer = new Group();
+  scene.add(frontLayer, fxLayer, cardLayer);
+  const barShape = new BoxGeometry(1, 0.012, 1);
+  const barMaterials = {
+    mine: new MeshBasicMaterial({ color: COLORS.mine }),
+    theirs: new MeshBasicMaterial({ color: COLORS.theirs }),
+    track: new MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.35 }),
+  };
+  const pulseShape = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const pulseMaterials = {
+    mine: new MeshBasicMaterial({ color: COLORS.mine, transparent: true, depthWrite: false }),
+    theirs: new MeshBasicMaterial({ color: COLORS.theirs, transparent: true, depthWrite: false }),
+  };
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN };
@@ -244,6 +283,15 @@ export async function createTable(
     isMoving: boolean;
   } | null = null;
   const meshes = new Map<string, CardMesh>();
+  /** Cards that leave the table, while they go. */
+  const leaving = new Map<string, { mesh: CardMesh; exit: Exit }>();
+  /** What moves now, read from the events of the last update. */
+  let motion: Motion = NO_MOTION;
+  /** The share of each front's strength that the viewer had before the last update. */
+  let shares: readonly number[] = [];
+  /** How far the moving things are, from 0 to 1. */
+  let progress = 1;
+  let bannerTimer = 0;
   /** The meshes of the fronts that a ray can find, with what a tap on them means. */
   let frontHits: Mesh[] = [];
   const abort = new AbortController();
@@ -675,6 +723,45 @@ export async function createTable(
     const { view } = current;
     const rival = rivalOf(current);
     frontHits = [];
+    // A soft glow under the hand of the commander whose turn it is.
+    if (!current.result) {
+      const glow = (prefix: string, color: string) => {
+        const hand = next.cards.filter(({ key }) => key.startsWith(prefix));
+        if (hand.length === 0) return;
+        const left = Math.min(...hand.map(({ pose }) => pose.x - pose.width / 2)) - 24;
+        const right = Math.max(...hand.map(({ pose }) => pose.x + pose.width / 2)) + 24;
+        const top = Math.min(...hand.map(({ pose }) => pose.y - pose.width * 0.7)) - 24;
+        const bottom = Math.max(...hand.map(({ pose }) => pose.y + pose.width * 0.7)) + 24;
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 128;
+        const context = canvas.getContext('2d');
+        if (context) {
+          const light = context.createRadialGradient(128, 64, 10, 128, 64, 128);
+          light.addColorStop(0, color);
+          light.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          context.fillStyle = light;
+          context.setTransform(1, 0, 0, 0.5, 0, 32);
+          context.fillRect(0, -64, 256, 256);
+        }
+        const texture = new CanvasTexture(canvas);
+        texture.colorSpace = SRGBColorSpace;
+        const shine = new Mesh(
+          new PlaneGeometry((right - left) * SCALE, (bottom - top) * SCALE).rotateX(-Math.PI / 2),
+          new MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            opacity: 0.45,
+            depthWrite: false,
+          }),
+        );
+        shine.position.copy(toWorld((left + right) / 2, (top + bottom) / 2));
+        shine.position.y = 0.001;
+        frontLayer.add(shine);
+      };
+      if (current.activePlayers.includes(view.me)) glow('hand-', COLORS.mine);
+      if (current.activePlayers.includes(rival)) glow('other-', COLORS.theirs);
+    }
     for (const front of next.fronts) {
       const table = view.fronts[front.index];
       if (!table) continue;
@@ -698,11 +785,18 @@ export async function createTable(
       canvas.height = Math.round(tile.height * 4);
       const context = canvas.getContext('2d');
       if (context) {
+        // The tile wears the colour of the commander who holds the front.
+        const holder = table.controller === view.me ? COLORS.mine : COLORS.theirs;
         context.fillStyle = 'rgba(0, 0, 0, 0.25)';
         context.fillRect(0, 0, canvas.width, canvas.height);
-        context.strokeStyle = front.isLit ? COLORS.marked : 'rgba(255, 255, 255, 0.25)';
-        context.lineWidth = front.isLit ? 12 : 6;
+        context.globalAlpha = 0.14;
+        context.fillStyle = holder;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.globalAlpha = front.isLit ? 1 : 0.6;
+        context.strokeStyle = front.isLit ? COLORS.marked : holder;
+        context.lineWidth = front.isLit ? 12 : 8;
         context.strokeRect(0, 0, canvas.width, canvas.height);
+        context.globalAlpha = 1;
         context.save();
         context.translate((board.x - tile.x) * 4, (board.y - tile.y) * 4);
         if (
@@ -791,10 +885,14 @@ export async function createTable(
   /** Brings the card meshes in line with the layout: new ones appear, and gone ones leave. */
   function syncCards(next: Layout, move: boolean): void {
     const keys = new Set(next.cards.map(({ key }) => key));
+    const origins = new Set(motion.origins.values());
     for (const [key, mesh] of meshes) {
       if (keys.has(key)) continue;
-      mesh.destroy();
       meshes.delete(key);
+      // A card that becomes another, as a card of the hand that is played, needs no way out.
+      if (isAnimating && !origins.has(key)) {
+        leaving.set(key, { mesh, exit: motion.exits.get(key) ?? 'away' });
+      } else mesh.destroy();
     }
     const below = countBelow(next.cards);
     for (const spot of next.cards) {
@@ -826,71 +924,168 @@ export async function createTable(
     frameCamera(next, String(current.view.fronts.length));
     drawPage(current, next);
     drawFronts(current, next);
+    drawEffects(current, next);
     syncCards(next, !isAnimating);
     describe();
     render();
   }
 
+  /** Draws what moves with the cards: the strength bar of each front, and the pulse of a capture. */
+  function drawEffects(current: Update, next: Layout): void {
+    fxLayer.clear();
+    const { view } = current;
+    const piece = (
+      material: MeshBasicMaterial,
+      x: number,
+      top: number,
+      bottom: number,
+      width = 4,
+    ) => {
+      if (bottom - top <= 0) return;
+      const mesh = new Mesh(barShape, material);
+      mesh.scale.set(width * SCALE, 1, (bottom - top) * SCALE);
+      mesh.position.copy(toWorld(x, (top + bottom) / 2));
+      mesh.position.y = 0.008;
+      fxLayer.add(mesh);
+    };
+    for (const front of next.fronts) {
+      const table = view.fronts[front.index];
+      if (!table) continue;
+      // A bar beside the front, theirs from the far end and mine from the near one.
+      const now = shareOf(table.strength, view.me);
+      const share =
+        shares[front.index] === undefined ? now : mix(shares[front.index] ?? now, now, progress);
+      const x = front.tile.x + front.tile.width - 7;
+      const top = front.tile.y + 30;
+      const bottom = top + 80;
+      const split = top + (bottom - top) * (1 - share);
+      piece(barMaterials.track, x, top - 1, bottom + 1, 6);
+      piece(barMaterials.theirs, x, top, split);
+      piece(barMaterials.mine, x, split, bottom);
+      const holder = motion.captured.get(front.index);
+      if (holder !== undefined && progress < 1) {
+        const material = holder === view.me ? pulseMaterials.mine : pulseMaterials.theirs;
+        material.opacity = 0.5 * (1 - progress);
+        const grow = 1 + progress * 0.35;
+        const pulse = new Mesh(pulseShape, material);
+        pulse.scale.set(front.tile.width * SCALE * grow, 1, front.tile.height * SCALE * grow);
+        pulse.position.copy(
+          toWorld(front.tile.x + front.tile.width / 2, front.tile.y + front.tile.height / 2),
+        );
+        pulse.position.y = 0.003;
+        fxLayer.add(pulse);
+      }
+    }
+  }
+
+  /** Shows who won a battle for a while, over the table. It does not hold up the game. */
+  function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
+    const current = update;
+    if (!current) return;
+    const { title, detail, isMine } = describeBattle(record, current.view.me, {
+      ...current.names,
+      [current.view.me]: 'You',
+    });
+    const heading = document.createElement('div');
+    heading.textContent = title;
+    heading.style.cssText = 'font-size: 26px; font-weight: 800';
+    const words = document.createElement('div');
+    words.textContent = detail;
+    words.style.cssText = 'font-size: 16px; margin-top: 4px';
+    banner.replaceChildren(heading, words);
+    banner.style.background = isMine ? COLORS.mine : COLORS.theirs;
+    banner.style.display = 'block';
+    if (isMoving) {
+      banner.animate(
+        [
+          { opacity: 0, scale: '0.6' },
+          { opacity: 1, scale: '1.08', offset: 0.7 },
+          { opacity: 1, scale: '1' },
+        ],
+        { duration: 320 / speed, easing: 'ease-out' },
+      );
+    }
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(() => {
+      banner.style.display = 'none';
+    }, BANNER / speed);
+  }
+
   /** Moves, turns over, brings and takes away cards between two layouts. */
   async function animate(
     before: Map<string, { place: Place; look: Look | null }>,
-    events: readonly Event[],
     duration: number,
   ): Promise<void> {
     const current = layout;
     if (!current || duration <= 0) return;
-    const flipped = new Set(
-      events.flatMap((event) => (event.type === 'FLIPPED' ? [`card-${String(event.uid)}`] : [])),
-    );
-    const played = new Map<string, Extract<Event, { type: 'PLAYED' }>>(
-      events.flatMap((event) =>
-        event.type === 'PLAYED' ? [[`card-${String(event.uid)}`, event] as const] : [],
-      ),
-    );
     const below = countBelow(current.cards);
     const moves = current.cards.flatMap((spot) => {
       const mesh = meshes.get(spot.key);
       if (!mesh) return [];
-      const old = before.get(spot.key);
-      const event = played.get(spot.key);
-      const from =
-        old?.place ??
-        (event && event.player === update?.view.me && event.card
-          ? before.get(`hand-${event.card}`)?.place
-          : event
-            ? before.get('other-0')?.place
-            : undefined);
+      const origin = motion.origins.get(spot.key);
+      const from = before.get(spot.key)?.place ?? (origin ? before.get(origin)?.place : undefined);
       const to = placeOf(spot, below.get(spot.key) ?? 0);
       return [
         {
           mesh,
-          from: from ?? { ...to, alpha: 0 },
+          from: from ?? { ...to, y: to.y + 0.4, alpha: 0 },
           to,
-          turnFrom: flipped.has(spot.key) ? (old?.look ?? null) : null,
+          turnFrom: motion.flips.has(spot.key) ? (before.get(spot.key)?.look ?? null) : null,
         },
       ];
     });
+    // A card that goes back to the hand goes to the place of its new self there.
+    const targets = new Map(
+      [...motion.origins].flatMap(([key, origin]) => {
+        const spot = current.cards.find((card) => card.key === key);
+        return spot ? [[origin, placeOf(spot, 0)] as const] : [];
+      }),
+    );
+    const exits = [...leaving].map(([key, { mesh, exit }]) => ({
+      mesh,
+      exit,
+      from: mesh.place,
+      to: targets.get(key) ?? null,
+    }));
     isAnimating = true;
     try {
-      await tween(duration, abort.signal, (progress) => {
+      await tween(duration, abort.signal, (amount) => {
+        progress = amount;
         for (const { mesh, from, to, turnFrom } of moves) {
           const distance = Math.hypot(to.x - from.x, to.z - from.z);
           // A card that travels or turns over rises on its way.
-          const rise = Math.sin(progress * Math.PI) * Math.min(0.2 + distance * 0.15, 0.9);
+          const rise = Math.sin(amount * Math.PI) * Math.min(0.2 + distance * 0.15, 0.9);
           mesh.setPlace({
-            x: mix(from.x, to.x, progress),
-            y: mix(from.y, to.y, progress) + (distance > 0.01 || turnFrom ? rise : 0),
-            z: mix(from.z, to.z, progress),
-            scale: mix(from.scale, to.scale, progress),
-            alpha: mix(from.alpha, to.alpha, progress),
-            tilt: mix(from.tilt, to.tilt, progress),
+            x: mix(from.x, to.x, amount),
+            y: mix(from.y, to.y, amount) + (distance > 0.01 || turnFrom ? rise : 0),
+            z: mix(from.z, to.z, amount),
+            scale: mix(from.scale, to.scale, amount),
+            alpha: mix(from.alpha, to.alpha, amount),
+            tilt: mix(from.tilt, to.tilt, amount),
           });
-          if (turnFrom) mesh.setTurn(progress, turnFrom);
+          if (turnFrom) mesh.setTurn(amount, turnFrom);
         }
+        for (const { mesh, exit, from, to } of exits) {
+          if (exit === 'destroyed') mesh.setBurn(amount);
+          else if (exit === 'to-hand' && to) {
+            mesh.setPlace({
+              x: mix(from.x, to.x, amount),
+              y: mix(from.y, to.y, amount) + Math.sin(amount * Math.PI) * 0.6,
+              z: mix(from.z, to.z, amount),
+              scale: mix(from.scale, to.scale, amount),
+              alpha: from.alpha * (1 - amount * amount),
+              tilt: mix(from.tilt, to.tilt, amount),
+            });
+          } else mesh.setPlace({ ...from, alpha: from.alpha * (1 - amount) });
+        }
+        if (update && layout) drawEffects(update, layout);
         renderer.render(scene, camera);
       });
     } finally {
       for (const { mesh } of moves) mesh.setTurn(1, null);
+      for (const { mesh } of leaving.values()) mesh.destroy();
+      leaving.clear();
+      progress = 1;
       isAnimating = false;
     }
   }
@@ -926,15 +1121,24 @@ export async function createTable(
         !message.events.some(({ type }) => type === 'BATTLE_STARTED');
       const speed = Math.max(host.getAnimationSpeed(), 0.1);
       const duration = isLive && !prefersReducedMotion() ? DURATION / speed : 0;
+      motion = planMotion(previous, message.view, message.events, new Set(before.keys()));
+      shares =
+        previous && isLive
+          ? previous.fronts.map((table) => shareOf(table.strength, previous.me))
+          : [];
       isAnimating = duration > 0;
+      progress = duration > 0 ? 0 : 1;
       paint();
-      await animate(before, message.events, duration);
+      if (motion.battle && previous) showBanner(motion.battle, speed, !prefersReducedMotion());
+      await animate(before, duration);
+      motion = NO_MOTION;
       paint();
       renderer.render(scene, camera);
       return message.revision;
     },
     stop() {
       abort.abort();
+      window.clearTimeout(bannerTimer);
       cancelAnimationFrame(frame);
       resize.disconnect();
       stage.removeEventListener('pointerdown', handleDown, { capture: true });
@@ -945,7 +1149,14 @@ export async function createTable(
       layer.stop();
       for (const mesh of meshes.values()) mesh.destroy();
       dispose(frontLayer);
+      fxLayer.clear();
+      barShape.dispose();
+      pulseShape.dispose();
+      for (const material of [...Object.values(barMaterials), ...Object.values(pulseMaterials)]) {
+        material.dispose();
+      }
       cloth.geometry.dispose();
+      cloth.material.map?.dispose();
       cloth.material.dispose();
       renderer.dispose();
       root.remove();
