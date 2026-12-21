@@ -33,6 +33,7 @@ import {
   kindLabel,
   otherPlayer,
   specialOf,
+  TERRAINS,
   TROOPS,
   type Command,
   type Event,
@@ -74,6 +75,7 @@ import type { BrowserHost, HostMessage } from '@boardgame-studio/renderer-protoc
 import { createAccessLayer, type AccessItem, type Rectangle } from './access.js';
 import { loadImages, type Images } from './images.js';
 import { animateToy, createToy, disposeToy } from './models.js';
+import { createScenery, type Scenery } from './scenery.js';
 
 /** How long a troop takes to drop onto its base, at the normal speed. */
 const DURATION = 420;
@@ -221,6 +223,8 @@ export async function createTable(
   scene.add(floor);
   /** The board, built again when the terrain or the viewer changes. */
   const boardGroup = new Group();
+  /** The room around the terrain, when it has one. It lives in the board group. */
+  let scenery: Scenery | null = null;
   /** The troops, the highlights and the rack, built again at each drawing. */
   const pieces = new Group();
   scene.add(boardGroup, pieces);
@@ -365,6 +369,7 @@ export async function createTable(
   let idleFrame = 0;
   function idle(now: number): void {
     for (const actor of actors) animateToy(actor.toy, actor.kind, now / 1000 + actor.phase);
+    scenery?.animate(now / 1000);
     renderer.render(scene, camera);
     idleFrame = requestAnimationFrame(idle);
   }
@@ -605,6 +610,7 @@ export async function createTable(
       }
     });
     boardGroup.clear();
+    scenery = null;
   }
 
   /** Builds the board of a terrain: the wood, the regions, the paths, the bases and their medals. */
@@ -613,27 +619,55 @@ export async function createTable(
     const look = TERRAIN_LOOKS[view.terrain];
     floorMaterial.color.set(look.floor);
     scene.background = new Color(look.floor).multiplyScalar(0.7);
-    // The ground follows the outline of the bases, with a rounded edge.
-    const outline = new Shape();
-    outlineOf(next, 0.5).forEach(({ x, y }, index) => {
-      const point = [x - next.width / 2, -(y - next.height / 2)] as const;
-      if (index === 0) outline.moveTo(...point);
-      else outline.lineTo(...point);
+    const terrain = TERRAINS[view.terrain];
+    // The gaps in the grid of bases, where they are in the world; the second player sees it turned.
+    const turn = worldOf('hq-1').z < 0 ? -1 : 1;
+    const holes: Vector3[] = [];
+    for (let row = 1; row < terrain.height; row++) {
+      for (let column = 1; column < terrain.width; column++) {
+        const place = `${String.fromCharCode(96 + column)}${String(row)}`;
+        if (terrain.positions[place]) continue;
+        holes.push(
+          new Vector3((column - next.width / 2) * turn, 0, (row - next.height / 2) * turn),
+        );
+      }
+    }
+    scenery = createScenery({
+      terrain: view.terrain,
+      width: next.width,
+      height: next.height,
+      worldOf: (place) => worldOf(place),
+      specials: next.places.flatMap((place) => {
+        const special = specialOf(view, place);
+        return special ? [{ place, special }] : [];
+      }),
+      holes,
     });
-    const slab = new Mesh(
-      new ExtrudeGeometry(outline, {
-        depth: 0.14,
-        bevelEnabled: true,
-        bevelThickness: 0.03,
-        bevelSize: 0.1,
-        bevelSegments: 3,
-      }).rotateX(-Math.PI / 2),
-      new MeshStandardMaterial({ color: look.ground, roughness: 0.8 }),
-    );
-    // Its top, with the bevel, is level with the table at 0.
-    slab.position.y = -0.17;
-    slab.receiveShadow = true;
-    boardGroup.add(slab);
+    if (scenery) {
+      boardGroup.add(scenery.group);
+    } else {
+      // The ground follows the outline of the bases, with a rounded edge.
+      const outline = new Shape();
+      outlineOf(next, 0.5).forEach(({ x, y }, index) => {
+        const point = [x - next.width / 2, -(y - next.height / 2)] as const;
+        if (index === 0) outline.moveTo(...point);
+        else outline.lineTo(...point);
+      });
+      const slab = new Mesh(
+        new ExtrudeGeometry(outline, {
+          depth: 0.14,
+          bevelEnabled: true,
+          bevelThickness: 0.03,
+          bevelSize: 0.1,
+          bevelSegments: 3,
+        }).rotateX(-Math.PI / 2),
+        new MeshStandardMaterial({ color: look.ground, roughness: 0.8 }),
+      );
+      // Its top, with the bevel, is level with the table at 0.
+      slab.position.y = -0.17;
+      slab.receiveShadow = true;
+      boardGroup.add(slab);
+    }
     for (const region of next.regions) {
       const points = region.border.map((place) => worldOf(place));
       const [first, ...rest] = points;
