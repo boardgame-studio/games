@@ -1,0 +1,25 @@
+{
+  "name": "playroom-clash-dom",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Playroom Clash in HTML, CSS and SVG: a renderer of the protocol, written by hand",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-dom": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "playroom-clash": "workspace:*",
+    "playroom-clash-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "catalog:",
+    "@boardgame-studio/renderer-testkit": "catalog:",
+    "@boardgame-studio/sdk": "catalog:"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "playroom-clash-shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What the clients of Playroom Clash share: the colours, the board as a player sees it, and the choices of a turn",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "playroom-clash": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "catalog:",
+    "@boardgame-studio/sdk": "catalog:"
+  }
+}
