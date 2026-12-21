@@ -25,7 +25,7 @@ export const SPECIALS: Readonly<Record<Special, { readonly name: string; readonl
     'quiet-corner': { name: 'Quiet corner', rule: 'A troop placed here has no effect.' },
   };
 
-export type TerrainId = 'rug' | 'shelf' | 'sandbox' | 'fort';
+export type TerrainId = 'rug' | 'shelf' | 'sandbox' | 'fort' | 'kite';
 
 /** The headquarters of the first player is `hq-1`, at the bottom; the second player's is `hq-2`. */
 export const HEADQUARTERS = ['hq-1', 'hq-2'] as const;
@@ -245,8 +245,129 @@ const PLANS: readonly Plan[] = [
   },
 ];
 
-export const TERRAINS: Readonly<Record<TerrainId, Terrain>> = Object.fromEntries(
-  PLANS.map((plan) => [plan.id, build(plan)]),
-) as Record<TerrainId, Terrain>;
+/**
+ * A terrain whose bases sit in a diamond lattice: each base links to its four diagonal neighbours,
+ * so every path runs at a slant. The plan gives each row's bases by their x, for the whole terrain;
+ * it must look the same turned around its middle. Regions are the diamonds around a point.
+ */
+interface LatticePlan {
+  readonly id: TerrainId;
+  readonly name: string;
+  readonly setting: string;
+  readonly goal: number;
+  readonly width: number;
+  /** The x of the bases in each row, from the top row (row 1) down. */
+  readonly rows: readonly (readonly number[])[];
+  /** Regions by their middle, on the half of the first player and across the middle. */
+  readonly regions: readonly { readonly at: Point; readonly medals: number }[];
+  readonly specials: readonly { readonly at: Point; readonly special: Special }[];
+}
 
-export const TERRAIN_IDS = PLANS.map(({ id }) => id) as [TerrainId, ...TerrainId[]];
+type Point = readonly [x: number, y: number];
+
+function buildLattice(plan: LatticePlan): Terrain {
+  const height = plan.rows.length + 1;
+  const turn = ([x, y]: Point): Point => [plan.width - x, height - y];
+  const nameAt = ([x, y]: Point) => `${String.fromCharCode(96 + x)}${String(y)}`;
+  const positions: Record<string, { x: number; y: number }> = {
+    'hq-2': { x: plan.width / 2, y: 0 },
+    'hq-1': { x: plan.width / 2, y: height },
+  };
+  plan.rows.forEach((row, index) => {
+    for (const x of row) positions[nameAt([x, index + 1])] = { x, y: index + 1 };
+  });
+  const has = (point: Point) => positions[nameAt(point)] !== undefined;
+  const cells = Object.keys(positions).filter((place) => !place.startsWith('hq-'));
+  const links: (readonly [string, string])[] = [];
+  for (const place of cells) {
+    const { x, y } = positions[place] ?? { x: 0, y: 0 };
+    for (const next of [
+      [x + 1, y + 1],
+      [x - 1, y + 1],
+    ] as const) {
+      if (has(next)) links.push([place, nameAt(next)]);
+    }
+  }
+  const first = plan.rows[0] ?? [];
+  for (const x of first) {
+    links.push([nameAt([x, 1]), 'hq-2']);
+    links.push([nameAt(turn([x, 1])), 'hq-1']);
+  }
+  const regions = new Map<string, Region>();
+  for (const { at, medals } of plan.regions) {
+    for (const [x, y] of [at, turn(at)]) {
+      const ring: Point[] = [
+        [x, y - 1],
+        [x + 1, y],
+        [x, y + 1],
+        [x - 1, y],
+      ];
+      if (!ring.every(has)) throw new Error(`The diamond at ${String(x)}, ${String(y)} is open.`);
+      const id = `r-${nameAt([x, y])}`;
+      regions.set(id, { id, border: ring.map(nameAt), medals, center: { x, y } });
+    }
+  }
+  const specials: Record<string, Special> = {};
+  for (const { at, special } of plan.specials) {
+    specials[nameAt(at)] = special;
+    specials[nameAt(turn(at))] = special;
+  }
+  return {
+    id: plan.id,
+    name: plan.name,
+    setting: plan.setting,
+    goal: plan.goal,
+    board: {
+      places: [...cells, ...HEADQUARTERS],
+      links,
+      regions: [...regions.values()].map(({ id, border }) => ({ id, border })),
+    },
+    regions: [...regions.values()],
+    specials,
+    positions,
+    width: plan.width,
+    height,
+  };
+}
+
+const LATTICES: readonly LatticePlan[] = [
+  {
+    id: 'kite',
+    name: 'The kite',
+    setting: 'A big paper kite laid out on the floor, its crossed sticks making diamonds.',
+    goal: 8,
+    width: 8,
+    rows: [
+      [3, 5],
+      [2, 4, 6],
+      [1, 3, 5, 7],
+      [2, 4, 6],
+      [1, 3, 5, 7],
+      [2, 4, 6],
+      [3, 5],
+    ],
+    regions: [
+      { at: [3, 2], medals: 1 },
+      { at: [5, 2], medals: 1 },
+      { at: [2, 3], medals: 1 },
+      { at: [6, 3], medals: 1 },
+      { at: [4, 3], medals: 2 },
+      { at: [3, 4], medals: 2 },
+    ],
+    specials: [
+      { at: [1, 3], special: 'chest' },
+      { at: [4, 2], special: 'narrow-door' },
+      { at: [4, 4], special: 'quiet-corner' },
+    ],
+  },
+];
+
+export const TERRAINS: Readonly<Record<TerrainId, Terrain>> = Object.fromEntries([
+  ...PLANS.map((plan) => [plan.id, build(plan)]),
+  ...LATTICES.map((plan) => [plan.id, buildLattice(plan)]),
+]) as Record<TerrainId, Terrain>;
+
+export const TERRAIN_IDS = [...PLANS, ...LATTICES].map(({ id }) => id) as [
+  TerrainId,
+  ...TerrainId[],
+];

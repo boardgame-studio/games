@@ -49,6 +49,8 @@ type Update = RendererUpdate<View, Command, Event>;
 const WIDE_SCREEN = '(min-width: 900px)';
 /** How long things appear, at the normal speed. */
 const DURATION = 560;
+/** The shortest motion worth playing, in milliseconds: about two frames. */
+const MIN_MOTION = 34;
 
 const actionsOf = <Type extends Command['type']>(update: Update, type: Type) =>
   sharedActionsOf(update.actions, type);
@@ -726,7 +728,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       moves.pick(null);
       // After a jump, as in a replay, nothing moves: the table is simply as it is.
       const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const isLive = previous !== null && message.events.length > 0 && !isReduced;
+      // Motion shorter than a couple of frames cannot be seen, and only holds up the game.
+      const isLive =
+        previous !== null && message.events.length > 0 && !isReduced && duration >= MIN_MOTION;
       const before = isLive ? measure(root) : new Map<string, DOMRect>();
       render();
       if (message.events.some(({ type }) => type === 'GAME_WON')) {

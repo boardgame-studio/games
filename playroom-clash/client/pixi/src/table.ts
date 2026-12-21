@@ -42,6 +42,7 @@ import {
   instruction,
   isBaseUsable,
   layoutBoard,
+  outlineOf,
   PAPER,
   SEAT_COLORS,
   SEAT_TINTS,
@@ -566,16 +567,16 @@ export async function createTable(
     // The board: the ground, the regions with their medals, the paths and the bases.
     const boardWidth = board.width * STEP;
     const left = boardLeft;
+    // The ground follows the outline of the bases, softened at its corners by a stroke.
+    const outline = outlineOf(board).flatMap(({ x, y }) => [
+      boardLeft + x * STEP,
+      TOP + (y + 0.5) * STEP,
+    ]);
     ground.clear();
     ground
-      .roundRect(
-        left + 0.2 * STEP,
-        TOP + 0.2 * STEP,
-        boardWidth - 0.4 * STEP,
-        (board.height + 0.6) * STEP,
-        0.4 * STEP,
-      )
-      .fill(look.ground);
+      .poly(outline)
+      .fill(look.ground)
+      .stroke({ width: 0.3 * STEP, color: look.ground, join: 'round' });
     for (const region of board.regions) {
       const owner = view.claimed[region.id];
       const points = region.border.flatMap((place) => {
