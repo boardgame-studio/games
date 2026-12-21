@@ -28,6 +28,7 @@ const optionsSchema = z
         z.literal('shelf').meta({ title: 'The tall bookshelf (to 6 medals)' }),
         z.literal('sandbox').meta({ title: 'The sandbox (to 6 medals)' }),
         z.literal('fort').meta({ title: 'The pillow fort (to 7 medals)' }),
+        z.literal('kite').meta({ title: 'The kite (to 8 medals)' }),
       ])
       .default('rug')
       .meta({ title: 'Terrain' }),

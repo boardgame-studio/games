@@ -61,6 +61,7 @@ With the option on, some bases do more:
 | The tall bookshelf  | 24    | 6          |
 | The sandbox         | 20    | 6          |
 | The pillow fort     | 24    | 7          |
+| The kite            | 21    | 8          |
 
 ## What is hidden
 
