@@ -64,13 +64,14 @@ import {
   specialAsset,
   targetsOf,
   TERRAIN_LOOKS,
-  toyAsset,
+  effectAsset,
   type BoardLayout,
   type Update,
 } from 'playroom-clash-shared';
 import type { BrowserHost, HostMessage } from '@boardgame-studio/renderer-protocol';
 import { createAccessLayer, type AccessItem, type Rectangle } from './access.js';
 import { loadImages, type Images } from './images.js';
+import { animateToy, createToy, disposeToy } from './models.js';
 
 /** How long a troop takes to drop onto its base, at the normal speed. */
 const DURATION = 420;
@@ -81,7 +82,12 @@ const ELEVATION = 0.95;
 const FIELD_OF_VIEW = 40;
 const BASE_RADIUS = 0.33;
 const HQ_SIZE = 0.82;
+/** The height a toy stands, for hit areas and the access layer. */
 const STANDEE = 0.62;
+/** The height of the pedestal under a troop, with its label on the front. */
+const PEDESTAL = 0.19;
+/** How much larger than their models the toys stand on the table. */
+const TOY_SCALE = 1.3;
 /** How far in front of the board the rack stands. */
 const RACK_GAP = 1.25;
 const RACK_STEP = 0.8;
@@ -120,12 +126,12 @@ function tween(duration: number, signal: AbortSignal, onUpdate: (progress: numbe
 
 /** A square texture drawn on a canvas. */
 function canvasTexture(
-  size: number,
+  size: number | readonly [number, number],
   draw: (context: CanvasRenderingContext2D) => void,
 ): CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = typeof size === 'number' ? size : size[0];
+  canvas.height = typeof size === 'number' ? size : size[1];
   const context = canvas.getContext('2d');
   if (context) draw(context);
   const texture = new CanvasTexture(canvas);
@@ -237,10 +243,13 @@ export async function createTable(
 
   // Shapes and materials that the pieces share. The board's own are freed with it.
   // A toy block under each troop, and thin plates for the troops covered in its stack.
-  const pedestal = new BoxGeometry(0.5, 0.12, 0.5);
+  const pedestal = new BoxGeometry(0.5, PEDESTAL, 0.5);
   const disc = new BoxGeometry(0.54, 0.05, 0.54);
-  const card = new PlaneGeometry(STANDEE, STANDEE);
-  const flatCard = new PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2);
+  const label = new PlaneGeometry(0.47, 0.17);
+  const crate = new BoxGeometry(0.4, 0.4, 0.4);
+  // An unseen box around a toy, so that a tap on any part of it finds the troop.
+  const hitBox = new BoxGeometry(0.5, 0.7, 0.5).translate(0, 0.35, 0);
+  const hitMaterial = new MeshBasicMaterial({ visible: false });
   // A torus with four sides, turned by 45°, is a square frame.
   const ring = new TorusGeometry((BASE_RADIUS + 0.08) * Math.SQRT2, 0.035, 8, 4)
     .rotateX(Math.PI / 2)
@@ -274,47 +283,57 @@ export async function createTable(
   );
   const boxMaterial = new MeshStandardMaterial({ color: '#b5835a', roughness: 0.8 });
   const boxShape = new BoxGeometry(0.9, 0.3, 0.6);
-  const toyTextures = new Map<Kind, CanvasTexture>();
-  const toyMaterials = new Map<string, MeshBasicMaterial>();
+  const labelMaterials = new Map<Kind, MeshBasicMaterial>();
 
-  /** The picture of a troop on its standee: the toy and its strength. */
-  function toyMaterial(kind: Kind, alpha: number): MeshBasicMaterial {
-    const key = `${String(kind)}-${String(alpha)}`;
-    const known = toyMaterials.get(key);
+  /** The label on the front of a pedestal: the strength of the troop and its effect. */
+  function labelMaterial(kind: Kind): MeshBasicMaterial {
+    const known = labelMaterials.get(kind);
     if (known) return known;
-    let texture = toyTextures.get(kind);
-    if (!texture) {
-      texture = canvasTexture(256, (context) => {
+    const material = new MeshBasicMaterial({
+      map: canvasTexture([256, 92], (context) => {
         context.fillStyle = PAPER;
-        context.strokeStyle = INK;
-        context.lineWidth = 10;
-        context.beginPath();
-        context.roundRect(8, 8, 240, 240, 40);
-        context.fill();
-        context.stroke();
-        const image = images.get(toyAsset(kind));
-        if (image && image.naturalWidth > 0) context.drawImage(image, 34, 22, 188, 188);
+        context.fillRect(0, 0, 256, 92);
         context.fillStyle = HIGHLIGHT;
+        context.strokeStyle = INK;
+        context.lineWidth = 5;
         context.beginPath();
-        context.arc(52, 204, 38, 0, Math.PI * 2);
+        context.arc(70, 46, 38, 0, Math.PI * 2);
         context.fill();
         context.stroke();
         context.fillStyle = INK;
-        context.font = '700 52px system-ui, sans-serif';
+        context.font = '700 50px system-ui, sans-serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        context.fillText(kindLabel(kind), 52, 206);
-      });
-      toyTextures.set(kind, texture);
-    }
-    const material = new MeshBasicMaterial({
-      map: texture,
-      side: DoubleSide,
-      transparent: alpha < 1,
-      opacity: alpha,
+        context.fillText(kindLabel(kind), 70, 49);
+        const image = images.get(effectAsset(kind));
+        if (image && image.naturalWidth > 0) context.drawImage(image, 146, 6, 80, 80);
+      }),
     });
-    toyMaterials.set(key, material);
+    labelMaterials.set(kind, material);
     return material;
+  }
+
+  /** The models of the troops on the table, kept from one drawing to the next by where they are. */
+  const models = new Map<string, Group>();
+  const modelsUsed = new Set<string>();
+  function modelOf(key: string, kind: Kind, color: string, dim: boolean): Group {
+    const full = `${key}:${String(kind)}:${color}:${String(dim)}`;
+    modelsUsed.add(full);
+    let holder = models.get(full);
+    if (!holder) {
+      holder = new Group();
+      holder.add(createToy(kind, color, dim));
+      models.set(full, holder);
+    }
+    return holder;
+  }
+  function dropUnusedModels(): void {
+    for (const [key, holder] of models) {
+      if (modelsUsed.has(key)) continue;
+      disposeToy(holder);
+      models.delete(key);
+    }
+    modelsUsed.clear();
   }
 
   let update: Update | null = null;
@@ -340,45 +359,10 @@ export async function createTable(
   const raycaster = new Raycaster();
   const lifted = new Plane(new Vector3(0, 1, 0), -LIFT);
 
-  /** The light motion of the standees: each kind of toy moves in its own way. */
+  /** The toys move their parts while they stand, each kind in its own way. */
   let idleFrame = 0;
   function idle(now: number): void {
-    const time = now / 1000;
-    for (const actor of actors) {
-      const t = time + actor.phase;
-      const { mesh } = actor;
-      mesh.position.y = actor.y;
-      mesh.rotation.set(actor.rx, actor.ry, 0);
-      mesh.scale.set(1, 1, 1);
-      switch (actor.kind) {
-        case 0: // The jack springs up now and then.
-          mesh.position.y += 0.05 * Math.max(Math.sin(t * 2.2), 0) ** 6;
-          mesh.scale.y = 1 + 0.06 * Math.max(Math.sin(t * 2.2), 0) ** 6;
-          break;
-        case 1: // The ball bounces.
-          mesh.position.y += 0.07 * Math.abs(Math.sin(t * 2.6));
-          break;
-        case 2: // The mouse wiggles while its key turns.
-          mesh.rotation.z = 0.1 * Math.sin(t * 9) * Math.max(Math.sin(t * 0.9), 0);
-          break;
-        case 3: // The knight sways.
-          mesh.rotation.z = 0.05 * Math.sin(t * 1.4);
-          break;
-        case 4: // The plane floats and tilts.
-          mesh.position.y += 0.06 * Math.sin(t * 1.8);
-          mesh.rotation.z = 0.1 * Math.sin(t * 1.8 + 1);
-          break;
-        case 5: // The cat looks around.
-          mesh.rotation.y = actor.ry + 0.18 * Math.sin(t * 0.8);
-          break;
-        case 6: // The bear breathes.
-          mesh.scale.setScalar(1 + 0.03 * Math.sin(t * 1.6));
-          break;
-        case 7: // The tank's engine rumbles.
-          mesh.position.y += 0.008 * Math.abs(Math.sin(t * 23));
-          break;
-      }
-    }
+    for (const actor of actors) animateToy(actor.toy, actor.kind, now / 1000 + actor.phase);
     renderer.render(scene, camera);
     idleFrame = requestAnimationFrame(idle);
   }
@@ -739,73 +723,80 @@ export async function createTable(
     return badge;
   }
 
-  /** The standees that move lightly while they stand, with where they rest. */
-  let actors: { mesh: Mesh; kind: Kind; phase: number; y: number; rx: number; ry: number }[] = [];
+  /** The toys that move while they stand. */
+  let actors: { toy: Object3D; kind: Kind; phase: number }[] = [];
 
-  /** A troop as a standee on a pedestal of its owner's colour, over the discs of the stack. */
-  function addStandee(
+  /** A troop: its toy on a pedestal of its owner's colour, over the plates of the stack. */
+  function addTroop(
     view: View,
     troop: Troop,
     at: Vector3,
     depth: number,
-    alpha = 1,
+    key: string,
+    dim = false,
     hit: string | null = null,
   ): void {
     for (let index = 0; index < depth; index++) {
-      const layerDisc = new Mesh(disc, discMaterial);
-      layerDisc.position.copy(at).setY(at.y + 0.1 + index * 0.055);
-      layerDisc.castShadow = true;
-      pieces.add(layerDisc);
+      const plate = new Mesh(disc, discMaterial);
+      plate.position.copy(at).setY(at.y + 0.1 + index * 0.055);
+      plate.castShadow = true;
+      pieces.add(plate);
     }
     const lift = at.y + 0.08 + depth * 0.055;
     const base = new Mesh(pedestal, seatMaterials[seat(view, troop.owner)]);
-    base.position.copy(at).setY(lift + 0.06);
+    base.position.copy(at).setY(lift + PEDESTAL / 2);
     base.castShadow = true;
     if (hit) base.userData.hit = hit;
     pieces.add(base);
-    const standee = new Mesh(card, toyMaterial(troop.kind, alpha));
-    standee.position.copy(at).setY(lift + 0.12 + STANDEE / 2);
-    // The standee faces the camera from the side of the table, as figures on a board do.
-    standee.rotation.order = 'YXZ';
-    standee.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z) * 0.6;
-    // Leaning back a little, it shows its face to a camera that looks down on the table.
-    standee.rotation.x = -0.45;
-    standee.castShadow = true;
-    if (hit) standee.userData.hit = hit;
-    pieces.add(standee);
-    actors.push({
-      mesh: standee,
-      kind: troop.kind,
-      phase: actors.length * 1.7,
-      y: standee.position.y,
-      rx: standee.rotation.x,
-      ry: standee.rotation.y,
-    });
+    const front = new Mesh(label, labelMaterial(troop.kind));
+    front.position.copy(at).setY(lift + PEDESTAL / 2);
+    front.position.z += 0.251;
+    pieces.add(front);
+    const color = SEAT_COLORS[seat(view, troop.owner)];
+    const holder = modelOf(key, troop.kind, color, dim);
+    holder.position.copy(at).setY(lift + PEDESTAL);
+    // A toy turns a little toward the camera, as figures on a board do.
+    holder.scale.setScalar(TOY_SCALE);
+    holder.rotation.set(0, 0, 0);
+    holder.rotation.y = Math.atan2(camera.position.x - at.x, camera.position.z - at.z) * 0.5;
+    pieces.add(holder);
+    const toy = holder.children[0];
+    if (toy) actors.push({ toy, kind: troop.kind, phase: actors.length * 1.7 });
+    if (hit) {
+      const box = new Mesh(hitBox, hitMaterial);
+      box.position.copy(holder.position);
+      box.userData.hit = hit;
+      pieces.add(box);
+    }
   }
 
-  /** A troop that a player cannot see, standing with its back to the viewer. */
+  /** A troop that a player cannot see: a closed crate with the back printed on it. */
   function addHidden(view: View, owner: string, at: Vector3): void {
     const base = new Mesh(pedestal, seatMaterials[seat(view, owner)]);
-    base.position.copy(at).setY(0.06);
+    base.position.copy(at).setY(PEDESTAL / 2);
     base.castShadow = true;
     pieces.add(base);
-    const standee = new Mesh(card, backMaterials[seat(view, owner)]);
-    standee.position.copy(at).setY(0.12 + STANDEE / 2);
-    standee.rotation.order = 'YXZ';
-    standee.rotation.x = -0.45;
-    standee.castShadow = true;
-    pieces.add(standee);
+    const box = new Mesh(crate, backMaterials[seat(view, owner)]);
+    box.position.copy(at).setY(PEDESTAL + 0.2);
+    box.castShadow = true;
+    pieces.add(box);
   }
 
-  /** A troop in the discard, lying face up on a thin block. */
-  function addLying(view: View, troop: Troop, at: Vector3): void {
-    const plate = new Mesh(disc, seatMaterials[seat(view, troop.owner)]);
-    plate.position.copy(at).setY(0.025);
-    plate.castShadow = true;
-    pieces.add(plate);
-    const face = new Mesh(flatCard, toyMaterial(troop.kind, 1));
-    face.position.copy(at).setY(0.052);
-    pieces.add(face);
+  /** A troop in the discard: its toy lying on its side, knocked over. */
+  function addLying(view: View, troop: Troop, at: Vector3, key: string): void {
+    const holder = modelOf(key, troop.kind, SEAT_COLORS[seat(view, troop.owner)], false);
+    holder.position.copy(at).setY(0.12);
+    holder.rotation.set(0, 0.6, Math.PI / 2);
+    holder.scale.setScalar(0.75);
+    pieces.add(holder);
+    const front = new Mesh(label, labelMaterial(troop.kind));
+    front.rotation.x = -Math.PI / 2;
+    front.scale.setScalar(0.9);
+    front.position
+      .copy(at)
+      .setY(0.005)
+      .add(new Vector3(0, 0, 0.26));
+    pieces.add(front);
   }
 
   /** A toy box with the number of a player's troops that went into it unseen. */
@@ -887,12 +878,13 @@ export async function createTable(
       const top = stack.at(-1);
       if (top) {
         const progress = dropped.get(place) ?? 1;
-        addStandee(
+        addTroop(
           view,
           top,
           at.clone().setY((hq ? 0.18 : 0) + (1 - progress) * 1.5),
           stack.length - 1,
-          1,
+          `base:${place}`,
+          false,
           `base:${place}`,
         );
       }
@@ -908,17 +900,26 @@ export async function createTable(
       const at = rackOf(index);
       const legal = isToyLegal(index);
       if (picked === index && dragAt) {
-        addStandee(view, { owner: view.me, kind: troop }, dragAt.clone().setY(LIFT - 0.1), 0);
-        addStandee(view, { owner: view.me, kind: troop }, at, 0, 0.35, `toy:${String(index)}`);
+        addTroop(view, { owner: view.me, kind: troop }, dragAt.clone().setY(LIFT - 0.1), 0, 'drag');
+        addTroop(
+          view,
+          { owner: view.me, kind: troop },
+          at,
+          0,
+          `rack:${String(index)}`,
+          true,
+          `toy:${String(index)}`,
+        );
         return;
       }
       const raised = picked === index ? 0.25 : 0;
-      addStandee(
+      addTroop(
         view,
         { owner: view.me, kind: troop },
         at.clone().setY(raised),
         0,
-        legal ? 1 : 0.5,
+        `rack:${String(index)}`,
+        !legal,
         `toy:${String(index)}`,
       );
       if (
@@ -937,10 +938,11 @@ export async function createTable(
     for (const owner of [view.me, rival]) {
       const side = sideOf(view, owner);
       discardOf(view, owner).forEach((troop, index) => {
-        addLying(view, troop, side.discard(index));
+        addLying(view, troop, side.discard(index), `discard:${owner}:${String(index)}`);
       });
       addBox(view.removedSizes[owner] ?? 0, side.box);
     }
+    dropUnusedModels();
     // A ray finds the new meshes before the next frame draws them.
     scene.updateMatrixWorld(true);
     hitMeshes = [
@@ -1075,8 +1077,8 @@ export async function createTable(
       controls.enabled = true;
       alert.textContent = '';
       board = layoutBoard(message.view, message.view.me);
-      const said = message.events.map((event) =>
-        describeEvent(event, message.names, message.view.terrain),
+      const said = message.events.flatMap(
+        (event) => describeEvent(event, { playerId: message.playerId, names: message.names }) ?? [],
       );
       if (message.result) said.push(instruction(message, null, false));
       if (said.length > 0) announcer.textContent = said.join(' ');
@@ -1120,8 +1122,9 @@ export async function createTable(
       for (const geometry of [
         pedestal,
         disc,
-        card,
-        flatCard,
+        label,
+        crate,
+        hitBox,
         ring,
         hqRing,
         boxShape,
@@ -1136,10 +1139,13 @@ export async function createTable(
         ringMaterial,
         hoverMaterial,
         floorMaterial,
-        ...toyMaterials.values(),
+        hitMaterial,
+        ...labelMaterials.values(),
       ])
         material.dispose();
-      for (const texture of toyTextures.values()) texture.dispose();
+      for (const material of labelMaterials.values()) material.map?.dispose();
+      for (const holder of models.values()) disposeToy(holder);
+      models.clear();
       for (const material of backMaterials) material.map?.dispose();
       renderer.dispose();
       root.remove();
