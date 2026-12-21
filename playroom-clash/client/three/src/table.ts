@@ -41,13 +41,18 @@ import {
   type View,
 } from 'playroom-clash/rules';
 import {
+  BACK_ASSET,
   baseCommand,
   buttonsOf,
   canPlace,
   describeBase,
+  describeBox,
   describeCounts,
+  describeDiscard,
+  describeHiddenRack,
   describeKind,
   describeSpecial,
+  discardOf,
   HIGHLIGHT,
   INK,
   instruction,
@@ -231,10 +236,15 @@ export async function createTable(
   stage.append(layer.element);
 
   // Shapes and materials that the pieces share. The board's own are freed with it.
-  const pedestal = new CylinderGeometry(0.27, 0.3, 0.12, 32);
-  const disc = new CylinderGeometry(0.29, 0.29, 0.05, 32);
+  // A toy block under each troop, and thin plates for the troops covered in its stack.
+  const pedestal = new BoxGeometry(0.5, 0.12, 0.5);
+  const disc = new BoxGeometry(0.54, 0.05, 0.54);
   const card = new PlaneGeometry(STANDEE, STANDEE);
-  const ring = new TorusGeometry(BASE_RADIUS + 0.08, 0.035, 8, 40).rotateX(Math.PI / 2);
+  const flatCard = new PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2);
+  // A torus with four sides, turned by 45°, is a square frame.
+  const ring = new TorusGeometry((BASE_RADIUS + 0.08) * Math.SQRT2, 0.035, 8, 4)
+    .rotateX(Math.PI / 2)
+    .rotateY(Math.PI / 4);
   const hqRing = new TorusGeometry(HQ_SIZE * 0.68, 0.04, 8, 4)
     .rotateX(Math.PI / 2)
     .rotateY(Math.PI / 4);
@@ -244,6 +254,26 @@ export async function createTable(
   const discMaterial = new MeshStandardMaterial({ color: '#d9cbb3', roughness: 0.6 });
   const ringMaterial = new MeshBasicMaterial({ color: HIGHLIGHT });
   const hoverMaterial = new MeshBasicMaterial({ color: PAPER });
+  /** The back of a hidden troop, on a block of its owner's colour, one for each seat. */
+  const backMaterials = SEAT_COLORS.map(
+    (color) =>
+      new MeshBasicMaterial({
+        side: DoubleSide,
+        map: canvasTexture(256, (context) => {
+          context.fillStyle = color;
+          context.strokeStyle = INK;
+          context.lineWidth = 10;
+          context.beginPath();
+          context.roundRect(8, 8, 240, 240, 40);
+          context.fill();
+          context.stroke();
+          const image = images.get(BACK_ASSET);
+          if (image && image.naturalWidth > 0) context.drawImage(image, 38, 38, 180, 180);
+        }),
+      }),
+  );
+  const boxMaterial = new MeshStandardMaterial({ color: '#b5835a', roughness: 0.8 });
+  const boxShape = new BoxGeometry(0.9, 0.3, 0.6);
   const toyTextures = new Map<Kind, CanvasTexture>();
   const toyMaterials = new Map<string, MeshBasicMaterial>();
 
@@ -309,6 +339,50 @@ export async function createTable(
   const abort = new AbortController();
   const raycaster = new Raycaster();
   const lifted = new Plane(new Vector3(0, 1, 0), -LIFT);
+
+  /** The light motion of the standees: each kind of toy moves in its own way. */
+  let idleFrame = 0;
+  function idle(now: number): void {
+    const time = now / 1000;
+    for (const actor of actors) {
+      const t = time + actor.phase;
+      const { mesh } = actor;
+      mesh.position.y = actor.y;
+      mesh.rotation.set(actor.rx, actor.ry, 0);
+      mesh.scale.set(1, 1, 1);
+      switch (actor.kind) {
+        case 0: // The jack springs up now and then.
+          mesh.position.y += 0.05 * Math.max(Math.sin(t * 2.2), 0) ** 6;
+          mesh.scale.y = 1 + 0.06 * Math.max(Math.sin(t * 2.2), 0) ** 6;
+          break;
+        case 1: // The ball bounces.
+          mesh.position.y += 0.07 * Math.abs(Math.sin(t * 2.6));
+          break;
+        case 2: // The mouse wiggles while its key turns.
+          mesh.rotation.z = 0.1 * Math.sin(t * 9) * Math.max(Math.sin(t * 0.9), 0);
+          break;
+        case 3: // The knight sways.
+          mesh.rotation.z = 0.05 * Math.sin(t * 1.4);
+          break;
+        case 4: // The plane floats and tilts.
+          mesh.position.y += 0.06 * Math.sin(t * 1.8);
+          mesh.rotation.z = 0.1 * Math.sin(t * 1.8 + 1);
+          break;
+        case 5: // The cat looks around.
+          mesh.rotation.y = actor.ry + 0.18 * Math.sin(t * 0.8);
+          break;
+        case 6: // The bear breathes.
+          mesh.scale.setScalar(1 + 0.03 * Math.sin(t * 1.6));
+          break;
+        case 7: // The tank's engine rumbles.
+          mesh.position.y += 0.008 * Math.abs(Math.sin(t * 23));
+          break;
+      }
+    }
+    renderer.render(scene, camera);
+    idleFrame = requestAnimationFrame(idle);
+  }
+  if (!prefersReducedMotion()) idleFrame = requestAnimationFrame(idle);
 
   let frame = 0;
   function render(): void {
@@ -516,9 +590,9 @@ export async function createTable(
   function frameCamera(next: BoardLayout, key: string): void {
     if (framed === key) return;
     framed = key;
-    const width = next.width + 1;
-    const depth = next.height + 1 + RACK_GAP * 2;
-    const middle = new Vector3(0, 0, RACK_GAP / 2);
+    const width = next.width + 3.4;
+    const depth = next.height + 1 + RACK_GAP * 4;
+    const middle = new Vector3(0, 0, 0.2);
     const half = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
     const distance =
       Math.max((depth * Math.sin(ELEVATION)) / 2 / half, width / 2 / (half * camera.aspect)) * 1.05;
@@ -622,7 +696,7 @@ export async function createTable(
       });
       const mesh = hq
         ? new Mesh(new BoxGeometry(HQ_SIZE, 0.22, HQ_SIZE), material)
-        : new Mesh(new CylinderGeometry(BASE_RADIUS, BASE_RADIUS + 0.03, 0.08, 40), material);
+        : new Mesh(new BoxGeometry(BASE_RADIUS * 2, 0.08, BASE_RADIUS * 2), material);
       mesh.position.copy(at).setY(hq ? 0.11 : 0.04);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -665,6 +739,9 @@ export async function createTable(
     return badge;
   }
 
+  /** The standees that move lightly while they stand, with where they rest. */
+  let actors: { mesh: Mesh; kind: Kind; phase: number; y: number; rx: number; ry: number }[] = [];
+
   /** A troop as a standee on a pedestal of its owner's colour, over the discs of the stack. */
   function addStandee(
     view: View,
@@ -696,10 +773,97 @@ export async function createTable(
     standee.castShadow = true;
     if (hit) standee.userData.hit = hit;
     pieces.add(standee);
+    actors.push({
+      mesh: standee,
+      kind: troop.kind,
+      phase: actors.length * 1.7,
+      y: standee.position.y,
+      rx: standee.rotation.x,
+      ry: standee.rotation.y,
+    });
   }
 
+  /** A troop that a player cannot see, standing with its back to the viewer. */
+  function addHidden(view: View, owner: string, at: Vector3): void {
+    const base = new Mesh(pedestal, seatMaterials[seat(view, owner)]);
+    base.position.copy(at).setY(0.06);
+    base.castShadow = true;
+    pieces.add(base);
+    const standee = new Mesh(card, backMaterials[seat(view, owner)]);
+    standee.position.copy(at).setY(0.12 + STANDEE / 2);
+    standee.rotation.order = 'YXZ';
+    standee.rotation.x = -0.45;
+    standee.castShadow = true;
+    pieces.add(standee);
+  }
+
+  /** A troop in the discard, lying face up on a thin block. */
+  function addLying(view: View, troop: Troop, at: Vector3): void {
+    const plate = new Mesh(disc, seatMaterials[seat(view, troop.owner)]);
+    plate.position.copy(at).setY(0.025);
+    plate.castShadow = true;
+    pieces.add(plate);
+    const face = new Mesh(flatCard, toyMaterial(troop.kind, 1));
+    face.position.copy(at).setY(0.052);
+    pieces.add(face);
+  }
+
+  /** A toy box with the number of a player's troops that went into it unseen. */
+  function addBox(count: number, at: Vector3): void {
+    const box = new Mesh(boxShape, boxMaterial);
+    box.position.copy(at).setY(0.15);
+    box.castShadow = true;
+    box.receiveShadow = true;
+    pieces.add(box);
+    const lid = new Mesh(
+      new PlaneGeometry(0.8, 0.5).rotateX(-Math.PI / 2),
+      new MeshBasicMaterial({
+        map: canvasTexture(128, (context) => {
+          context.fillStyle = '#e8c9a0';
+          context.fillRect(0, 0, 128, 128);
+          context.fillStyle = INK;
+          context.font = '700 44px system-ui, sans-serif';
+          context.textAlign = 'center';
+          context.textBaseline = 'middle';
+          context.fillText(`Box ${String(count)}`, 64, 66);
+        }),
+      }),
+    );
+    lid.position.copy(at).setY(0.305);
+    lid.userData.disposable = true;
+    pieces.add(lid);
+  }
+
+  /** Where the discard and the box of a player lie: beside the board, on the player's side. */
+  const sideOf = (view: View, owner: string) => {
+    const near = owner === view.me ? 1 : -1;
+    const halfWidth = (board?.width ?? 0) / 2;
+    const halfDepth = (board?.height ?? 0) / 2;
+    return {
+      discard: (index: number) =>
+        new Vector3(
+          halfWidth + 0.55 + (index % 2) * 0.55,
+          0,
+          near * (halfDepth - 0.2 - Math.floor(index / 2) * 0.55),
+        ),
+      box: new Vector3(-halfWidth - 0.85, 0, near * (halfDepth - 0.4)),
+    };
+  };
+
+  /** Where the enemy's hidden rack stands: behind the far side of the board. */
+  const enemyRackOf = (index: number, count: number) =>
+    new Vector3((index - (count - 1) / 2) * 0.65, 0, -(board?.height ?? 0) / 2 - RACK_GAP);
+
   const clearPieces = () => {
+    for (const child of pieces.children) {
+      if (!(child instanceof Mesh) || child.userData.disposable !== true) continue;
+      child.geometry.dispose();
+      const material = child.material as MeshBasicMaterial;
+      material.map?.dispose();
+      material.dispose();
+    }
     pieces.clear();
+    actors = [];
   };
 
   /** Draws the troops, the highlights and the rack as they are now, and the page around. */
@@ -767,6 +931,16 @@ export async function createTable(
         pieces.add(halo);
       }
     });
+    const rival = otherPlayer(view, view.me);
+    const hidden = view.rackSizes[rival] ?? 0;
+    for (let index = 0; index < hidden; index++) addHidden(view, rival, enemyRackOf(index, hidden));
+    for (const owner of [view.me, rival]) {
+      const side = sideOf(view, owner);
+      discardOf(view, owner).forEach((troop, index) => {
+        addLying(view, troop, side.discard(index));
+      });
+      addBox(view.removedSizes[owner] ?? 0, side.box);
+    }
     // A ray finds the new meshes before the next frame draws them.
     scene.updateMatrixWorld(true);
     hitMeshes = [
@@ -849,6 +1023,38 @@ export async function createTable(
         isDisabled: !isToyLegal(index),
       })),
     ];
+    const rival = otherPlayer(view, view.me);
+    const hidden = view.rackSizes[rival] ?? 0;
+    items.push({
+      id: 'enemy-rack',
+      label: describeHiddenRack(view, rival, current.names),
+      bounds: toScreen(
+        [0, Math.max(hidden - 1, 0)].flatMap((index) =>
+          around(enemyRackOf(index, Math.max(hidden, 1)), STANDEE / 2, STANDEE + 0.2),
+        ),
+      ),
+    });
+    for (const owner of [rival, view.me]) {
+      const side = sideOf(view, owner);
+      const count = discardOf(view, owner).length;
+      const key = owner === view.me ? 'my' : 'enemy';
+      items.push(
+        {
+          id: `${key}-discard`,
+          label: describeDiscard(view, owner, current.names),
+          bounds: toScreen(
+            [0, 1, Math.max(count - 1, 0)].flatMap((index) =>
+              around(side.discard(index), 0.27, 0.05),
+            ),
+          ),
+        },
+        {
+          id: `${key}-box`,
+          label: describeBox(view, owner, current.names),
+          bounds: toScreen(around(side.box, 0.45, 0.3)),
+        },
+      );
+    }
     layer.update(items);
   }
 
@@ -901,6 +1107,7 @@ export async function createTable(
     stop() {
       abort.abort();
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(idleFrame);
       resize.disconnect();
       stage.removeEventListener('pointerdown', handleDown, { capture: true });
       window.removeEventListener('pointermove', handleMove);
@@ -910,11 +1117,22 @@ export async function createTable(
       layer.stop();
       clearPieces();
       disposeBoard();
-      for (const geometry of [pedestal, disc, card, ring, hqRing, floor.geometry])
+      for (const geometry of [
+        pedestal,
+        disc,
+        card,
+        flatCard,
+        ring,
+        hqRing,
+        boxShape,
+        floor.geometry,
+      ])
         geometry.dispose();
       for (const material of [
         ...seatMaterials,
         discMaterial,
+        boxMaterial,
+        ...backMaterials,
         ringMaterial,
         hoverMaterial,
         floorMaterial,
@@ -922,6 +1140,7 @@ export async function createTable(
       ])
         material.dispose();
       for (const texture of toyTextures.values()) texture.dispose();
+      for (const material of backMaterials) material.map?.dispose();
       renderer.dispose();
       root.remove();
     },

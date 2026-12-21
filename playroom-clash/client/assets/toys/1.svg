@@ -2,4 +2,4 @@
 <circle cx="50" cy="48" r="30" fill="#e2574c"/>
 <path d="M22 40 Q50 58 78 40 L80 52 Q50 70 20 52 Z" fill="#fff7e6"/>
 <path d="M36 30 q6 -6 14 -6" fill="none" stroke="#fff7e6" stroke-width="4"/>
-<ellipse cx="50" cy="88" rx="18" ry="3" fill="#3a2e2a" stroke="none" opacity="0.3"/></g></svg>
+<ellipse cx="50" cy="88" rx="18" ry="3" fill="#3a2e2a" stroke="none" opacity="0.3"/><g class="effect" transform="translate(74 76) scale(1.25)"><circle r="15" fill="#fff7e6" stroke-width="3"/><g stroke="#3a2e2a" stroke-linecap="round" stroke-linejoin="round"><rect x="-11" y="-8" width="11" height="15" rx="2" fill="#dfe8f0" stroke-width="2"/><rect x="-5" y="-5" width="11" height="15" rx="2" fill="#dfe8f0" stroke-width="2"/><path d="M8 -9 v8 M4 -5 h8" fill="none" stroke-width="2.5"/></g></g></g></svg>

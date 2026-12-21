@@ -23,14 +23,19 @@ import {
   type View,
 } from 'playroom-clash/rules';
 import {
+  BACK_ASSET,
   baseCommand,
   buttonsOf,
   canPlace,
   describeBase,
+  describeBox,
   describeCounts,
+  describeDiscard,
+  describeHiddenRack,
   describeKind,
   describeSpecial,
   describeTroop,
+  discardOf,
   instruction,
   isBaseUsable,
   layoutBoard,
@@ -203,6 +208,43 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     );
   }
 
+  /** A face-down troop, in the colour of its owner. */
+  const back = (view: View, owner: PlayerId) =>
+    h('span', { class: 'pc-back', style: `--seat: ${seatColor(view, owner)}` }, image(BACK_ASSET));
+
+  /** The discard of a player, face up, and their troops in the box, face down. */
+  function piles(current: Update, owner: PlayerId): HTMLElement {
+    const { view } = current;
+    const discard = discardOf(view, owner);
+    const boxed = view.removedSizes[owner] ?? 0;
+    return h(
+      'div',
+      { class: 'pc-piles' },
+      h(
+        'span',
+        {
+          class: 'pc-pile',
+          role: 'img',
+          'aria-label': describeDiscard(view, owner, current.names),
+          'data-info': describeDiscard(view, owner, current.names),
+        },
+        'Discard',
+        ...(discard.length === 0 ? [' —'] : discard.map((troop) => token(view, troop))),
+      ),
+      h(
+        'span',
+        {
+          class: 'pc-pile pc-box',
+          role: 'img',
+          'aria-label': describeBox(view, owner, current.names),
+          'data-info': describeBox(view, owner, current.names),
+        },
+        'Box',
+        ...Array.from({ length: boxed }, () => back(view, owner)),
+      ),
+    );
+  }
+
   function renderSides(current: Update): void {
     const { view } = current;
     const rival = otherPlayer(view, view.me);
@@ -215,13 +257,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         {
           class: 'pc-backs',
           role: 'img',
-          'aria-label': `${nameOf(rival)} has ${String(count)} troop${count === 1 ? '' : 's'} on the rack`,
+          'aria-label': describeHiddenRack(view, rival, current.names),
+          'data-info': describeHiddenRack(view, rival, current.names),
         },
-        ...Array.from({ length: count }, () =>
-          h('span', { class: 'pc-back', style: `--seat: ${seatColor(view, rival)}` }),
-        ),
+        ...Array.from({ length: count }, () => back(view, rival)),
       ),
       h('span', { class: 'pc-counts' }, describeCounts(view, rival)),
+      piles(current, rival),
     );
     const picked = pickedKind();
     rack.replaceChildren(
@@ -249,6 +291,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       h('span', { class: `pc-who${isActive(view.me) ? ' is-active' : ''}` }, 'You'),
       rack,
       h('span', { class: 'pc-counts' }, describeCounts(view, view.me)),
+      piles(current, view.me),
     );
   }
 
@@ -409,22 +452,6 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         'p',
         { class: 'pc-note' },
         `${String(view.goal)} medals win, and so does a troop on the enemy headquarters. Surround a region to win its medals.`,
-      ),
-      h('p', { class: 'pc-note' }, `Discard (${String(view.discard.length)}):`),
-      h(
-        'div',
-        { class: 'pc-discard', role: 'list', 'aria-label': 'Discard' },
-        ...view.discard.map((troop) =>
-          h(
-            'span',
-            {
-              role: 'listitem',
-              'aria-label': describeTroop(troop, view, current.names),
-              'data-info': describeTroop(troop, view, current.names),
-            },
-            token(view, troop),
-          ),
-        ),
       ),
     );
     guide.show(

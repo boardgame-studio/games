@@ -186,3 +186,41 @@ export function describeMedals(view: View, names: Readonly<Record<PlayerId, stri
 export function openRegions(view: View) {
   return TERRAINS[view.terrain].regions.filter((region) => view.claimed[region.id] === undefined);
 }
+
+/** The troops of one player in the discard, oldest first. */
+export const discardOf = (view: View, owner: PlayerId): readonly Troop[] =>
+  view.discard.filter((troop) => troop.owner === owner);
+
+/** "Boris's discard: Toy Tank (7), Bouncy Ball (1)", or that it is empty. */
+export function describeDiscard(
+  view: View,
+  owner: PlayerId,
+  names: Readonly<Record<PlayerId, string>>,
+) {
+  const whose = owner === view.me ? 'Your' : `${names[owner] ?? owner}'s`;
+  const troops = discardOf(view, owner);
+  return troops.length === 0
+    ? `${whose} discard is empty`
+    : `${whose} discard: ${troops.map((troop) => describeKind(troop.kind)).join(', ')}`;
+}
+
+/** "Boris's rack: 4 hidden troops". */
+export function describeHiddenRack(
+  view: View,
+  owner: PlayerId,
+  names: Readonly<Record<PlayerId, string>>,
+) {
+  const count = view.rackSizes[owner] ?? 0;
+  return `${names[owner] ?? owner}'s rack: ${String(count)} hidden troop${count === 1 ? '' : 's'}`;
+}
+
+/** "In the box: 4 troops of Boris, unseen". */
+export function describeBox(
+  view: View,
+  owner: PlayerId,
+  names: Readonly<Record<PlayerId, string>>,
+) {
+  const count = view.removedSizes[owner] ?? 0;
+  const whose = owner === view.me ? 'your' : `${names[owner] ?? owner}'s`;
+  return `In the box: ${String(count)} of ${whose} troops, unseen`;
+}
