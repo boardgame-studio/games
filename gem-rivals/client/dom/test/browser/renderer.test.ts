@@ -70,11 +70,12 @@ function updateOf(
 async function start(
   match: Match,
   playerId: PlayerId = match.session.activePlayers[0] ?? 'ana',
+  animationSpeed = 50,
 ): Promise<Harness> {
   const harness = await startRenderer(renderer, {
     assets: ASSETS,
     label: 'Gem Rivals',
-    animationSpeed: 50,
+    animationSpeed,
   });
   onTestFinished(() => harness.stop());
   shown = harness.element;
@@ -281,7 +282,8 @@ describe('the DOM renderer of Gem Rivals', () => {
     await page.viewport(1200, 800);
     const match = newMatch();
     const [first = 'ana'] = match.session.activePlayers;
-    const harness = await start(match, first);
+    // Slow enough that the gems really fly; at the usual speed of the tests there is no motion.
+    const harness = await start(match, first, 4);
     const take = harness.last?.actions.find(
       (command): command is Extract<Command, { type: 'TAKE' }> =>
         command.type === 'TAKE' && command.spaces.length === 3,
