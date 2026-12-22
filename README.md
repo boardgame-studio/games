@@ -9,11 +9,26 @@ You need Node.js 24 and [pnpm](https://pnpm.io).
 ```sh
 pnpm install
 pnpm dev        # all the games in the Studio
-pnpm typecheck
-pnpm test
+pnpm check      # what must pass before a merge: no link to the core, types, tests
 pnpm exec bgs build tic-tac-toe   # the bundle of one game, and a match played with it
 ```
 
-To move to a new version of the core, change the catalog and `platform` in each `game.json`, then run `pnpm install`.
+To move to a new version of the core, run `pnpm core:bump`. It sets the catalog and `platform` in each `game.json` to the newest `next` version on npm, or to the version you name (`pnpm core:bump 0.1.0-next.3`), and installs it.
+
+## Developing with a local core
+
+To change the core and the games together without publishing the core, link the games to a checkout of the core beside this one:
+
+```sh
+cd ../core && pnpm build:watch    # keeps the core's packages built
+cd ../games && pnpm core:link     # the games use ../core, or the folder in BGS_CORE_DIR
+pnpm dev                          # the Studio and the games, with the local core
+pnpm core:unlink                  # back to the core from npm
+```
+
+- Linking changes only `node_modules`: the install writes no lockfile, and `pnpm check` fails if a link to the core reaches `pnpm-lock.yaml` or a `package.json`. So nothing linked can be committed.
+- A plain `pnpm install` goes back to npm. Run `pnpm core:link` again after it.
+- `pnpm check` warns while the install is linked. The check that counts runs unlinked, against npm. It keeps showing that the games work with the published core alone.
+- The way to `main`: merge the core's changes there, and let its release publish them. Then run `pnpm core:bump` here, run `pnpm check` unlinked, and merge.
 
 Each package declares what it uses in its `package.json`, and pnpm lets it import only that. So the core of a game cannot import a kit for pictures, and a client sees only its core, its shared package, its kit and the levels of plugins that it names.

@@ -8,8 +8,12 @@
   },
   "scripts": {
     "dev": "bgs dev .",
+    "check": "node tooling/core.mjs guard && pnpm typecheck && pnpm test",
     "typecheck": "pnpm --recursive typecheck && tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "core:link": "node tooling/core.mjs link",
+    "core:unlink": "node tooling/core.mjs unlink",
+    "core:bump": "node tooling/core.mjs bump"
   },
   "devDependencies": {
     "@boardgame-studio/studio-cli": "catalog:",
