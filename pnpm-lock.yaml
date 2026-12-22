@@ -40,6 +40,8 @@ catalogs:
       specifier: 0.1.0-next.1
       version: 0.1.0-next.1
 
+pnpmfileChecksum: sha256-OsnWULlYmiap6SB4oqMsIj487o3htpnTyoZdR01D5a4=
+
 importers:
 
   .:
