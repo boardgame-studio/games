@@ -3,7 +3,7 @@
   "id": "playroom-clash",
   "name": "Playroom Clash",
   "description": "Two players send toy troops across the playroom. Cover weaker toys, surround regions for medals, and race for the enemy headquarters.",
-  "platform": "^0.1.0-next.3",
+  "platform": "^0.1.0-next.4",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
