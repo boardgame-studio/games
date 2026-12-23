@@ -3,7 +3,7 @@
   "id": "oware",
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
-  "platform": "^0.1.0-next.5",
+  "platform": "^0.1.0-next.8",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
