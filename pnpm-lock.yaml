@@ -7,38 +7,38 @@ settings:
 catalogs:
   default:
     '@boardgame-studio/core-testkit':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/plugin-board-graph':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/plugin-ismcts':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/plugin-playing-cards':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/renderer-kit-dom':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/renderer-kit-pixi':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/renderer-kit-terminal':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/renderer-protocol':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/renderer-testkit':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/sdk':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
     '@boardgame-studio/studio-cli':
-      specifier: 0.1.0-next.12
-      version: 0.1.0-next.12
+      specifier: 0.1.0-next.13
+      version: 0.1.0-next.13
 
 pnpmfileChecksum: sha256-LEaCcPKErGtNnWGd6/LXA8wOV5VCDAfiwd7EMT42hKE=
 
@@ -48,7 +48,7 @@ importers:
     devDependencies:
       '@boardgame-studio/studio-cli':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@types/node@24.19.5)(zod@4.6.7)
+        version: 0.1.0-next.13(@types/node@24.19.5)(zod@4.6.7)
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -69,10 +69,10 @@ importers:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       gem-rivals:
         specifier: workspace:*
         version: link:../../core
@@ -82,22 +82,22 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   gem-rivals/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       gem-rivals:
         specifier: workspace:*
         version: link:../../core
@@ -110,13 +110,13 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   gem-rivals/client/shared:
     dependencies:
@@ -128,48 +128,48 @@ importers:
     dependencies:
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   hearts/client/dom:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       hearts:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   hearts/client/pixi:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       hearts:
         specifier: workspace:*
         version: link:../../core
@@ -179,57 +179,57 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   hearts/core:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   ne-ljuti-se-covece/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       ne-ljuti-se-covece:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   ne-ljuti-se-covece/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       ne-ljuti-se-covece:
         specifier: workspace:*
         version: link:../../core
@@ -239,54 +239,54 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   ne-ljuti-se-covece/core:
     dependencies:
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   oware/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       oware:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   oware/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       oware:
         specifier: workspace:*
         version: link:../../core
@@ -296,32 +296,32 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   oware/core:
     dependencies:
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   playroom-clash/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       playroom-clash:
         specifier: workspace:*
         version: link:../../core
@@ -331,22 +331,22 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   playroom-clash/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
@@ -359,35 +359,35 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   playroom-clash/client/shared:
     dependencies:
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       playroom-clash:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   playroom-clash/client/three:
     dependencies:
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       playroom-clash:
         specifier: workspace:*
         version: link:../../core
@@ -400,13 +400,13 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
@@ -415,54 +415,54 @@ importers:
     dependencies:
       '@boardgame-studio/plugin-board-graph':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/plugin-ismcts':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/sdk@0.1.0-next.12)
+        version: 0.1.0-next.13(@boardgame-studio/sdk@0.1.0-next.13)
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tablic/client/dom:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       tablic:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tablic/client/pixi:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
@@ -472,35 +472,35 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tablic/core:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)
+        version: 0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   three-fronts/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       three-fronts:
         specifier: workspace:*
         version: link:../../core
@@ -510,22 +510,22 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   three-fronts/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
@@ -538,22 +538,22 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   three-fronts/client/shared:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       three-fronts:
         specifier: workspace:*
         version: link:../../core
@@ -562,32 +562,32 @@ importers:
     dependencies:
       '@boardgame-studio/renderer-kit-terminal':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       three-fronts:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   three-fronts/client/three:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       three:
         specifier: 0.187.0
         version: 0.187.0
@@ -600,13 +600,13 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
@@ -615,45 +615,45 @@ importers:
     dependencies:
       '@boardgame-studio/plugin-ismcts':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(@boardgame-studio/sdk@0.1.0-next.12)
+        version: 0.1.0-next.13(@boardgame-studio/sdk@0.1.0-next.13)
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tic-tac-toe/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       tic-tac-toe:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tic-tac-toe/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: 'catalog:'
-        version: 0.1.0-next.12(pixi.js@8.23.0)
+        version: 0.1.0-next.13(pixi.js@8.23.0)
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
@@ -663,45 +663,45 @@ importers:
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tic-tac-toe/client/terminal:
     dependencies:
       '@boardgame-studio/renderer-kit-terminal':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-protocol':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       tic-tac-toe:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/renderer-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
   tic-tac-toe/core:
     dependencies:
       '@boardgame-studio/sdk':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: 'catalog:'
-        version: 0.1.0-next.12
+        version: 0.1.0-next.13
 
 packages:
 
@@ -721,29 +721,29 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@boardgame-studio/core-engine@0.1.0-next.12':
-    resolution: {integrity: sha512-IbqR3pexosV7AsH0eEp82RjOFJcPvzslCMbALz+KvbI/IvO4SEbAHKIV5j/lv/YlkTXPBgVtcqwiTCutxWU0MA==}
+  '@boardgame-studio/core-engine@0.1.0-next.13':
+    resolution: {integrity: sha512-vxwM5MGWM2zWDbSdiamRPkMk3RqFinBATesad71dv5Yr8g6zpzsOEYLfBbWQWAbvSSb0VlMAeCR2w7g4b9dJQA==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/core-testkit@0.1.0-next.12':
-    resolution: {integrity: sha512-vpoUZIBUBTH02s91GLaj5JWHBEAIvs8VqdfyVkaIiWRhWi7KmuDOeZe/+lQSX8ldCSHa0Y5REJ44+m5jjdIWWA==}
+  '@boardgame-studio/core-testkit@0.1.0-next.13':
+    resolution: {integrity: sha512-vuG4gNa2D1P004uj5+IsHMMj3bBRzqqKErKpLm5jVDj1z0gJpTbj3tJ+C3fpkg3FdGHcdfvlZIwJISYrE9OuZg==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/plugin-board-graph@0.1.0-next.12':
-    resolution: {integrity: sha512-77mLcuMaJk4sRuROe7X9cuTfwyDgwu29+QB0FHEFPkJidpN0z9dmkRiltBWP86zbaheg481FdUwUzx73P4T1hg==}
+  '@boardgame-studio/plugin-board-graph@0.1.0-next.13':
+    resolution: {integrity: sha512-zEit5/4QjaTWfP5zpYgGlfmL5OZSZKEbDGV/G5SVRY5uktNNuvmaDPuA/g+ELC5R0z8b8QPt5ARRkKRPiJe3og==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/plugin-ismcts@0.1.0-next.12':
-    resolution: {integrity: sha512-2Ac7v9WBamaYodFYP1Kf9gGbUnvP3KauLZXLWdFLxHZP0S6yAYJ3RGFTHP5LvfqAjH+d6/YToefmAVbkhN+9RQ==}
+  '@boardgame-studio/plugin-ismcts@0.1.0-next.13':
+    resolution: {integrity: sha512-vctDidbMq/5QoS0PcIfZ0/fmPgcve6UYkV5WE970xT9WhzOTyieLwCmBHjbhAsfBXY/+8tkK1YhOzE9cU/rTZQ==}
     engines: {node: '>=24'}
     peerDependencies:
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/plugin-playing-cards@0.1.0-next.12':
-    resolution: {integrity: sha512-ZkFJDcVDEoRDf0MYZT53xkeW60D3QAhxUsCAgSELbpxtwJllIHtJ8q1FYIthOeUjlqNROSOLy5dfrxKsJnlgng==}
+  '@boardgame-studio/plugin-playing-cards@0.1.0-next.13':
+    resolution: {integrity: sha512-VJVku+dEo84iwQY+iX7J7rpp6t1MB1pciT+WTOCyBZMAH7RhCym5ScFZr37Ud/pPT9ku0R4RfdMG4BqFkvEXqQ==}
     engines: {node: '>=24'}
     peerDependencies:
-      '@boardgame-studio/renderer-kit-dom': 0.1.0-next.12
+      '@boardgame-studio/renderer-kit-dom': 0.1.0-next.13
       pixi.js: 8.23.0
     peerDependenciesMeta:
       '@boardgame-studio/renderer-kit-dom':
@@ -751,59 +751,59 @@ packages:
       pixi.js:
         optional: true
 
-  '@boardgame-studio/renderer-kit-dom@0.1.0-next.12':
-    resolution: {integrity: sha512-NnhojoWNVp0kIBzGOODTkEYd3Zw9lLsPAhkxwDYC7wThQPzRHt83r7IPyCj5NSl+TnQHjlXWpsgeboCch6ZRew==}
+  '@boardgame-studio/renderer-kit-dom@0.1.0-next.13':
+    resolution: {integrity: sha512-gRgds7bwvTVr5mAsP6MbbH6p3IujXCcYvb06QLx3pbh+2XzGu2tCw5kaqhlydnAqDrZWkXYFuAFCMvHOcAX6Hg==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/renderer-kit-pixi@0.1.0-next.12':
-    resolution: {integrity: sha512-CzJgSrOjhiTQf0doXPUSlhCFO8ralNKSl9/BVd4x/R4GfxH6feMRDJXUZglgsh7duXlEeOL2MScF7MG746fhqQ==}
+  '@boardgame-studio/renderer-kit-pixi@0.1.0-next.13':
+    resolution: {integrity: sha512-HtT81yqZGy/3yfWrrBEULPNKq7AOUgkT/Ro+ks5ofn8DYfShSDEWI7LOoo4LWAvN/x2DhCQKJ8C2pDwusVgPxA==}
     engines: {node: '>=24'}
     peerDependencies:
       pixi.js: 8.23.0
 
-  '@boardgame-studio/renderer-kit-terminal@0.1.0-next.12':
-    resolution: {integrity: sha512-+N2SUfHWbolrscIBBpq5xiUGxOot8N9/9jtfk6p1Y2hzN5I1TjvFHVjUy/mhe6GPixseMbLPaco2TCkIMrC0NA==}
+  '@boardgame-studio/renderer-kit-terminal@0.1.0-next.13':
+    resolution: {integrity: sha512-u2xsj6t4LdzSLasN0BlotpGe22lojGGPn5gw1RcOGBOqpdAIVYg7Qv+VzA9++SzaS2fuxkXPPzv2RPzZv+VRlA==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/renderer-protocol@0.1.0-next.12':
-    resolution: {integrity: sha512-oDZrdqO6lEigRcACnIHwYez7l9vv8Fog93poPxdueLFbWhlnMW2HuQIhQb3qBgSpLlH5h8Apze3VghD4bNHIFg==}
+  '@boardgame-studio/renderer-protocol@0.1.0-next.13':
+    resolution: {integrity: sha512-XPXGwX0k4kcrOXWH2cgEfQpW7eAnnAhTm2+XfvpJX9FJh+0KvsqAFU+VkczpYV0Hz9o6RniYGuzKjuThz1aS4Q==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/renderer-testkit@0.1.0-next.12':
-    resolution: {integrity: sha512-Ty0xWBVPv4vLk65ThdXrUlAsqXTu4h1e6CtE2/SbNq6uiuKk7zLFYtIx9zhlPKGor0j1EQvWZ+3qayzrW3TXcA==}
+  '@boardgame-studio/renderer-testkit@0.1.0-next.13':
+    resolution: {integrity: sha512-u1SwVWAaJSwXgpg7Mbc0sfJ/5qw5BmTLkpOX/mCENlDYYFJemnEX+c2e1m2bZ3CTBSbdLK2o0ZkBcRsGBVirtg==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/runtime-batch@0.1.0-next.12':
-    resolution: {integrity: sha512-waoYTtgb5ZX+o6jj42CDRc5R5e0tNeg0frPX5nQtyDAPVapbkP15y/e3RtMF7WfzopFXj75+2Rms0Kh5AESqLw==}
+  '@boardgame-studio/runtime-batch@0.1.0-next.13':
+    resolution: {integrity: sha512-v8a0Tqv0Z7RdIGLTsXsa9h+sTua1QCEM0OsQu13k8C0GGq/DEYKsdd5kI8yHjvetBErnSAKugptp5lSze7ap7g==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/runtime-headless@0.1.0-next.12':
-    resolution: {integrity: sha512-72xJ1iT1LH+rsDU5YqfN7ROEf62ZqvX1nnUhj4nJblVtAR2HpTAwZLDrQEEfInzjSljdX9sZ726EMyWGdrY3zQ==}
+  '@boardgame-studio/runtime-headless@0.1.0-next.13':
+    resolution: {integrity: sha512-paXhMCPZb7mKZY80fS/bFElkWi/FoJ4YIq9pPbGJkNT7+swPhdpsi+5u7B+MjF4Gkg4lp0FEbt6H1DI7qZEy9Q==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/runtime-local@0.1.0-next.12':
-    resolution: {integrity: sha512-gZSyV+/Sxm3tPSmKU9wFhOTS22ZV7M1Okc3RE6+LYWwfq9uzRY8RNNxMKjYiJ5XaW6YzPXrsMZyR7BZs/bXJ6Q==}
+  '@boardgame-studio/runtime-local@0.1.0-next.13':
+    resolution: {integrity: sha512-BJB/eKZiohAo5vaZbg3J+eFWssKGnuCAL1CrxBbZUl4Js+sEQZ17nvcEe8RHbV/nR4j23aBclfWF0iVczKdxAw==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/runtime-sandbox@0.1.0-next.12':
-    resolution: {integrity: sha512-H5fviXRnG/O2N6D7wmAW/yUKziVg/42hFBWKqWHjco2ldESkPAvOBrzy8pBvNkrdcvSflRtxoheaP021mIC43Q==}
+  '@boardgame-studio/runtime-sandbox@0.1.0-next.13':
+    resolution: {integrity: sha512-49sSCcrH4HWulLZpT9qb5J4eLF8DBAQTfq9B+obZGlP556ItogPcu08VExF1msK8swY6G/GhDy4U/fk6Q4oqiQ==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/sdk@0.1.0-next.12':
-    resolution: {integrity: sha512-4QmfajA6bz6k8706vIF+Or7UF++ssJDgBcHFhZ2LMwr/diANstu4MKNln4kizQQ94G/ut8kM8+KHxZSMmW3k6A==}
+  '@boardgame-studio/sdk@0.1.0-next.13':
+    resolution: {integrity: sha512-X3kA/pzEbTL1kc8z70R3JdvcLBWYlmPewUpGpgkQlwjBvyun4t9MyZsxmYzdvA7juyHM0V/RPZKMqLa7M6ZHZA==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/studio-cli@0.1.0-next.12':
-    resolution: {integrity: sha512-WmJ6CUZMLE5aLgSBEa2SNdAoW9otpvUwzYiJVy3vBeQ/rCdV5XvzcbaT9pNZAkEAGXcEbl0eMvjqp/FoGxn3tA==}
+  '@boardgame-studio/studio-cli@0.1.0-next.13':
+    resolution: {integrity: sha512-75fF1KZeN8QUnTk4Bec5RN2yqOfnR+Wq7vp7i7oO80AvRHEPwvCMoWkYJYe6h8QuN1gS52rYCf6E6hC7Cwgq6Q==}
     engines: {node: '>=24'}
     hasBin: true
 
-  '@boardgame-studio/studio-project@0.1.0-next.12':
-    resolution: {integrity: sha512-b2+0feaUHXblGqb3ZUJBOH8P2zjfKtggp70RMJ6zRC+BPzIctsfDmKCa1Vou68Fp8hGUUvQftndWa3shsg5z1A==}
+  '@boardgame-studio/studio-project@0.1.0-next.13':
+    resolution: {integrity: sha512-ithLS7+yW1XYMypWM29Wcz6WK/FVb2/DI3ElvEcDV8jAnXOgPTP6Eg9GTcJt2CA6NwDxPZrZG/ELgOTKiNMNRw==}
     engines: {node: '>=24'}
 
-  '@boardgame-studio/studio-protocol@0.1.0-next.12':
-    resolution: {integrity: sha512-lQXW0/LSFeeMS/SBv9kz13ATHP05NE/76t4f7q5c+aNB1Gl+eG/jhs97XJAZpKpipTuLmqabjcllwHCumFmo4A==}
+  '@boardgame-studio/studio-protocol@0.1.0-next.13':
+    resolution: {integrity: sha512-X4R3jBmmSPzj9U1MmdHpp6IPlEtup8Es63d07ZC2gE3pqtAiqE1aYD1FSLN1nEChESDknBARPU2ADxSfkHS6lg==}
     engines: {node: '>=24'}
 
   '@dimforge/rapier3d-compat@0.12.0':
@@ -1390,86 +1390,86 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@boardgame-studio/core-engine@0.1.0-next.12':
+  '@boardgame-studio/core-engine@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/core-testkit@0.1.0-next.12':
+  '@boardgame-studio/core-testkit@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/runtime-headless': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/runtime-headless': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/plugin-board-graph@0.1.0-next.12': {}
+  '@boardgame-studio/plugin-board-graph@0.1.0-next.13': {}
 
-  '@boardgame-studio/plugin-ismcts@0.1.0-next.12(@boardgame-studio/sdk@0.1.0-next.12)':
+  '@boardgame-studio/plugin-ismcts@0.1.0-next.13(@boardgame-studio/sdk@0.1.0-next.13)':
     dependencies:
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/plugin-playing-cards@0.1.0-next.12(@boardgame-studio/renderer-kit-dom@0.1.0-next.12)(pixi.js@8.23.0)':
+  '@boardgame-studio/plugin-playing-cards@0.1.0-next.13(@boardgame-studio/renderer-kit-dom@0.1.0-next.13)(pixi.js@8.23.0)':
     optionalDependencies:
-      '@boardgame-studio/renderer-kit-dom': 0.1.0-next.12
+      '@boardgame-studio/renderer-kit-dom': 0.1.0-next.13
       pixi.js: 8.23.0
 
-  '@boardgame-studio/renderer-kit-dom@0.1.0-next.12':
+  '@boardgame-studio/renderer-kit-dom@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
 
-  '@boardgame-studio/renderer-kit-pixi@0.1.0-next.12(pixi.js@8.23.0)':
+  '@boardgame-studio/renderer-kit-pixi@0.1.0-next.13(pixi.js@8.23.0)':
     dependencies:
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
       pixi.js: 8.23.0
 
-  '@boardgame-studio/renderer-kit-terminal@0.1.0-next.12':
+  '@boardgame-studio/renderer-kit-terminal@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
 
-  '@boardgame-studio/renderer-protocol@0.1.0-next.12':
+  '@boardgame-studio/renderer-protocol@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/renderer-testkit@0.1.0-next.12':
+  '@boardgame-studio/renderer-testkit@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
 
-  '@boardgame-studio/runtime-batch@0.1.0-next.12':
+  '@boardgame-studio/runtime-batch@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/runtime-headless': 0.1.0-next.12
-      '@boardgame-studio/runtime-sandbox': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/runtime-headless': 0.1.0-next.13
+      '@boardgame-studio/runtime-sandbox': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/runtime-headless@0.1.0-next.12':
+  '@boardgame-studio/runtime-headless@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/runtime-local@0.1.0-next.12':
+  '@boardgame-studio/runtime-local@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/runtime-sandbox@0.1.0-next.12':
+  '@boardgame-studio/runtime-sandbox@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
-  '@boardgame-studio/sdk@0.1.0-next.12':
+  '@boardgame-studio/sdk@0.1.0-next.13':
     dependencies:
       zod: 4.6.7
 
-  '@boardgame-studio/studio-cli@0.1.0-next.12(@types/node@24.19.5)(zod@4.6.7)':
+  '@boardgame-studio/studio-cli@0.1.0-next.13(@types/node@24.19.5)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 1.23.0(zod@4.6.7)
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
-      '@boardgame-studio/runtime-batch': 0.1.0-next.12
-      '@boardgame-studio/runtime-headless': 0.1.0-next.12
-      '@boardgame-studio/runtime-local': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
-      '@boardgame-studio/studio-project': 0.1.0-next.12
-      '@boardgame-studio/studio-protocol': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
+      '@boardgame-studio/runtime-batch': 0.1.0-next.13
+      '@boardgame-studio/runtime-headless': 0.1.0-next.13
+      '@boardgame-studio/runtime-local': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
+      '@boardgame-studio/studio-project': 0.1.0-next.13
+      '@boardgame-studio/studio-protocol': 0.1.0-next.13
       vite: 8.4.4(@types/node@24.19.5)
     transitivePeerDependencies:
       - '@types/node'
@@ -1486,17 +1486,17 @@ snapshots:
       - yaml
       - zod
 
-  '@boardgame-studio/studio-project@0.1.0-next.12':
+  '@boardgame-studio/studio-project@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/sdk': 0.1.0-next.12
-      '@boardgame-studio/studio-protocol': 0.1.0-next.12
+      '@boardgame-studio/sdk': 0.1.0-next.13
+      '@boardgame-studio/studio-protocol': 0.1.0-next.13
       semver: 7.8.6
 
-  '@boardgame-studio/studio-protocol@0.1.0-next.12':
+  '@boardgame-studio/studio-protocol@0.1.0-next.13':
     dependencies:
-      '@boardgame-studio/core-engine': 0.1.0-next.12
-      '@boardgame-studio/renderer-protocol': 0.1.0-next.12
-      '@boardgame-studio/sdk': 0.1.0-next.12
+      '@boardgame-studio/core-engine': 0.1.0-next.13
+      '@boardgame-studio/renderer-protocol': 0.1.0-next.13
+      '@boardgame-studio/sdk': 0.1.0-next.13
 
   '@dimforge/rapier3d-compat@0.12.0': {}
 

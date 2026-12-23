@@ -3,7 +3,7 @@
   "id": "tablic",
   "name": "Tablić",
   "description": "Take cards from the table that add up to the card that you play.",
-  "platform": "^0.1.0-next.12",
+  "platform": "^0.1.0-next.13",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
