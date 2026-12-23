@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "tic-tac-toe",
   "name": "Tic-tac-toe",
   "description": "Place three marks in a row before your opponent does.",

@@ -7,7 +7,7 @@
   "type": "module",
   "exports": {
     "./rules": "./src/rules/index.ts",
-    "./agents": "./src/agents/index.ts"
+    "./bots": "./src/bots/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"

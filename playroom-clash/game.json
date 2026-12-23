@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "playroom-clash",
   "name": "Playroom Clash",
   "description": "Two players send toy troops across the playroom. Cover weaker toys, surround regions for medals, and race for the enemy headquarters.",
@@ -22,7 +22,7 @@
       "module": "client/three/src/index.ts"
     }
   ],
-  "agents": "core/src/agents/index.ts",
+  "bots": "core/src/bots/index.ts",
   "plugins": ["@boardgame-studio/plugin-board-graph", "@boardgame-studio/plugin-ismcts"],
   "guides": [
     {

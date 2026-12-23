@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "tablic",
   "name": "Tablić",
   "description": "Take cards from the table that add up to the card that you play.",

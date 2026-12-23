@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "hearts",
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",

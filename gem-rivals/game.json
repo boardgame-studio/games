@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "gem-rivals",
   "name": "Gem Rivals",
   "description": "Two rivals take gems from a board in lines, buy jewel cards and race to points, crowns or one color.",
@@ -17,7 +17,7 @@
       "module": "client/pixi/src/index.ts"
     }
   ],
-  "agents": "core/src/agents/index.ts",
+  "bots": "core/src/bots/index.ts",
   "assets": "client/assets",
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "engine-building", "two-players"]

@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "three-fronts",
   "name": "Three Fronts",
   "description": "Two commanders fight battles on several fronts at once. Play cards face up for their abilities or face down as a bluff, and know when to withdraw.",
@@ -27,7 +27,7 @@
       "module": "client/terminal/src/index.ts"
     }
   ],
-  "agents": "core/src/agents/index.ts",
+  "bots": "core/src/bots/index.ts",
   "assets": "client/assets",
   "plugins": ["@boardgame-studio/plugin-ismcts"],
   "guides": [

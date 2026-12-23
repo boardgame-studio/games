@@ -1,4 +1,8 @@
-import type { PlayerAgent, PlayerChoice } from '@boardgame-studio/sdk';
+import {
+  defineBots,
+  type Bot,
+  type PlayerChoice,
+} from '@boardgame-studio/sdk';
 import {
   getCard,
   getPayment,
@@ -69,7 +73,7 @@ function pickBest<Item>(items: readonly Item[], score: (item: Item) => number): 
  * Buys the best card that it can pay for. Otherwise it takes the tokens for the best card in reach,
  * reserves a card, or refills the board.
  */
-export const greedy: PlayerAgent<View, Command> = {
+export const greedy: Bot<View, Command> = {
   chooseCommand(choice) {
     const { view, actions, playerId, random } = choice;
     const seat = view.seats[playerId];
@@ -142,3 +146,12 @@ export const greedy: PlayerAgent<View, Command> = {
     );
   },
 };
+
+export default defineBots([
+  {
+    id: 'greedy',
+    name: 'Greedy',
+    description: 'Buys the best card it can pay for, and collects tokens for the next one.',
+    bot: greedy,
+  },
+]);
