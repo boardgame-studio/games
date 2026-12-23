@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "title": "Who wins",
+      "show": [
+        "win-rate",
+        {
+          "metric": "game.first-player-battles",
+          "title": "Is going first an advantage?",
+          "description": "The percentage of the battles of a match that their first player won. Near 50 is fair. The first player wins ties, and the players change roles after each battle."
+        }
+      ]
+    },
+    {
+      "title": "Withdrawing",
+      "show": ["game.withdrawal-share", "game.withdrawals", "game.points-from-withdrawals"]
+    },
+    {
+      "title": "The race for points",
+      "show": [
+        {
+          "metric": "game.points",
+          "chart": "leader",
+          "title": "Does the player who is ahead win?"
+        },
+        { "metric": "game.points", "chart": "timeline" },
+        "game.battles",
+        "turns"
+      ]
+    },
+    {
+      "title": "How they play",
+      "show": ["game.face-down", "game.cards-destroyed", "choices", "actions", "events"]
+    }
+  ],
+  "hide": ["commands", "score", "margin", "forced"]
+}
