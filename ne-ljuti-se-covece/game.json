@@ -3,7 +3,7 @@
   "id": "ne-ljuti-se-covece",
   "name": "Ne ljuti se čoveče",
   "description": "Race four pieces around the board, and send the others back to the start.",
-  "platform": "^0.1.0-next.8",
+  "platform": "^0.1.0-next.9",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
