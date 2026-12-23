@@ -1,21 +1,8 @@
 {
-  "manifestVersion": 3,
+  "manifestVersion": 4,
   "id": "oware",
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
-  "platform": "^0.1.0-next.13",
-  "rules": "core/src/rules/index.ts",
-  "clients": [
-    {
-      "name": "HTML",
-      "kind": "browser",
-      "module": "client/dom/src/index.ts"
-    },
-    {
-      "name": "Pixi",
-      "kind": "browser",
-      "module": "client/pixi/src/index.ts"
-    }
-  ],
+  "platform": "^0.1.0-next.14",
   "tags": ["abstract", "mancala"]
 }

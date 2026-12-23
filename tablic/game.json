@@ -1,22 +1,9 @@
 {
-  "manifestVersion": 3,
+  "manifestVersion": 4,
   "id": "tablic",
   "name": "Tablić",
   "description": "Take cards from the table that add up to the card that you play.",
-  "platform": "^0.1.0-next.13",
-  "rules": "core/src/rules/index.ts",
-  "clients": [
-    {
-      "name": "HTML",
-      "kind": "browser",
-      "module": "client/dom/src/index.ts"
-    },
-    {
-      "name": "Pixi",
-      "kind": "browser",
-      "module": "client/pixi/src/index.ts"
-    }
-  ],
+  "platform": "^0.1.0-next.14",
   "plugins": ["@boardgame-studio/plugin-playing-cards"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "fishing", "teams"]
