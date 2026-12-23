@@ -15,7 +15,7 @@ pnpm exec bgs build tic-tac-toe   # the bundle of one game, and a match played w
 
 To move to a new version of the core, run `pnpm core:bump`. It sets the catalog and `platform` in each `game.json` to the newest `next` version on npm, or to the version you name (`pnpm core:bump 0.1.0-next.3`), and installs it.
 
-Each game has a `version` in its `game.json`, such as `0.1.0`. The platform publishes a version once, so increase it before you publish a changed game. It is not the whole number `version` in the rules, which says whether a saved match still fits.
+Each game has a `version` in its `game.json`, such as `0.1.0`. The platform takes each version of a game once. `bgs build` asks what a build changes, and writes the next version there. `bgs build --upload` also sends the build to the platform. The version is not the whole number `version` in the rules, which says whether a saved match still fits.
 
 ## Developing with a local core
 
