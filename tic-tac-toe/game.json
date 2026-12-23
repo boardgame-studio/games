@@ -1,26 +1,8 @@
 {
-  "manifestVersion": 3,
+  "manifestVersion": 4,
   "id": "tic-tac-toe",
   "name": "Tic-tac-toe",
   "description": "Place three marks in a row before your opponent does.",
-  "platform": "^0.1.0-next.13",
-  "rules": "core/src/rules/index.ts",
-  "clients": [
-    {
-      "name": "HTML",
-      "kind": "browser",
-      "module": "client/dom/src/index.ts"
-    },
-    {
-      "name": "Pixi",
-      "kind": "browser",
-      "module": "client/pixi/src/index.ts"
-    },
-    {
-      "name": "Terminal",
-      "kind": "terminal",
-      "module": "client/terminal/src/index.ts"
-    }
-  ],
+  "platform": "^0.1.0-next.14",
   "tags": ["abstract", "grid"]
 }

@@ -1,6 +1,6 @@
 # Boardgame Studio games
 
-The reference games of [Boardgame Studio](https://github.com/boardgame-studio/core), each in the layout of [ADR 9](https://github.com/boardgame-studio/core/blob/main/docs/ADR/0009-repository-layout.md): `game.json`, a `core` with the rules, and its clients in `client/`.
+The reference games of [Boardgame Studio](https://github.com/boardgame-studio/core), each in the layout of [ADR 9](https://github.com/boardgame-studio/core/blob/main/docs/ADR/0009-repository-layout.md): `game.json`, a `core` with the rules, and its clients in `client/`. The parts are in the [standard places](https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md#the-game-folder), so `game.json` does not list them, and guides for the players are in `docs/guides/`.
 
 This repository is a pnpm workspace. It installs the core from npm, as any designer's game does, and nothing here reaches into the core's source. The version of the core is named once, in the catalog of `pnpm-workspace.yaml`, and `platform` in each `game.json` names the same version.
 
