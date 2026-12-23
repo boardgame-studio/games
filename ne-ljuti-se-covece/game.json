@@ -3,7 +3,8 @@
   "id": "ne-ljuti-se-covece",
   "name": "Ne ljuti se čoveče",
   "description": "Race four pieces around the board, and send the others back to the start.",
-  "platform": "^0.1.0-next.14",
+  "version": "0.1.0",
+  "platform": "^0.1.0-next.15",
   "capabilities": ["randomness"],
   "tags": ["dice", "race"]
 }
