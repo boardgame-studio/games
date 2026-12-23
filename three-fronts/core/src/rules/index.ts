@@ -32,6 +32,7 @@ import {
   isAdjacent,
   listUncovered,
   type FrontTable,
+  type Place,
   type TableCard,
 } from './table.js';
 import type { BattleRecord, Event } from './events.js';
@@ -376,9 +377,40 @@ function getPlayerView(state: State, playerId: PlayerId): View {
 // ---------------------------------------------------------------------------------------------
 // Legal commands, from what the player knows
 
+/**
+ * What the list of legal commands depends on. A view has it, and so does a state, so that the rules
+ * and the bots need not build a whole view for each move.
+ */
+export interface Situation {
+  readonly me: PlayerId;
+  readonly mode: Mode;
+  readonly turn: PlayerId;
+  readonly fronts: readonly FrontTable[];
+  readonly hand: readonly CardId[];
+  readonly paradrop: readonly PlayerId[];
+  readonly forced: Readonly<Record<PlayerId, CardId | null>>;
+  readonly tasks: readonly Task[];
+  readonly winner: PlayerId | null;
+}
+
+/** The situation of a player in a state. It may hold hidden cards, so it must not leave the rules. */
+export function getSituation(state: State, playerId: PlayerId): Situation {
+  return {
+    me: playerId,
+    mode: state.mode,
+    turn: state.turn,
+    fronts: state.fronts,
+    hand: state.hands[playerId] ?? [],
+    paradrop: state.paradrop,
+    forced: state.forced,
+    tasks: state.tasks,
+    winner: state.winner,
+  };
+}
+
 /** Why a card may go face up to a front, or `null` when it may not. */
 export function getDeployReason(
-  situation: Pick<View, 'mode' | 'paradrop'> & { readonly fronts: readonly FrontTable[] },
+  situation: Pick<Situation, 'mode' | 'paradrop' | 'fronts'>,
   player: PlayerId,
   id: CardId,
   front: number,
@@ -399,36 +431,45 @@ export function getDeployReason(
   return null;
 }
 
-function listPlays(view: View): Command[] {
+function listPlays(view: Situation): Command[] {
   const forced = view.forced[view.me];
   if (forced && view.hand.includes(forced)) {
     return view.fronts.map((_table, front) => ({ type: 'IMPROVISE', card: forced, front }));
   }
-  return view.hand.flatMap((id) =>
-    view.fronts.flatMap((_table, front): Command[] => [
-      ...(getDeployReason(view, view.me, id, front)
-        ? [{ type: 'DEPLOY' as const, card: id, front }]
-        : []),
-      { type: 'IMPROVISE', card: id, front },
-    ]),
-  );
+  // What opens a front to other cards is the same for the whole hand.
+  const open = view.fronts.map((table, front) => ({
+    front: table.front,
+    all:
+      view.paradrop.includes(view.me) ||
+      hasOngoing(view.fronts, view.mode, view.me, 'trade-route', front),
+    weak: hasOngoing(view.fronts, view.mode, view.me, 'airfield', front),
+  }));
+  const plays: Command[] = [];
+  for (const id of view.hand) {
+    const item = getCard(id);
+    for (const [front, target] of open.entries()) {
+      if (item.front === target.front || target.all || (target.weak && item.strength <= 3)) {
+        plays.push({ type: 'DEPLOY', card: id, front });
+      }
+      plays.push({ type: 'IMPROVISE', card: id, front });
+    }
+  }
+  return plays;
 }
 
-const uncoveredWhere = (
-  view: View,
-  filter: (item: ViewCard, front: number, owner: PlayerId) => boolean,
-) => listUncovered(view.fronts, (item, place) => filter(item, place.front, place.owner));
+const uncoveredWhere = (view: Situation, filter: (item: TableCard, place: Place) => boolean) =>
+  listUncovered(view.fronts, filter);
 
-const ownCards = (view: View) =>
+const ownCards = (view: Situation) =>
   view.fronts.flatMap((table, front) =>
     (table.stacks[view.me] ?? []).map((item) => ({ item, front })),
   );
 
-function listStepActions(view: View, step: Step): Command[] {
+function listStepActions(view: Situation, step: Step): Command[] {
   const skip: Command = { type: 'SKIP' };
   switch (step.type) {
     case 'flip': {
-      const targets = uncoveredWhere(view, (_item, front, owner) =>
+      const targets = uncoveredWhere(view, (_item, { front, owner }) =>
         step.scope === 'any'
           ? true
           : step.scope === 'own'
@@ -473,7 +514,11 @@ function listStepActions(view: View, step: Step): Command[] {
     case 'bargain':
       return [
         ...view.hand.flatMap((id) =>
-          uncoveredWhere(view, (item) => item.strength <= getCard(id).strength).map(({ uid }) => ({
+          uncoveredWhere(
+            view,
+            (_item, place) =>
+              getCardStrength(view.fronts, view.mode, place) <= getCard(id).strength,
+          ).map(({ uid }) => ({
             type: 'BARGAIN' as const,
             card: id,
             uid,
@@ -484,7 +529,7 @@ function listStepActions(view: View, step: Step): Command[] {
     case 'exchange':
       return [{ type: 'GIVE' }, { type: 'KEEP' }];
     case 'salvage':
-      return uncoveredWhere(view, (_item, _front, owner) => owner === view.me).map(({ uid }) => ({
+      return uncoveredWhere(view, (_item, { owner }) => owner === view.me).map(({ uid }) => ({
         type: 'SALVAGE',
         uid,
       }));
@@ -530,7 +575,7 @@ function listStepActions(view: View, step: Step): Command[] {
   }
 }
 
-function getAvailableActions(view: View, playerId: PlayerId): readonly Command[] {
+function getAvailableActions(view: Situation, playerId: PlayerId): readonly Command[] {
   if (view.winner !== null || view.me !== playerId) return [];
   const top = view.tasks.at(-1);
   if (top?.kind === 'step')
@@ -873,8 +918,8 @@ function advance(change: Change): void {
     const top = change.state.tasks.at(-1);
     if (!top || change.state.winner !== null) return;
     if (top.kind === 'step') {
-      const view = getPlayerView(change.state, top.step.player);
-      if (listStepActions(view, top.step).some(({ type }) => type !== 'SKIP')) return;
+      const situation = getSituation(change.state, top.step.player);
+      if (listStepActions(situation, top.step).some(({ type }) => type !== 'SKIP')) return;
       change.state = { ...change.state, tasks: change.state.tasks.slice(0, -1) };
       continue;
     }
@@ -913,12 +958,20 @@ function transition(
   command: Command,
   { playerId, random }: { readonly playerId: PlayerId; readonly random: Random },
 ): TransitionResult<State, Event> {
-  const view = getPlayerView(state, playerId);
-  const legal = getAvailableActions(view, playerId);
+  const legal = getAvailableActions(getSituation(state, playerId), playerId);
   const key = JSON.stringify(command);
   if (!legal.some((action) => JSON.stringify(action) === key)) {
     return reject('NOT_ALLOWED', 'This move is not possible now.');
   }
+  return applyLegal(state, command, { playerId, random });
+}
+
+/** Carries out a command that is known to be legal, such as one from the list of legal commands. */
+export function applyLegal(
+  state: State,
+  command: Command,
+  { playerId, random }: { readonly playerId: PlayerId; readonly random: Random },
+): TransitionResult<State, Event> {
   const top = state.tasks.at(-1);
   const step = top?.kind === 'step' ? top.step : null;
   const change: Change = {
