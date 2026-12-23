@@ -2,7 +2,7 @@ import { parseManifest } from '@boardgame-studio/sdk';
 import { checkGame, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../../game.json' with { type: 'json' };
-import { chooseGreedy } from '../src/agents/index.js';
+import { chooseGreedy } from '../src/bots/index.js';
 import game, {
   CARDS,
   FRONTS,

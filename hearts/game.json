@@ -1,9 +1,9 @@
 {
-  "manifestVersion": 2,
+  "manifestVersion": 3,
   "id": "hearts",
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
-  "platform": "^0.1.0-next.5",
+  "platform": "^0.1.0-next.8",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {

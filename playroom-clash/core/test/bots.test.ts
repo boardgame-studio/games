@@ -1,21 +1,21 @@
-import { createRandom, type PlayerAgent, type PlayerId } from '@boardgame-studio/sdk';
+import { createRandom, type Bot, type PlayerId } from '@boardgame-studio/sdk';
 import { createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
-import { determinize, easy, evaluate, medium } from '../src/agents/index.js';
+import { determinize, easy, evaluate, medium } from '../src/bots/index.js';
 import game, { TERRAIN_IDS, type Command, type View } from '../src/rules/index.js';
 import { changeHidden } from './helpers.js';
 
-type Agent = PlayerAgent<View, Command>;
-const randomAgent: Agent = { chooseCommand: ({ actions, random }) => random.pick(actions) };
+type GameBot = Bot<View, Command>;
+const randomBot: GameBot = { chooseCommand: ({ actions, random }) => random.pick(actions) };
 
 /** Plays a match to the end and returns the winner. */
-async function playMatch(agents: Record<PlayerId, Agent>, seed: string, terrain = 'rug') {
+async function playMatch(bots: Record<PlayerId, GameBot>, seed: string, terrain = 'rug') {
   const match = createTestMatch(game, { players: ['p1', 'p2'], seed, options: { terrain } });
   const random = createRandom(`${seed}-agents`);
   for (let moves = 0; !match.session.result && moves < 500; moves++) {
     const [playerId = ''] = match.session.activePlayers;
     const actions = match.session.getAvailableActions(playerId);
-    const command = await agents[playerId]!.chooseCommand({
+    const command = await bots[playerId]!.chooseCommand({
       view: match.view(playerId),
       playerId,
       actions,
@@ -27,7 +27,7 @@ async function playMatch(agents: Record<PlayerId, Agent>, seed: string, terrain 
   return match.session.result?.winners[0];
 }
 
-describe('the agents', () => {
+describe('the bots', () => {
   it('guess hidden troops that fit the view', () => {
     const match = createTestMatch(game, { players: ['ana', 'boris'], seed: 'guess' });
     const view = match.view('ana');
@@ -45,10 +45,10 @@ describe('the agents', () => {
 
   it('easy beats a random player from both seats', { timeout: 60_000 }, async () => {
     for (const [index, terrain] of TERRAIN_IDS.entries()) {
-      expect(await playMatch({ p1: easy, p2: randomAgent }, `e${String(index)}`, terrain)).toBe(
+      expect(await playMatch({ p1: easy, p2: randomBot }, `e${String(index)}`, terrain)).toBe(
         'p1',
       );
-      expect(await playMatch({ p1: randomAgent, p2: easy }, `f${String(index)}`, terrain)).toBe(
+      expect(await playMatch({ p1: randomBot, p2: easy }, `f${String(index)}`, terrain)).toBe(
         'p2',
       );
     }

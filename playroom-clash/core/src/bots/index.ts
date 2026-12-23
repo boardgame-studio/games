@@ -1,5 +1,11 @@
-import type { PlayerAgent, PlayerChoice, PlayerId, Random } from '@boardgame-studio/sdk';
-import { createSearchAgent, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
+import {
+  defineBots,
+  type Bot,
+  type PlayerChoice,
+  type PlayerId,
+  type Random,
+} from '@boardgame-studio/sdk';
+import { createSearchBot, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
 import game, {
   headquartersOf,
   holderOf,
@@ -135,13 +141,34 @@ export function chooseGreedy({ view, playerId, actions, random }: Choice): Comma
 }
 
 /** Plays the best move for now, without looking ahead. */
-export const easy: PlayerAgent<View, Command> = { chooseCommand: chooseGreedy };
+export const easy: Bot<View, Command> = { chooseCommand: chooseGreedy };
 
 /**
  * Looks a few moves ahead in a few hundred short simulations. The simulations stop early and let
  * `evaluate` judge: long random playouts drown out what the evaluation knows (#8).
  */
-export const medium = createSearchAgent(searchModel, { iterations: 200, maxDepth: 4 });
+export const medium = createSearchBot(searchModel, { iterations: 200, maxDepth: 4 });
 
 /** Looks a little further ahead, in three times as many simulations. */
-export const hard = createSearchAgent(searchModel, { iterations: 600, maxDepth: 6 });
+export const hard = createSearchBot(searchModel, { iterations: 600, maxDepth: 6 });
+
+export default defineBots([
+  {
+    id: 'easy',
+    name: 'Easy',
+    description: 'Plays the best move for now, without looking ahead.',
+    bot: easy,
+  },
+  {
+    id: 'medium',
+    name: 'Medium',
+    description: 'Looks a few moves ahead before each move.',
+    bot: medium,
+  },
+  {
+    id: 'hard',
+    name: 'Hard',
+    description: 'Looks further ahead, and takes longer.',
+    bot: hard,
+  },
+]);

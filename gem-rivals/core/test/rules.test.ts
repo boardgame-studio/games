@@ -2,7 +2,7 @@ import { parseManifest, type PlayerId } from '@boardgame-studio/sdk';
 import { checkGame, createTestMatch } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
 import manifest from '../../game.json' with { type: 'json' };
-import { greedy } from '../src/agents/index.js';
+import { greedy } from '../src/bots/index.js';
 import game, {
   CARDS,
   countTokens,

@@ -1,11 +1,12 @@
-import type {
-  GameResult,
-  PlayerAgent,
-  PlayerChoice,
-  PlayerId,
-  Random,
+import {
+  defineBots,
+  type GameResult,
+  type Bot,
+  type PlayerChoice,
+  type PlayerId,
+  type Random,
 } from '@boardgame-studio/sdk';
-import { createSearchAgent, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
+import { createSearchBot, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
 import game, {
   getFrontStrength,
   getWithdrawalPoints,
@@ -170,10 +171,31 @@ export function chooseGreedy({ view, playerId, actions, random }: Choice): Comma
 }
 
 /** Plays the best move for now, without looking ahead. */
-export const easy: PlayerAgent<View, Command> = { chooseCommand: chooseGreedy };
+export const easy: Bot<View, Command> = { chooseCommand: chooseGreedy };
 
 /** Plays a few hundred quick battles before each move. */
-export const medium = createSearchAgent(searchModel, { iterations: 300 });
+export const medium = createSearchBot(searchModel, { iterations: 300 });
 
 /** Plays many more quick battles, and takes longer. */
-export const hard = createSearchAgent(searchModel, { iterations: 1500 });
+export const hard = createSearchBot(searchModel, { iterations: 1500 });
+
+export default defineBots([
+  {
+    id: 'easy',
+    name: 'Easy',
+    description: 'Plays the best move for now, without looking ahead.',
+    bot: easy,
+  },
+  {
+    id: 'medium',
+    name: 'Medium',
+    description: 'Tries a few hundred quick games before each move.',
+    bot: medium,
+  },
+  {
+    id: 'hard',
+    name: 'Hard',
+    description: 'Tries many more quick games, and takes longer.',
+    bot: hard,
+  },
+]);

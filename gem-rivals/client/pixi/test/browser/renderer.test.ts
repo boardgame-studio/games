@@ -1,5 +1,5 @@
 import type { PlayerId } from '@boardgame-studio/sdk';
-import { greedy } from 'gem-rivals/agents';
+import { greedy } from 'gem-rivals/bots';
 import game, { CARDS, ROYALS, TOKENS, type Command, type Event, type View } from 'gem-rivals/rules';
 import {
   checkRenderer,
