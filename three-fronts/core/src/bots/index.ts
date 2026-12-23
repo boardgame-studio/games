@@ -8,7 +8,9 @@ import {
 } from '@boardgame-studio/sdk';
 import { createSearchBot, type SearchModel } from '@boardgame-studio/plugin-ismcts/core';
 import game, {
+  applyLegal,
   getFrontStrength,
+  getSituation,
   getWithdrawalPoints,
   MODES,
   otherPlayer,
@@ -105,14 +107,19 @@ export function evaluate(state: State, playerId: PlayerId, since: number): numbe
   return 0.5 + 0.8 * (chance - 0.5);
 }
 
+/**
+ * The rules for the search. It plays thousands of moves for one decision and takes each from the
+ * list of legal ones, so it neither checks them again nor builds whole views.
+ */
 const searchGame: SearchModel<SearchState, Command, View>['game'] = {
   getActivePlayers: (state) =>
     state.history.length > state.stopAt ? [] : game.getActivePlayers(state),
   transition: (state, command, context) => {
-    const result = game.transition(state, command, context);
+    const result = applyLegal(state, command, context);
     return result.ok ? { ...result, state: { ...result.state, stopAt: state.stopAt } } : result;
   },
-  getPlayerView: (state, playerId) => game.getPlayerView(state, playerId),
+  // The search only lists the legal commands from it, and for that a situation is enough.
+  getPlayerView: (state, playerId) => getSituation(state, playerId) as View,
   getAvailableActions: (view, playerId) => game.getAvailableActions?.(view, playerId) ?? [],
   getGameResult: (state): GameResult | null =>
     state.history.length > state.stopAt && state.winner === null ? null : game.getGameResult(state),
