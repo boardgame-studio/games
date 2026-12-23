@@ -3,7 +3,7 @@
   "id": "hearts",
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
-  "platform": "^0.1.0-next.9",
+  "platform": "^0.1.0-next.12",
   "rules": "core/src/rules/index.ts",
   "clients": [
     {
