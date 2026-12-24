@@ -4,6 +4,7 @@ import {
   FRONT_NAMES,
   getCard,
   getWithdrawalPoints,
+  isMe,
   type CardId,
   type Command,
   type Step,
@@ -34,7 +35,7 @@ function describeUid(view: View, names: Names, uid: number): string {
     for (const [owner, stack] of Object.entries(table.stacks)) {
       const item = stack.find((candidate) => candidate.uid === uid);
       if (!item) continue;
-      const whose = owner === view.me ? 'your' : `${nameOf(names, owner)}'s`;
+      const whose = isMe(view, owner) ? 'your' : `${nameOf(names, owner)}'s`;
       const card = item.card === null ? 'face-down card' : describeItem(item);
       return `${whose} ${card} in ${frontName(view, front)}`;
     }
@@ -51,8 +52,9 @@ function describeAbility(card: CardId): string {
 /** The table as lines of text: the scores, each front with both stacks, and the hand. */
 export function drawTable(view: View, names: Names): string {
   const rival = otherOf(view);
+  const near = nameOf(names, view.me);
   const lines = [
-    `Battle ${String(view.battle)}. You ${String(view.scores[view.me] ?? 0)}, ${nameOf(names, rival)} ${String(view.scores[rival] ?? 0)}, to ${String(view.target)} points.`,
+    `Battle ${String(view.battle)}. ${view.isWatching ? near : 'You'} ${String(view.scores[view.me] ?? 0)}, ${nameOf(names, rival)} ${String(view.scores[rival] ?? 0)}, to ${String(view.target)} points.`,
     '',
   ];
   const rows = view.fronts.map((table) => {
@@ -64,24 +66,31 @@ export function drawTable(view: View, names: Names): string {
     };
     return [
       FRONT_NAMES[table.front],
-      `you ${strength(view.me)}${supplies(view.me)}`,
+      `${view.isWatching ? near : 'you'} ${strength(view.me)}${supplies(view.me)}`,
       `${nameOf(names, rival)} ${strength(rival)}${supplies(rival)}`,
-      table.controller === view.me ? 'yours' : `${nameOf(names, rival)}'s`,
+      isMe(view, table.controller) ? 'yours' : `${nameOf(names, table.controller)}'s`,
     ];
   });
   lines.push(...formatTable(rows));
   for (const table of view.fronts) {
     lines.push(
-      `  ${FRONT_NAMES[table.front]}, yours: ${(table.stacks[view.me] ?? []).map(describeItem).join(', ') || '-'}`,
+      `  ${FRONT_NAMES[table.front]}, ${view.isWatching ? `${near}'s` : 'yours'}: ${(table.stacks[view.me] ?? []).map(describeItem).join(', ') || '-'}`,
       `  ${FRONT_NAMES[table.front]}, ${nameOf(names, rival)}'s: ${(table.stacks[rival] ?? []).map(describeItem).join(', ') || '-'}`,
     );
   }
-  const known = view.revealed[rival] ?? [];
+  const holds = (owner: PlayerId) => {
+    const known = view.revealed[owner] ?? [];
+    return `${nameOf(names, owner)} holds ${plural(view.handSizes[owner] ?? 0, 'card')}${known.length > 0 ? `, among them ${known.map(describeCard).join(', ')}` : ''}.`;
+  };
   lines.push(
     '',
-    view.hand.length === 0 ? 'Your hand is empty.' : 'Your hand:',
-    ...view.hand.map((card) => `  ${describeAbility(card)}`),
-    `${nameOf(names, rival)} holds ${plural(view.handSizes[rival] ?? 0, 'card')}${known.length > 0 ? `, among them ${known.map(describeCard).join(', ')}` : ''}.`,
+    ...(view.isWatching
+      ? [holds(view.me)]
+      : [
+          view.hand.length === 0 ? 'Your hand is empty.' : 'Your hand:',
+          ...view.hand.map((card) => `  ${describeAbility(card)}`),
+        ]),
+    holds(rival),
   );
   return lines.join('\n');
 }

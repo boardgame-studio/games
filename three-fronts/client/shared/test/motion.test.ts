@@ -1,3 +1,4 @@
+import { SPECTATOR_ID } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import game, { type Command, type Event } from 'three-fronts/rules';
 import { startWith } from '../../../core/test/helpers.js';
@@ -41,6 +42,16 @@ describe('the motion of the table', () => {
     expect([...theirs.origins.values()]).toEqual(['other-1']);
   });
 
+  it('brings a card from the closed hand, for someone who watches', () => {
+    const match = startWith({ hands: { ana: ['sky-6', 'sea-6'], boris: ['ground-6', 'sea-5'] } });
+    const look = () => match.view(SPECTATOR_ID);
+    const previous = look();
+    match.send('ana', { type: 'DEPLOY', card: 'sky-6', front: 0 });
+    const events = match.events.flatMap((event) => game.spectators?.getEvent(event) ?? []);
+    const motion = planMotion(previous, look(), events, new Set(['hand-0', 'hand-1']));
+    expect([...motion.origins.values()]).toEqual(['hand-1']);
+  });
+
   it('burns a destroyed card, and only from a place that was there', () => {
     const match = startWith({ boris: [['sky-5'], [], []], hands: { ana: ['sea-6', 'sea-1'] } });
     const { previous, next, events } = step(match, 'ana', 'ana', {
@@ -72,6 +83,7 @@ describe('the motion of the table', () => {
 
   it('names the winner of a battle', () => {
     const names = { ana: 'Ana', boris: 'Boris' };
+    const view = startWith({}).view('ana');
     const record = {
       battle: 2,
       first: 'ana',
@@ -80,13 +92,16 @@ describe('the motion of the table', () => {
       how: 'withdrawal',
       fronts: [],
     } as const;
-    expect(describeBattle(record, 'ana', names)).toEqual({
+    expect(describeBattle(record, view, names)).toEqual({
       title: 'Battle 2: Boris wins 3 points',
       detail: 'You withdrew.',
       isMine: false,
     });
-    expect(describeBattle({ ...record, winner: 'ana', how: 'fronts' }, 'ana', names).title).toBe(
+    expect(describeBattle({ ...record, winner: 'ana', how: 'fronts' }, view, names).title).toBe(
       'Battle 2: You win 3 points',
     );
+    // Someone who watches is not one of them.
+    const watching = describeBattle(record, { ...view, isWatching: true }, names);
+    expect(watching.detail).toBe('Ana withdrew.');
   });
 });

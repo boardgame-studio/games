@@ -4,6 +4,7 @@ import {
   FRONT_NAMES,
   getCard,
   getWithdrawalPoints,
+  isMe,
   WITHDRAWAL,
   type Command,
   type Front,
@@ -20,6 +21,7 @@ import {
   type Choice,
   type Update,
 } from './choices.js';
+import { describeFront, describeWithdrawal } from './motion.js';
 
 export const COLORS = {
   background: '#2c3a2e',
@@ -110,7 +112,7 @@ export function layOut(
   const actions = isWaiting ? [] : update.actions;
   const usable: Update = { ...update, actions };
   const rival = view.players.find((id) => id !== view.me) ?? view.me;
-  const nameOf = (id: string) => (id === view.me ? 'You' : (update.names[id] ?? id));
+  const nameOf = (id: string) => (isMe(view, id) ? 'You' : (update.names[id] ?? id));
   const fieldWidth = Math.max(view.fronts.length, 3) * COLUMN;
   const columnX = (front: number) =>
     fieldWidth / 2 + (front - (view.fronts.length - 1) / 2) * COLUMN;
@@ -162,7 +164,7 @@ export function layOut(
         cards.push({
           key: `card-${String(item.uid)}`,
           hit: use !== null || isTarget ? `uid:${String(item.uid)}` : null,
-          label: `${mine ? 'Your' : `${nameOf(owner)}'s`} ${
+          label: `${isMe(view, owner) ? 'Your' : `${nameOf(owner)}'s`} ${
             item.card === null ? 'face-down card' : describeCard(item.card)
           }${item.faceUp || item.card === null ? '' : ' (face down)'} in ${where}`,
           pose: {
@@ -185,8 +187,28 @@ export function layOut(
     }
   });
 
-  // The player's hand, at the bottom.
+  // The player's hand, at the bottom. Someone who watches sees it closed.
   const hand = view.hand;
+  const closed = view.isWatching ? (view.handSizes[view.me] ?? 0) : 0;
+  const closedStep = Math.min(CARD.width + 8, (fieldWidth - CARD.width) / Math.max(closed - 1, 1));
+  for (let index = 0; index < closed; index++) {
+    const id = view.revealed[view.me]?.[index] ?? null;
+    cards.push({
+      key: `hand-${String(index)}`,
+      hit: null,
+      label: id
+        ? `${describeCard(id)}, revealed in the hand of ${nameOf(view.me)}`
+        : `A card in the hand of ${nameOf(view.me)}`,
+      pose: {
+        x: fieldWidth / 2 + (index - (closed - 1) / 2) * closedStep,
+        y: handTop + CARD.height / 2,
+        width: CARD.width,
+        alpha: 1,
+      },
+      look: { face: id, note: null, strength: null, outline: null },
+      isPressed: false,
+    });
+  }
   const handStep = Math.min(
     CARD.width + 8,
     (fieldWidth - CARD.width) / Math.max(hand.length - 1, 1),
@@ -217,8 +239,6 @@ export function layOut(
   const fronts: FrontSpot[] = view.fronts.map((table, index) => {
     const x = columnX(index);
     const command = frontCommand(usable, choice, index);
-    const holder = table.controller === view.me ? 'you hold it' : `${nameOf(rival)} holds it`;
-    const name = FRONT_NAMES[table.front];
     return {
       index,
       front: table.front,
@@ -233,9 +253,7 @@ export function layOut(
       board: { x: x - BOARD.width / 2, y: tileTop + 28, width: BOARD.width, height: BOARD.height },
       theirsY: tileTop + 14,
       mineY: tileTop + TILE - 14,
-      label: `${name}: you ${String(table.strength[view.me] ?? 0)}, ${nameOf(rival)} ${String(
-        table.strength[rival] ?? 0,
-      )}, ${holder}`,
+      label: describeFront(view, table, update.names),
       isLit: command !== null,
     };
   });
@@ -310,9 +328,9 @@ export function layOut(
 
   // The scores, the withdrawal table and the battles stay on the table.
   const role = view.first === view.me ? 'first' : 'second';
-  const now = getWithdrawalPoints(view.mode, role, view.hand.length);
+  const now = getWithdrawalPoints(view.mode, role, view.handSizes[view.me] ?? 0);
   const panelLines: PanelLine[] = [
-    { text: `If you withdraw now, ${nameOf(rival)} gets ${plural(now, 'point')}.`, isStrong: true },
+    { text: describeWithdrawal(view, now, update.names), isStrong: true },
     {
       text: `As the ${role === 'first' ? '1st' : '2nd'} player, cards in hand → points:`,
       isStrong: false,

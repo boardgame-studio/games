@@ -249,6 +249,8 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  // The game has no secrets, so people who watch see what the players see.
+  spectators: { getView: getPlayerView, getEvent: getPlayerEvent },
   getAvailableActions,
   getGameResult,
 });

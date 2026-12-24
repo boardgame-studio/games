@@ -408,6 +408,15 @@ export async function createTable(
           isDisabled: !isBaseLive(place),
         };
       }),
+      ...(view.isWatching
+        ? [
+            {
+              id: 'near-rack',
+              label: describeHiddenRack(view, view.me, current.names),
+              bounds: toScreen({ x: 0, y: rackTop() + 34, width, height: TOY }),
+            },
+          ]
+        : []),
       ...view.rack.map((troop, index) => ({
         id: `toy:${String(index)}`,
         label: describeKind(troop),
@@ -418,7 +427,7 @@ export async function createTable(
       })),
       {
         id: 'mine',
-        label: `You: ${describeCounts(view, view.me)}`,
+        label: `${view.isWatching ? nameOf(view.me) : 'You'}: ${describeCounts(view, view.me)}`,
         bounds: toScreen({ x: 0, y: rackTop(), width, height: 30 }),
       },
       {
@@ -741,9 +750,14 @@ export async function createTable(
     drawPiles(view, rival, left + 0.25 * STEP, TOP - 40);
 
     // The player's line and rack.
-    myLine.text = `${isActive(view.me) ? '▶ ' : ''}You · ${describeCounts(view, view.me)}`;
+    myLine.text = `${isActive(view.me) ? '▶ ' : ''}${view.isWatching ? nameOf(view.me) : 'You'} · ${describeCounts(view, view.me)}`;
     myLine.position.set(left + 0.25 * STEP, rackTop() + 12);
     drawPiles(view, view.me, left + 0.25 * STEP, rackTop() + 34 + TOY + 28);
+    const closed = view.isWatching ? (view.rackSizes[view.me] ?? 0) : 0;
+    for (let index = 0; index < closed; index++) {
+      const x = width / 2 + (index - (closed - 1) / 2) * (BACK + 12);
+      drawBack(view, view.me, { x, y: rackTop() + 34 + TOY / 2 }, BACK);
+    }
     view.rack.forEach((troop, index) => {
       const bounds = toyBounds(index);
       hits.push({ id: `toy:${String(index)}`, bounds });

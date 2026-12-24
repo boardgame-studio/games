@@ -3,6 +3,7 @@ import {
   defineGame,
   reject,
   z,
+  SPECTATOR_ID,
   type GameResult,
   type PlayerId,
   type Random,
@@ -263,7 +264,10 @@ export interface FrontView extends FrontTable<ViewCard> {
 }
 
 export interface View {
+  /** The player at the near side of the table. For someone who watches it is the first player. */
   readonly me: PlayerId;
+  /** The view belongs to someone without a seat, so `me` is not the one who looks at it. */
+  readonly isWatching: boolean;
   readonly mode: Mode;
   readonly players: readonly PlayerId[];
   readonly battle: number;
@@ -285,6 +289,11 @@ export interface View {
   readonly unknown: readonly CardId[];
   readonly history: readonly BattleRecord[];
   readonly winner: PlayerId | null;
+}
+
+/** Whether the player is the one who looks at the view, so that a client says "you". */
+export function isMe(view: Pick<View, 'me' | 'isWatching'>, playerId: PlayerId): boolean {
+  return !view.isWatching && playerId === view.me;
 }
 
 function getPlayerView(state: State, playerId: PlayerId): View {
@@ -345,7 +354,9 @@ function getPlayerView(state: State, playerId: PlayerId): View {
   }
   const order = state.fronts.map(({ front }) => front);
   return {
-    me: playerId,
+    // The table of someone who watches is drawn from the side of the first player.
+    me: playerId === SPECTATOR_ID ? (state.players[0] ?? playerId) : playerId,
+    isWatching: playerId === SPECTATOR_ID,
     mode: state.mode,
     players,
     battle: state.battle,
@@ -1160,6 +1171,10 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: {
+    getView: (state) => getPlayerView(state, SPECTATOR_ID),
+    getEvent: (event) => getPlayerEvent(event, SPECTATOR_ID),
+  },
   getAvailableActions,
   getGameResult,
 });

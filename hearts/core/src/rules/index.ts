@@ -13,6 +13,7 @@ import {
   startPhase,
   viewHands,
   z,
+  SPECTATOR_ID,
   type CommandContext,
   type GameResult,
   type Hands,
@@ -110,7 +111,10 @@ export interface View {
   readonly phase: PhaseName;
   readonly activePlayers: readonly PlayerId[];
   readonly hands: Readonly<Record<PlayerId, HandView<PlayingCard>>>;
-  /** Who receives the player's cards in this round, and the cards if they are chosen. */
+  /**
+   * Who receives the player's cards in this round, and the cards if they are chosen. It is `null` in
+   * a round without passing, and for people who watch.
+   */
   readonly passing: {
     readonly to: PlayerId;
     readonly cards: readonly PlayingCard[] | null;
@@ -284,16 +288,33 @@ function finishRound(
   ]);
 }
 
-function getPlayerView(state: State, playerId: PlayerId): View {
-  const { players, target, round, phase, passes, trick, lastTrick, heartsBroken, scores } = state;
-  const from = getPassSource(players, round, playerId);
-  const received = passes[from];
+/** What everybody sees: the table without the cards in the hands, and without who passed what. */
+function getPublicView(state: State): View {
+  const { players, target, round, phase, trick, lastTrick, heartsBroken, scores } = state;
   return {
     players,
     target,
     round,
     phase: phase.name,
     activePlayers: getActivePlayers(state),
+    hands: viewHands(state.hands, SPECTATOR_ID),
+    passing: null,
+    received: null,
+    trick,
+    lastTrick,
+    lastRound: state.lastRound,
+    heartsBroken,
+    roundPoints: getRoundPoints(state),
+    scores,
+  };
+}
+
+function getPlayerView(state: State, playerId: PlayerId): View {
+  const { players, round, phase, passes } = state;
+  const from = getPassSource(players, round, playerId);
+  const received = passes[from];
+  return {
+    ...getPublicView(state),
     hands: viewHands(state.hands, playerId),
     passing:
       getPassOffset(round) === 0
@@ -301,12 +322,6 @@ function getPlayerView(state: State, playerId: PlayerId): View {
         : { to: getPassTarget(players, round, playerId), cards: passes[playerId] ?? null },
     // Nobody may see the cards before everybody has chosen.
     received: phase.name === 'PLAY' && received ? { from, cards: received } : null,
-    trick,
-    lastTrick,
-    lastRound: state.lastRound,
-    heartsBroken,
-    roundPoints: getRoundPoints(state),
-    scores,
   };
 }
 
@@ -395,6 +410,10 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: {
+    getView: getPublicView,
+    getEvent: (event) => getPlayerEvent(event, SPECTATOR_ID),
+  },
   getAvailableActions,
   getGameResult,
 });

@@ -8,7 +8,15 @@ import {
   h,
   KIT_STYLES,
 } from '@boardgame-studio/renderer-kit-dom';
-import { describeBattle, NO_MOTION, planMotion, shareOf, type Motion } from 'three-fronts-shared';
+import {
+  describeBattle,
+  describeFront,
+  describeWithdrawal,
+  NO_MOTION,
+  planMotion,
+  shareOf,
+  type Motion,
+} from 'three-fronts-shared';
 import {
   BATTLE_POINTS,
   describeCard,
@@ -17,6 +25,7 @@ import {
   getCard,
   getWithdrawalPoints,
   WITHDRAWAL,
+  isMe,
   type CardId,
   type Command,
   type Event,
@@ -420,10 +429,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
 
   /** A card on the table, in a stack. */
   function tableCard(current: Update, item: ViewCard, front: number, owner: PlayerId): HTMLElement {
-    const mine = owner === current.view.me;
     const where = FRONT_NAMES[current.view.fronts[front]?.front ?? 'sky'];
     const known = item.card;
-    const label = `${mine ? 'Your' : `${nameOf(owner)}'s`} ${
+    const label = `${isMe(current.view, owner) ? 'Your' : `${nameOf(owner)}'s`} ${
       known === null ? 'face-down card' : describeCard(known)
     }${item.faceUp || known === null ? '' : ' (face down)'} in ${where}`;
     const command = tableCommand(item.uid);
@@ -476,7 +484,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
                 table.controller === id ? ' is-holding' : ''
               }`,
             },
-            `${table.controller === id ? '★ ' : ''}${id === view.me ? 'You' : nameOf(id)} ${String(strength(id))}`,
+            `${table.controller === id ? '★ ' : ''}${isMe(view, id) ? 'You' : nameOf(id)} ${String(strength(id))}`,
             supplies > 0
               ? h('span', { class: 'tf-supplies' }, image('supply', ''), `+${String(supplies)}`)
               : null,
@@ -484,7 +492,6 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         };
         const command = frontCommand(front);
         const name = FRONT_NAMES[table.front];
-        const holder = table.controller === view.me ? 'you hold it' : `${nameOf(rival)} holds it`;
         const stack = (owner: PlayerId) =>
           h(
             'div',
@@ -512,9 +519,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
                   : ` is-captured-${captured === view.me ? 'mine' : 'theirs'}`
               }`,
               type: 'button',
-              'aria-label': `${name}: you ${String(strength(view.me))}, ${nameOf(rival)} ${String(
-                strength(rival),
-              )}, ${holder}`,
+              'aria-label': describeFront(view, table, current.names),
               onclick: () => {
                 if (command && moves.picked === null) sendOnce(command);
               },
@@ -542,35 +547,45 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
 
   function renderHands(current: Update): void {
     const { view } = current;
-    const rival = otherOf(current);
-    const count = view.handSizes[rival] ?? 0;
-    const revealed = view.revealed[rival] ?? [];
-    other.replaceChildren(
-      h(
-        'span',
-        { class: `tf-who${view.turn === rival && !current.result ? ' is-active' : ''}` },
-        `${nameOf(rival)} (${view.first === rival ? '1st' : '2nd'}) · ${plural(count, 'card')}`,
-      ),
-      h(
-        'span',
-        { class: 'tf-backs' },
-        ...Array.from({ length: count }, (_item, index) => {
-          const id = revealed[index];
-          return h(
-            'span',
-            {
-              class: 'tf-small',
-              role: 'img',
-              'data-card': id ?? null,
-              'aria-label': id
-                ? `${describeCard(id)}, revealed in the hand of ${nameOf(rival)}`
-                : `A card in the hand of ${nameOf(rival)}`,
-            },
-            id ? image(`cards/${id}`, '') : image('back', ''),
-          );
-        }),
-      ),
+    /** A closed hand: who holds it, and the back of each card that was not revealed. */
+    const closedHand = (owner: PlayerId) => {
+      const count = view.handSizes[owner] ?? 0;
+      const revealed = view.revealed[owner] ?? [];
+      return [
+        h(
+          'span',
+          { class: `tf-who${view.turn === owner && !current.result ? ' is-active' : ''}` },
+          `${nameOf(owner)} (${view.first === owner ? '1st' : '2nd'}) · ${plural(count, 'card')}`,
+        ),
+        h(
+          'span',
+          { class: 'tf-backs' },
+          ...Array.from({ length: count }, (_item, index) => {
+            const id = revealed[index];
+            return h(
+              'span',
+              {
+                class: 'tf-small',
+                role: 'img',
+                'data-card': id ?? null,
+                'aria-label': id
+                  ? `${describeCard(id)}, revealed in the hand of ${nameOf(owner)}`
+                  : `A card in the hand of ${nameOf(owner)}`,
+              },
+              id ? image(`cards/${id}`, '') : image('back', ''),
+            );
+          }),
+        ),
+      ];
+    };
+    other.replaceChildren(...closedHand(otherOf(current)));
+    // Someone who watches sees the near hand closed too.
+    hand.classList.toggle('is-closed', view.isWatching);
+    hand.setAttribute(
+      'aria-label',
+      view.isWatching ? `The hand of ${nameOf(view.me)}` : 'Your hand',
     );
+    hand.replaceChildren(...(view.isWatching ? closedHand(view.me) : [handCards]));
 
     handCards.replaceChildren(
       ...view.hand.map((id) => {
@@ -607,9 +622,9 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   function renderScores(current: Update): void {
     const { view } = current;
     const rival = otherOf(current);
-    const who = (id: PlayerId) => (id === view.me ? 'You' : nameOf(id));
+    const who = (id: PlayerId) => (isMe(view, id) ? 'You' : nameOf(id));
     const role = view.first === view.me ? 'first' : 'second';
-    const now = getWithdrawalPoints(view.mode, role, view.hand.length);
+    const now = getWithdrawalPoints(view.mode, role, view.handSizes[view.me] ?? 0);
     scores.show(
       h(
         'table',
@@ -668,7 +683,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       h(
         'p',
         { class: 'tf-note-line' },
-        `If you withdraw now, ${nameOf(rival)} gets ${plural(now, 'point')}. As the ${role === 'first' ? '1st' : '2nd'} player you give:`,
+        `${describeWithdrawal(view, now, current.names)} The ${role === 'first' ? '1st' : '2nd'} player gives:`,
       ),
       h(
         'table',
@@ -701,10 +716,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
     const current = update;
     if (!current) return;
-    const { title, detail, isMine } = describeBattle(record, current.view.me, {
-      ...current.names,
-      [current.view.me]: 'You',
-    });
+    const { title, detail, isMine } = describeBattle(record, current.view, current.names);
     banner.replaceChildren(
       h('strong', { class: 'tf-banner-title' }, title),
       h('span', { class: 'tf-banner-detail' }, detail),

@@ -3,6 +3,7 @@ import {
   defineGame,
   reject,
   z,
+  SPECTATOR_ID,
   type GameResult,
   type PlayerId,
   type Random,
@@ -279,7 +280,10 @@ function getActivePlayers(state: State): readonly PlayerId[] {
 // The view
 
 export interface View extends Table {
+  /** The player at the near side of the table. For someone who watches it is the first player. */
   readonly me: PlayerId;
+  /** The view belongs to someone without a seat, so `me` is not the one who looks at it. */
+  readonly isWatching: boolean;
   readonly goal: number;
   readonly turn: PlayerId;
   /** The viewer's own rack. */
@@ -304,6 +308,11 @@ export interface View extends Table {
 const sizes = (record: Readonly<Record<PlayerId, readonly unknown[]>>) =>
   Object.fromEntries(Object.entries(record).map(([id, list]) => [id, list.length]));
 
+/** Whether the player is the one who looks at the view, so that a client says "you". */
+export function isMe(view: Pick<View, 'me' | 'isWatching'>, playerId: PlayerId): boolean {
+  return !view.isWatching && playerId === view.me;
+}
+
 function getPlayerView(state: State, playerId: PlayerId): View {
   const unknown = Object.fromEntries(
     state.players.map((id) => [
@@ -316,7 +325,9 @@ function getPlayerView(state: State, playerId: PlayerId): View {
     ]),
   );
   return {
-    me: playerId,
+    // The table of someone who watches is drawn from the side of the first player.
+    me: playerId === SPECTATOR_ID ? (state.players[0] ?? playerId) : playerId,
+    isWatching: playerId === SPECTATOR_ID,
     players: state.players,
     terrain: state.terrain,
     specials: state.specials,
@@ -622,6 +633,10 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: {
+    getView: (state) => getPlayerView(state, SPECTATOR_ID),
+    getEvent: (event) => getPlayerEvent(event, SPECTATOR_ID),
+  },
   getAvailableActions,
   getGameResult,
 });

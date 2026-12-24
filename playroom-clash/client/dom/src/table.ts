@@ -12,6 +12,7 @@ import {
   describeEvent,
   isHeadquarters,
   kindLabel,
+  isMe,
   otherPlayer,
   SPECIALS,
   specialOf,
@@ -267,7 +268,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       piles(current, rival),
     );
     const picked = pickedKind();
+    const closed = view.isWatching ? (view.rackSizes[view.me] ?? 0) : 0;
+    rack.setAttribute(
+      'aria-label',
+      view.isWatching ? describeHiddenRack(view, view.me, current.names) : 'Your rack',
+    );
     rack.replaceChildren(
+      ...Array.from({ length: closed }, () => back(view, view.me)),
       ...view.rack.map((kind, index) => {
         const legal = !isWaiting && canPlace(current, kind);
         return h(
@@ -289,7 +296,11 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       }),
     );
     mine.replaceChildren(
-      h('span', { class: `pc-who${isActive(view.me) ? ' is-active' : ''}` }, 'You'),
+      h(
+        'span',
+        { class: `pc-who${isActive(view.me) ? ' is-active' : ''}` },
+        view.isWatching ? nameOf(view.me) : 'You',
+      ),
       rack,
       h('span', { class: 'pc-counts' }, describeCounts(view, view.me)),
       piles(current, view.me),
@@ -419,7 +430,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   function renderPanels(current: Update): void {
     const { view } = current;
     const rival = otherPlayer(view, view.me);
-    const who = (id: PlayerId) => (id === view.me ? 'You' : nameOf(id));
+    const who = (id: PlayerId) => (isMe(view, id) ? 'You' : nameOf(id));
     medals.show(
       h(
         'table',

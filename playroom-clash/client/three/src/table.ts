@@ -895,6 +895,10 @@ export async function createTable(
   const enemyRackOf = (index: number, count: number) =>
     new Vector3((index - (count - 1) / 2) * 0.65, 0, -(board?.height ?? 0) / 2 - RACK_GAP);
 
+  /** The same for the near player, when somebody without a seat looks at the table. */
+  const closedRackOf = (index: number, count: number) =>
+    new Vector3((index - (count - 1) / 2) * 0.65, 0, (board?.height ?? 0) / 2 + RACK_GAP);
+
   const clearPieces = () => {
     for (const child of pieces.children) {
       if (!(child instanceof Mesh) || child.userData.disposable !== true) continue;
@@ -985,6 +989,10 @@ export async function createTable(
     const rival = otherPlayer(view, view.me);
     const hidden = view.rackSizes[rival] ?? 0;
     for (let index = 0; index < hidden; index++) addHidden(view, rival, enemyRackOf(index, hidden));
+    const closed = view.isWatching ? (view.rackSizes[view.me] ?? 0) : 0;
+    for (let index = 0; index < closed; index++) {
+      addHidden(view, view.me, closedRackOf(index, closed));
+    }
     for (const owner of [view.me, rival]) {
       const side = sideOf(view, owner);
       discardOf(view, owner).forEach((troop, index) => {
@@ -1010,7 +1018,7 @@ export async function createTable(
     status.textContent = instruction(current, pickedKind(), isWaiting);
     const active = (id: string) =>
       !current.result && current.activePlayers.includes(id) ? '▶ ' : '';
-    score.textContent = `${active(view.me)}You: ${describeCounts(view, view.me)} — ${active(rival)}${nameOf(rival)}: ${describeCounts(view, rival)}`;
+    score.textContent = `${active(view.me)}${view.isWatching ? nameOf(view.me) : 'You'}: ${describeCounts(view, view.me)} — ${active(rival)}${nameOf(rival)}: ${describeCounts(view, rival)}`;
     bar.replaceChildren(
       ...(isWaiting || current.result
         ? []
@@ -1086,6 +1094,18 @@ export async function createTable(
         ),
       ),
     });
+    if (view.isWatching) {
+      const closed = view.rackSizes[view.me] ?? 0;
+      items.push({
+        id: 'near-rack',
+        label: describeHiddenRack(view, view.me, current.names),
+        bounds: toScreen(
+          [0, Math.max(closed - 1, 0)].flatMap((index) =>
+            around(closedRackOf(index, Math.max(closed, 1)), STANDEE / 2, STANDEE + 0.2),
+          ),
+        ),
+      });
+    }
     for (const owner of [rival, view.me]) {
       const side = sideOf(view, owner);
       const count = discardOf(view, owner).length;

@@ -255,27 +255,27 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       (_, index) => view.players[(start + index) % view.players.length] ?? '',
     );
     const ownTeam = getTeam(view.players, playerId);
-    others.replaceChildren(
-      ...order.slice(1).map((id) => {
-        const count = view.hands[id]?.count ?? 0;
-        const team = view.teams[getTeam(view.players, id)];
-        const isPartner = getTeam(view.players, id) === ownTeam;
-        return h(
-          'div',
-          {
-            class: `tb-seat${view.activePlayer === id ? ' is-active' : ''}`,
-            'data-player': id,
-          },
-          h('span', { class: 'tb-backs' }, ...Array.from({ length: count }, () => back())),
-          h('span', { class: 'tb-name' }, `${nameOf(id)}${isPartner ? ' (partner)' : ''}`),
-          h(
-            'span',
-            { class: 'tb-count' },
-            `${plural(count, 'card')} · ${plural(team?.score ?? 0, 'point')}`,
-          ),
-        );
-      }),
-    );
+    const isWatching = !view.players.includes(playerId);
+    const seat = (id: PlayerId) => {
+      const count = view.hands[id]?.count ?? 0;
+      const team = view.teams[getTeam(view.players, id)];
+      const isPartner = !isWatching && getTeam(view.players, id) === ownTeam;
+      return h(
+        'div',
+        {
+          class: `tb-seat${view.activePlayer === id ? ' is-active' : ''}`,
+          'data-player': id,
+        },
+        h('span', { class: 'tb-backs' }, ...Array.from({ length: count }, () => back())),
+        h('span', { class: 'tb-name' }, `${nameOf(id)}${isPartner ? ' (partner)' : ''}`),
+        h(
+          'span',
+          { class: 'tb-count' },
+          `${plural(count, 'card')} · ${plural(team?.score ?? 0, 'point')}`,
+        ),
+      );
+    };
+    others.replaceChildren(...order.slice(1).map(seat));
 
     const inPlay = view.play?.status === 'CHOOSING' ? view.play : null;
     play.hidden = inPlay === null;
@@ -312,7 +312,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
     const legal = new Set(
       current.actions.flatMap((action) => (action.type === 'PLAY_CARD' ? [action.card] : [])),
     );
+    hand.setAttribute(
+      'aria-label',
+      isWatching ? `The hand of ${nameOf(order[0] ?? '')}` : 'Your hand',
+    );
+    // Someone who watches sees one more seat where a player has their hand.
     hand.replaceChildren(
+      ...(isWatching && order[0] !== undefined ? [seat(order[0])] : []),
       ...own.map((card) => {
         const canPlay = legal.has(card) && !isWaiting;
         const element = createCard(card, {

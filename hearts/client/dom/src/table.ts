@@ -234,7 +234,8 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       const played = cards.find((entry) => entry.playerId === id);
       slots[seat].replaceChildren(...(played ? [createCard(played.card)] : []));
       slots[seat].dataset.player = id;
-      if (seat === 'bottom') continue;
+      // The player who looks has their hand there. Someone who watches sees one more seat.
+      if (id === current.playerId) continue;
       const count = view.hands[id]?.count ?? 0;
       seats[seat].classList.toggle('is-active', view.activePlayers.includes(id));
       seats[seat].replaceChildren(
@@ -248,12 +249,18 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       );
     }
 
+    const isWatching = !view.players.includes(current.playerId);
     const own = view.hands[current.playerId]?.cards ?? [];
     const legal = new Set(
       current.actions.flatMap((action) => (action.type === 'PLAY_CARD' ? [action.card] : [])),
     );
     const received = new Set(view.received?.cards ?? []);
+    hand.setAttribute(
+      'aria-label',
+      isWatching ? `The hand of ${nameOf(order[0]?.[1] ?? '')}` : 'Your hand',
+    );
     hand.replaceChildren(
+      ...(isWatching ? [seats.bottom] : []),
       ...own.map((card) => {
         const canPlay = view.phase === 'PLAY' && legal.has(card) && !isWaiting;
         const element = createCard(card, {

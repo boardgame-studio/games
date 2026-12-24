@@ -8,7 +8,8 @@ export interface Snapshot {
 
 /**
  * The key of a card of the page, the same as the shared layout's: `card-<uid>` on the table,
- * `hand-<card>` in the hand, and `other-<index>` in the other commander's hand.
+ * `hand-<card>` in the hand, `hand-<index>` in the closed one of someone who watches, and
+ * `other-<index>` in the other commander's hand.
  */
 function keysOf(root: HTMLElement): Map<string, HTMLElement> {
   const keys = new Map<string, HTMLElement>();
@@ -18,9 +19,16 @@ function keysOf(root: HTMLElement): Map<string, HTMLElement> {
   for (const element of root.querySelectorAll<HTMLElement>('.tf-hand-cards [data-card]')) {
     keys.set(`hand-${element.dataset.card ?? ''}`, element);
   }
-  root.querySelectorAll<HTMLElement>('.tf-backs > .tf-small').forEach((element, index) => {
-    keys.set(`other-${String(index)}`, element);
-  });
+  for (const [area, prefix] of [
+    ['.tf-other', 'other'],
+    ['.tf-hand', 'hand'],
+  ] as const) {
+    root
+      .querySelectorAll<HTMLElement>(`${area} .tf-backs > .tf-small`)
+      .forEach((element, index) => {
+        keys.set(`${prefix}-${String(index)}`, element);
+      });
+  }
   return keys;
 }
 

@@ -46,6 +46,18 @@ importers:
 
   .:
     devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.17
+      '@boardgame-studio/renderer-protocol':
+        specifier: 'catalog:'
+        version: 0.1.0-next.17
+      '@boardgame-studio/renderer-testkit':
+        specifier: 'catalog:'
+        version: 0.1.0-next.17
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.17
       '@boardgame-studio/studio-cli':
         specifier: 'catalog:'
         version: 0.1.0-next.17(@types/node@24.19.5)(zod@4.6.7)
@@ -557,6 +569,10 @@ importers:
       three-fronts:
         specifier: workspace:*
         version: link:../../core
+    devDependencies:
+      '@boardgame-studio/sdk':
+        specifier: 'catalog:'
+        version: 0.1.0-next.17
 
   three-fronts/client/terminal:
     dependencies:

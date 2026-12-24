@@ -343,6 +343,12 @@ export async function createTable(
   const seatOf = (current: Update, id: PlayerId): Seat =>
     seatsOf(current.view, current.playerId).find(([, player]) => player === id)?.[0] ?? 'bottom';
 
+  /** Someone who watches sees the near player as one more seat, where a player has their hand. */
+  const seatAt = (current: Update, seat: Seat): Point =>
+    seat === 'bottom' && !current.view.players.includes(current.playerId)
+      ? { x: shape.seats.bottom.x, y: shape.handY }
+      : shape.seats[seat];
+
   function describeStatus(current: Update): string {
     const { view } = current;
     if (current.result) return describeTurn(current);
@@ -471,11 +477,11 @@ export async function createTable(
 
     for (const [seat, id] of seatsOf(view, current.playerId)) {
       const views = seatViews[seat];
-      const at = shape.seats[seat];
+      const at = seatAt(current, seat);
       const count = view.hands[id]?.count ?? 0;
       const isActive = view.activePlayers.includes(id) && !current.result;
       const isWinner = current.result?.winners.includes(id) ?? false;
-      const isMe = seat === 'bottom';
+      const isMe = id === current.playerId;
       views.container.position.set(at.x, at.y);
       views.hand.setCount(isMe ? 0 : count);
       views.hand.container.scale.set(shape.backWidth / CARD_SIZE.width);
@@ -540,13 +546,14 @@ export async function createTable(
     if (!current) return;
     const { view } = current;
     const seat = (where: Seat, id: PlayerId): AccessItem => {
-      const at = shape.seats[where];
+      const at = seatAt(current, where);
       const count = view.hands[id]?.count ?? 0;
       const turn = view.activePlayers.includes(id) && !current.result ? ', playing' : '';
-      const who = where === 'bottom' ? 'You' : nameOf(id);
+      const isMe = id === current.playerId;
+      const who = isMe ? 'You' : nameOf(id);
       return {
         id: `seat-${id}`,
-        label: `${who}${turn}: ${where === 'bottom' ? '' : `${plural(count, 'card')}, `}${plural(
+        label: `${who}${turn}: ${isMe ? '' : `${plural(count, 'card')}, `}${plural(
           view.roundPoints[id] ?? 0,
           'point',
         )} this round, ${String(view.scores[id] ?? 0)} in all`,
@@ -714,7 +721,7 @@ export async function createTable(
         const player = (shownTrick ?? current.view.trick).find(
           (entry) => entry.card === card,
         )?.playerId;
-        const at = shape.seats[seatOf(current, player ?? current.playerId)];
+        const at = seatAt(current, seatOf(current, player ?? current.playerId));
         node.setPose({ x: at.x, y: at.y, width: shape.backWidth, alpha: 0.4 });
       } else {
         node.setPose({ ...pose, y: pose.y + 40, alpha: 0 });
@@ -768,7 +775,7 @@ export async function createTable(
             await animate(duration);
             await wait(HOLD / speed);
             if (stopped()) return null;
-            const at = shape.seats[seatOf(message, last.winner)];
+            const at = seatAt(message, seatOf(message, last.winner));
             const away = new Map(
               last.cards.map(
                 ({ card }) =>
