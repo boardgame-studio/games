@@ -14,9 +14,5 @@
   "dependencies": {
     "@boardgame-studio/renderer-protocol": "catalog:",
     "playroom-clash": "workspace:*"
-  },
-  "devDependencies": {
-    "@boardgame-studio/core-testkit": "catalog:",
-    "@boardgame-studio/sdk": "catalog:"
   }
 }

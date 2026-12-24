@@ -387,13 +387,6 @@ importers:
       playroom-clash:
         specifier: workspace:*
         version: link:../../core
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: 'catalog:'
-        version: 0.1.0-next.18
-      '@boardgame-studio/sdk':
-        specifier: 'catalog:'
-        version: 0.1.0-next.18
 
   playroom-clash/client/three:
     dependencies:

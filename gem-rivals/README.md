@@ -27,7 +27,7 @@ When nobody has a privilege left, the player who should get one takes it from th
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). Each folder with code is a package of its own:
+The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md). Each folder with code is a package of its own:
 
 | Folder          | Package             | Holds                                                              |
 | --------------- | ------------------- | ------------------------------------------------------------------ |

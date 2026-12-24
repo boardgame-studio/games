@@ -12,13 +12,13 @@ import {
 
 type PlayerId = string;
 
-export const CARD = { width: 84, height: 118 } as const;
-export const SMALL = { width: 54, height: 76 } as const;
+const CARD = { width: 84, height: 118 } as const;
+const SMALL = { width: 54, height: 76 } as const;
 const GAP = 8;
 /** The board image is 520 wide, with places of 100 that start 10 from its edge. */
-export const BOARD_SIZE = 340;
+const BOARD_SIZE = 340;
 const BOARD_SCALE = BOARD_SIZE / 520;
-export const HEAD = 122;
+const HEAD = 122;
 const BUTTON_HEIGHT = 38;
 const PANEL_HEIGHT = 292;
 
@@ -31,7 +31,7 @@ export interface ButtonSpec {
   readonly isEnabled: boolean;
 }
 
-export interface PlacedButton extends ButtonSpec {
+interface PlacedButton extends ButtonSpec {
   readonly rect: Rectangle;
 }
 

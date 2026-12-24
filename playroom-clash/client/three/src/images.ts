@@ -21,15 +21,3 @@ export async function loadImages(
   );
   return images;
 }
-
-/** Draws an image into a box of a canvas, or returns `false` when it has no size to draw. */
-export function drawImage(
-  context: CanvasRenderingContext2D,
-  image: HTMLImageElement | undefined,
-  width: number,
-  height: number,
-): boolean {
-  if (!image || image.naturalWidth === 0 || image.naturalHeight === 0) return false;
-  context.drawImage(image, 0, 0, width, height);
-  return true;
-}

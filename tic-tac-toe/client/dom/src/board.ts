@@ -30,7 +30,7 @@ const placeOf = (cell: number) =>
   `row ${String(Math.floor(cell / SIZE) + 1)}, column ${String((cell % SIZE) + 1)}`;
 
 /** The status line above the board: whose turn it is, with the mark, or how the match ended. */
-export function describeStatus(update: Update): string {
+function describeStatus(update: Update): string {
   const [active] = update.activePlayers;
   if (update.result || active === undefined) return describeTurn(update);
   const mark = markOf(update.view, active);
