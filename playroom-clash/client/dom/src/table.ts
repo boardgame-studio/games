@@ -24,6 +24,8 @@ import {
   type View,
 } from 'playroom-clash/rules';
 import {
+  getSeatLooks,
+  PAPER,
   BACK_ASSET,
   baseCommand,
   buttonsOf,
@@ -41,8 +43,6 @@ import {
   isBaseUsable,
   layoutBoard,
   outlineOf,
-  SEAT_COLORS,
-  SEAT_TINTS,
   specialAsset,
   TERRAIN_LOOKS,
   toyAsset,
@@ -107,14 +107,13 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
   host.element.append(root);
 
   let update: Update | null = null;
+  let looks: ReturnType<typeof getSeatLooks> = {};
   let isWaiting = false;
   const lines: string[] = [];
   const missing = new Set<string>();
 
   const nameOf = (id: PlayerId) => update?.names[id] ?? id;
-  const seatColor = (view: View, id: PlayerId) =>
-    SEAT_COLORS[view.players.indexOf(id) === 1 ? 1 : 0];
-  const seatTint = (view: View, id: PlayerId) => SEAT_TINTS[view.players.indexOf(id) === 1 ? 1 : 0];
+  const lookOf = (id: PlayerId) => looks[id] ?? { color: PAPER, tint: PAPER };
   const pickedKind = (): Kind | null => {
     const picked = moves.picked === null ? null : parse(moves.picked);
     return picked?.kind === 'rack' ? (Number(picked.value) as Kind) : null;
@@ -169,7 +168,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       'span',
       {
         class: `pc-token ${extra}`.trim(),
-        style: `--seat: ${seatColor(view, troop.owner)}`,
+        style: `--seat: ${lookOf(troop.owner).color}`,
         'aria-hidden': 'true',
       },
       image(toyAsset(troop.kind)),
@@ -212,7 +211,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
 
   /** A face-down troop, in the colour of its owner. */
   const back = (view: View, owner: PlayerId) =>
-    h('span', { class: 'pc-back', style: `--seat: ${seatColor(view, owner)}` }, image(BACK_ASSET));
+    h('span', { class: 'pc-back', style: `--seat: ${lookOf(owner).color}` }, image(BACK_ASSET));
 
   /** The discard of a player, face up, and their troops in the box, face down. */
   function piles(current: Update, owner: PlayerId): HTMLElement {
@@ -282,7 +281,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
           {
             class: `pc-toy${legal ? ' is-legal' : ''}`,
             type: 'button',
-            style: `--seat: ${seatColor(view, view.me)}`,
+            style: `--seat: ${lookOf(view.me).color}`,
             'data-thing': legal ? `rack:${String(kind)}` : null,
             'data-index': String(index),
             'data-info': `${describeKind(kind)}: ${TROOPS[kind]?.rule ?? ''}`,
@@ -351,7 +350,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       add('polygon', {
         class: 'pc-region',
         points: points.join(' '),
-        fill: owner ? seatTint(view, owner) : 'rgb(255 255 255 / 0.16)',
+        fill: owner ? lookOf(owner).tint : 'rgb(255 255 255 / 0.16)',
       });
     }
     for (const [a, b] of layout.links) {
@@ -375,7 +374,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         cx: String(x),
         cy: String(y),
         r: '0.2',
-        fill: owner ? seatColor(view, owner) : '#f7c948',
+        fill: owner ? lookOf(owner).color : '#f7c948',
       });
       add('text', { class: 'pc-medal', x: String(x), y: String(y) }, String(region.medals));
     }
@@ -399,7 +398,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
         {
           class: `pc-base${hq ? ' is-hq' : ''}${command && isBaseUsable(current, null, place) ? ' is-usable' : ''}`,
           type: 'button',
-          style: `left: ${left(x)}; top: ${top(y)}; --base-color: ${owner ? seatTint(view, owner) : look.base}`,
+          style: `left: ${left(x)}; top: ${top(y)}; --base-color: ${owner ? lookOf(owner).tint : look.base}`,
           'data-base': place,
           'data-place': isPlace ? `base:${place}` : null,
           'data-info': rule ? `${label}. ${rule}` : label,
@@ -518,6 +517,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       }
       const previous = update?.view ?? null;
       update = message;
+      looks = getSeatLooks(message.view.players, message.colors);
       isWaiting = false;
       alert.textContent = '';
       moves.pick(null);

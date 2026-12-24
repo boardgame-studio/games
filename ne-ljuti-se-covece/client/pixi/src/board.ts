@@ -27,6 +27,7 @@ import {
 } from 'ne-ljuti-se-covece/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { getSeatColors, lighten, type SeatColor } from './colors.js';
 
 type PlayerId = string;
 type Update = RendererUpdate<View, Command, Event>;
@@ -43,14 +44,7 @@ const CELL = 56;
 const TOP = 84;
 const BOARD = SIZE * CELL;
 const PANEL_WIDTH = 250;
-const COLOR_NAMES = ['red', 'blue', 'yellow', 'green'];
 const PLACES = ['1st', '2nd', '3rd', '4th'];
-const SEAT_COLORS = [
-  { color: '#c8322b', light: '#f3b3ae' },
-  { color: '#1f5fa8', light: '#aecbea' },
-  { color: '#d39a00', light: '#f7dc8f' },
-  { color: '#2c7a3f', light: '#aed9b6' },
-] as const;
 const COLORS = {
   background: '#e9e1cf',
   board: '#fbf6ea',
@@ -242,30 +236,48 @@ export async function createBoard(
   die.position.set(dieCenter.x, dieCenter.y);
   dieRing.position.set(dieCenter.x, dieCenter.y);
 
-  // The board does not change: the track, the starts, the goals and the yards.
-  boardLayer
-    .roundRect(4, TOP + 4, BOARD - 8, BOARD - 8, 24)
-    .fill(COLORS.board)
-    .stroke({ width: 2, color: COLORS.line });
-  for (let field = 0; field < TRACK_LENGTH; field++) {
-    const { x, y } = center(trackCell(field));
-    const start = field % QUARTER_LENGTH === 0 ? SEAT_COLORS[field / QUARTER_LENGTH] : undefined;
+  /** The color of each side of the board, which stays the same for a whole match. */
+  let seatColors: readonly SeatColor[] = [];
+  const colorOf = (seat: number) => seatColors[seat]?.value ?? COLORS.line;
+
+  /** Draws what does not change in a match: the track, the starts, the goals and the yards. */
+  function drawBoard(): void {
     boardLayer
-      .circle(x, y, CELL * 0.38)
-      .fill(start?.light ?? COLORS.field)
-      .stroke({ width: start ? 5 : 2, color: start?.color ?? COLORS.line });
-  }
-  for (let seat = 0; seat < SEATS; seat++) {
-    const colors = SEAT_COLORS[seat] ?? SEAT_COLORS[0];
-    for (let index = 0; index < PIECES; index++) {
-      for (const cell of [goalCell(seat, index), yardCell(seat, index)]) {
-        const { x, y } = center(cell);
-        boardLayer
-          .circle(x, y, CELL * 0.38)
-          .fill(colors.light)
-          .stroke({ width: 2, color: colors.color });
+      .clear()
+      .roundRect(4, TOP + 4, BOARD - 8, BOARD - 8, 24)
+      .fill(COLORS.board)
+      .stroke({ width: 2, color: COLORS.line });
+    for (let field = 0; field < TRACK_LENGTH; field++) {
+      const { x, y } = center(trackCell(field));
+      const start = field % QUARTER_LENGTH === 0 ? colorOf(field / QUARTER_LENGTH) : null;
+      boardLayer
+        .circle(x, y, CELL * 0.38)
+        .fill(start === null ? COLORS.field : lighten(start))
+        .stroke({ width: start === null ? 2 : 5, color: start ?? COLORS.line });
+    }
+    for (let seat = 0; seat < SEATS; seat++) {
+      const color = colorOf(seat);
+      for (let index = 0; index < PIECES; index++) {
+        for (const cell of [goalCell(seat, index), yardCell(seat, index)]) {
+          const { x, y } = center(cell);
+          boardLayer
+            .circle(x, y, CELL * 0.38)
+            .fill(lighten(color))
+            .stroke({ width: 2, color });
+        }
       }
     }
+  }
+
+  /** Takes the colors of an update. The pieces are drawn again when they are other ones. */
+  function takeColors({ view, colors }: Update): void {
+    const next = getSeatColors(view.players, colors);
+    const isSame = (color: SeatColor, seat: number) => color.value === seatColors[seat]?.value;
+    if (next.every(isSame)) return;
+    seatColors = next;
+    for (const { container } of pieces.values()) container.destroy({ children: true });
+    pieces.clear();
+    drawBoard();
   }
 
   /** One piece by `player:index`, which keeps its place to move from it. */
@@ -377,7 +389,6 @@ export async function createBoard(
   function pieceView(key: string, seat: number) {
     let view = pieces.get(key);
     if (!view) {
-      const colors = SEAT_COLORS[seat] ?? SEAT_COLORS[0];
       const container = new Container();
       const ring = new Graphics();
       container.addChild(
@@ -386,7 +397,7 @@ export async function createBoard(
           .ellipse(0, CELL * 0.18, CELL * 0.26, CELL * 0.1)
           .fill({ color: '#000000', alpha: 0.2 })
           .circle(0, 0, CELL * 0.27)
-          .fill(colors.color)
+          .fill(colorOf(seat))
           .stroke({ width: 3, color: '#ffffff' })
           .circle(-5, -6, CELL * 0.09)
           .fill({ color: '#ffffff', alpha: 0.55 }),
@@ -474,7 +485,6 @@ export async function createBoard(
     playerList.position.set(isTall ? 0 : BOARD + 24, isTall ? TOP + BOARD + 20 : TOP + 10);
     view.players.forEach((id, index) => {
       const seat = getSeat(view.players, id);
-      const colors = SEAT_COLORS[seat] ?? SEAT_COLORS[0];
       const place = view.finished.indexOf(id);
       const isActive = view.activePlayer === id && !current.result;
       const row = new Container();
@@ -482,10 +492,10 @@ export async function createBoard(
       const box = new Graphics()
         .roundRect(0, 0, isTall ? BOARD : PANEL_WIDTH, 40, 10)
         .fill(isActive ? '#ffffff' : '#f4efe3');
-      if (isActive) box.stroke({ width: 3, color: colors.color });
+      if (isActive) box.stroke({ width: 3, color: colorOf(seat) });
       const dot = new Graphics()
         .circle(22, 20, 10)
-        .fill(colors.color)
+        .fill(colorOf(seat))
         .stroke({ width: 2, color: '#ffffff' });
       const name = new Text({
         text: `${isActive ? '▶ ' : ''}${nameOf(id)}${id === playerId ? ' (you)' : ''}`,
@@ -496,7 +506,7 @@ export async function createBoard(
         text:
           place >= 0
             ? `${PLACES[place] ?? ''} place`
-            : `${COLOR_NAMES[seat] ?? ''} · ${String((view.pieces[id] ?? []).filter(isInGoal).length)} of ${String(PIECES)} home`,
+            : `${seatColors[seat]?.name.toLowerCase() ?? ''} · ${String((view.pieces[id] ?? []).filter(isInGoal).length)} of ${String(PIECES)} home`,
         style: { fill: COLORS.dim, fontSize: 13 },
       });
       info.position.set(42, 22);
@@ -581,7 +591,7 @@ export async function createBoard(
       const position = view.finished.indexOf(id);
       items.push({
         id: `player-${id}`,
-        label: `${nameOf(id)}${id === playerId ? ' (you)' : ''}, ${COLOR_NAMES[seat] ?? ''}${
+        label: `${nameOf(id)}${id === playerId ? ' (you)' : ''}, ${seatColors[seat]?.name.toLowerCase() ?? ''}${
           view.activePlayer === id && !current.result ? ', playing' : ''
         }: ${
           position >= 0
@@ -777,6 +787,7 @@ export async function createBoard(
       }
       const previous = update?.view ?? null;
       update = message;
+      takeColors(message);
       isWaiting = false;
       dragged = null;
       shown = null;

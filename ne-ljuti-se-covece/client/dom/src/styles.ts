@@ -1,10 +1,6 @@
 /** The look of the board. The players are at the side on a wide screen, and below on a phone. */
 export const STYLES = `
 .nl {
-  --red: #c8322b; --red-light: #f3b3ae;
-  --blue: #1f5fa8; --blue-light: #aecbea;
-  --yellow: #d39a00; --yellow-light: #f7dc8f;
-  --green: #2c7a3f; --green-light: #aed9b6;
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
@@ -47,11 +43,12 @@ export const STYLES = `
   border: 0.4cqi solid #4a4238;
   background: #fff;
 }
-.nl-seat-0 { --seat: var(--red); --seat-light: var(--red-light); }
-.nl-seat-1 { --seat: var(--blue); --seat-light: var(--blue-light); }
-.nl-seat-2 { --seat: var(--yellow); --seat-light: var(--yellow-light); }
-.nl-seat-3 { --seat: var(--green); --seat-light: var(--green-light); }
-.nl-goal, .nl-yard, .nl-start { background: var(--seat-light); }
+/* The board sets the color of each seat. */
+.nl-seat-0 { --seat: var(--seat-0); }
+.nl-seat-1 { --seat: var(--seat-1); }
+.nl-seat-2 { --seat: var(--seat-2); }
+.nl-seat-3 { --seat: var(--seat-3); }
+.nl-goal, .nl-yard, .nl-start { background: color-mix(in srgb, var(--seat) 35%, #fff); }
 .nl-start { border-color: var(--seat); border-width: 0.8cqi; }
 .nl-place.is-path { box-shadow: 0 0 0 0.8cqi #111 inset; }
 .nl-place.is-target { box-shadow: 0 0 0 1.2cqi #111 inset; background: #fff7c2; }

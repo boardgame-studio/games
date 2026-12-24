@@ -5,6 +5,38 @@
   "description": "Two players send toy troops across the playroom. Cover weaker toys, surround regions for medals, and race for the enemy headquarters.",
   "version": "0.1.0",
   "platform": "^0.1.0-next.17",
+  "colors": [
+    {
+      "id": "blue",
+      "name": "Blue",
+      "value": "#3d7bd9"
+    },
+    {
+      "id": "coral",
+      "name": "Coral",
+      "value": "#e8663d"
+    },
+    {
+      "id": "green",
+      "name": "Green",
+      "value": "#4c9a52"
+    },
+    {
+      "id": "purple",
+      "name": "Purple",
+      "value": "#8a5cc7"
+    },
+    {
+      "id": "turquoise",
+      "name": "Turquoise",
+      "value": "#1f9c9a"
+    },
+    {
+      "id": "pink",
+      "name": "Pink",
+      "value": "#d8569b"
+    }
+  ],
   "plugins": ["@boardgame-studio/plugin-board-graph", "@boardgame-studio/plugin-ismcts"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["board", "area-control", "two-players"]
