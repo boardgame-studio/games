@@ -9,7 +9,8 @@ export const STYLES = `
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
   grid-template-areas: 'head side' 'others side' 'felt side' 'hand side';
-  grid-template-rows: auto auto minmax(200px, 1fr) auto;
+  /* No row is lower than what is in it: a low screen scrolls. */
+  grid-template-rows: auto auto minmax(max-content, 1fr) max-content;
   gap: 10px;
   background: #3b2f2a;
   color: #f7f5ef;
@@ -120,7 +121,7 @@ export const STYLES = `
   .tb {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'others' 'felt' 'hand' 'side';
-    grid-template-rows: auto auto minmax(200px, auto) auto auto;
+    grid-template-rows: auto auto max-content max-content auto;
   }
 }
 @media (prefers-reduced-motion: reduce) { .tb { --duration: 0ms; } }

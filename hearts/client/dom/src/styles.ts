@@ -10,7 +10,8 @@ export const STYLES = `
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
   grid-template-areas: 'head side' 'felt side' 'hand side';
-  grid-template-rows: auto minmax(260px, 1fr) auto;
+  /* No row is lower than what is in it: a low screen scrolls. */
+  grid-template-rows: auto minmax(max-content, 1fr) max-content;
   gap: 10px;
   background: #143d27;
   color: #f4f1ea;
@@ -129,7 +130,7 @@ export const STYLES = `
   .ht {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'felt' 'hand' 'side';
-    grid-template-rows: auto minmax(240px, auto) auto auto;
+    grid-template-rows: auto max-content max-content auto;
   }
   .ht-felt { grid-template-columns: minmax(56px, 1fr) minmax(150px, 2fr) minmax(56px, 1fr); }
 }

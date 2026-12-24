@@ -544,6 +544,17 @@ export async function createTable(
     if (card) showInfo(card as CardId);
   });
 
+  /** On a narrow screen the panel is a low strip under the table, and not beside it. */
+  const arrange = new ResizeObserver(() => {
+    const isNarrow = root.clientWidth < 640;
+    root.style.gridTemplate = isNarrow
+      ? 'auto minmax(0, 1fr) auto auto / minmax(0, 1fr)'
+      : 'auto 1fr auto / 1fr auto';
+    panel.style.width = isNarrow ? 'auto' : '260px';
+    panel.style.maxHeight = isNarrow ? `${String(Math.round(root.clientHeight * 0.2))}px` : 'none';
+  });
+  arrange.observe(root);
+
   const resize = new ResizeObserver(() => {
     const { clientWidth, clientHeight } = stage;
     if (clientWidth === 0 || clientHeight === 0) return;
@@ -1138,6 +1149,7 @@ export async function createTable(
       window.clearTimeout(bannerTimer);
       cancelAnimationFrame(frame);
       resize.disconnect();
+      arrange.disconnect();
       stage.removeEventListener('pointerdown', handleDown, { capture: true });
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
