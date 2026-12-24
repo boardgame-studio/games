@@ -17,6 +17,7 @@ import {
   describeCard,
   describeEvent,
   getCard,
+  isMe,
   type CardId,
   type Command,
   type Event,
@@ -38,6 +39,7 @@ import {
   type Update,
   COLORS,
   describeBattle,
+  describeScore,
   drawFelt,
   layOut,
   NO_MOTION,
@@ -523,7 +525,7 @@ export async function createTable(
       ] as const) {
         const supplies = table.supplies[owner] ?? 0;
         const line = new Text({
-          text: `${table.controller === owner ? '★ ' : ''}${owner === view.me ? 'You' : nameOf(owner)} ${String(
+          text: `${table.controller === owner ? '★ ' : ''}${isMe(view, owner) ? 'You' : nameOf(owner)} ${String(
             table.strength[owner] ?? 0,
           )}${supplies > 0 ? ` (+${String(supplies)} supplies)` : ''}`,
           style: {
@@ -640,10 +642,7 @@ export async function createTable(
     );
     status.text = isWaiting ? '' : describeChoice(current, choice, nameOf(rivalOf(current)));
     const { view } = current;
-    const rival = rivalOf(current);
-    score.text = `Battle ${String(view.battle)} · You ${String(view.scores[view.me] ?? 0)} – ${String(
-      view.scores[rival] ?? 0,
-    )} ${nameOf(rival)} · to ${String(view.target)} · you are ${view.first === view.me ? '1st' : '2nd'}`;
+    score.text = describeScore(view, current.names);
     status.position.set(next.center, 22);
     score.position.set(next.center, 50);
     info.position.set(next.center, 74);
@@ -697,10 +696,7 @@ export async function createTable(
   function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
     const current = update;
     if (!current || !layout) return;
-    const { title, detail, isMine } = describeBattle(record, current.view.me, {
-      ...current.names,
-      [current.view.me]: 'You',
-    });
+    const { title, detail, isMine } = describeBattle(record, current.view, current.names);
     for (const child of banner.removeChildren()) child.destroy({ children: true });
     const heading = new Text({
       text: title,

@@ -9,6 +9,7 @@ import {
   resultFromScores,
   viewHands,
   z,
+  SPECTATOR_ID,
   type CommandContext,
   type GameResult,
   type Hands,
@@ -389,6 +390,10 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: {
+    getView: (state) => getPlayerView(state, SPECTATOR_ID),
+    getEvent: getPlayerEvent,
+  },
   getAvailableActions,
   getGameResult,
 });

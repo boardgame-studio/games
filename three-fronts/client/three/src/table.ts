@@ -25,6 +25,7 @@ import {
   describeCard,
   describeEvent,
   getCard,
+  isMe,
   type CardId,
   type Command,
   type Event,
@@ -42,6 +43,7 @@ import {
   handUse,
   isForced,
   describeBattle,
+  describeScore,
   drawFelt,
   layOut,
   NO_MOTION,
@@ -542,6 +544,17 @@ export async function createTable(
     if (card) showInfo(card as CardId);
   });
 
+  /** On a narrow screen the panel is a low strip under the table, and not beside it. */
+  const arrange = new ResizeObserver(() => {
+    const isNarrow = root.clientWidth < 640;
+    root.style.gridTemplate = isNarrow
+      ? 'auto minmax(0, 1fr) auto auto / minmax(0, 1fr)'
+      : 'auto 1fr auto / 1fr auto';
+    panel.style.width = isNarrow ? 'auto' : '260px';
+    panel.style.maxHeight = isNarrow ? `${String(Math.round(root.clientHeight * 0.2))}px` : 'none';
+  });
+  arrange.observe(root);
+
   const resize = new ResizeObserver(() => {
     const { clientWidth, clientHeight } = stage;
     if (clientWidth === 0 || clientHeight === 0) return;
@@ -665,9 +678,7 @@ export async function createTable(
     const rival = rivalOf(current);
     status.textContent = isWaiting ? '' : describeChoice(current, choice, nameOf(rival));
     const { view } = current;
-    score.textContent = `Battle ${String(view.battle)} · You ${String(view.scores[view.me] ?? 0)} – ${String(
-      view.scores[rival] ?? 0,
-    )} ${nameOf(rival)} · to ${String(view.target)} · you are ${view.first === view.me ? '1st' : '2nd'}`;
+    score.textContent = describeScore(view, current.names);
     const focused =
       document.activeElement instanceof HTMLElement && bar.contains(document.activeElement)
         ? document.activeElement.dataset.id
@@ -833,7 +844,7 @@ export async function createTable(
       ] as const) {
         const supplies = table.supplies[owner] ?? 0;
         const label = createLabel(
-          `${table.controller === owner ? '★ ' : ''}${owner === view.me ? 'You' : nameOf(owner)} ${String(
+          `${table.controller === owner ? '★ ' : ''}${isMe(view, owner) ? 'You' : nameOf(owner)} ${String(
             table.strength[owner] ?? 0,
           )}${supplies > 0 ? ` (+${String(supplies)} supplies)` : ''}`,
           owner === view.me ? COLORS.mine : COLORS.theirs,
@@ -982,10 +993,7 @@ export async function createTable(
   function showBanner(record: BattleRecord, speed: number, isMoving: boolean): void {
     const current = update;
     if (!current) return;
-    const { title, detail, isMine } = describeBattle(record, current.view.me, {
-      ...current.names,
-      [current.view.me]: 'You',
-    });
+    const { title, detail, isMine } = describeBattle(record, current.view, current.names);
     const heading = document.createElement('div');
     heading.textContent = title;
     heading.style.cssText = 'font-size: 26px; font-weight: 800';
@@ -1141,6 +1149,7 @@ export async function createTable(
       window.clearTimeout(bannerTimer);
       cancelAnimationFrame(frame);
       resize.disconnect();
+      arrange.disconnect();
       stage.removeEventListener('pointerdown', handleDown, { capture: true });
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);

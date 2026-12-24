@@ -4,7 +4,7 @@
   "name": "Gem Rivals",
   "description": "Two rivals take gems from a board in lines, buy jewel cards and race to points, crowns or one color.",
   "version": "0.1.0",
-  "platform": "^0.1.0-next.17",
+  "platform": "^0.1.0-next.18",
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "engine-building", "two-players"]
 }

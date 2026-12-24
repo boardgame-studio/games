@@ -15,5 +15,8 @@
     "@boardgame-studio/renderer-kit-dom": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "three-fronts": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "catalog:"
   }
 }

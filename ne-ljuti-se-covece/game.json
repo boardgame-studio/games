@@ -4,7 +4,49 @@
   "name": "Ne ljuti se čoveče",
   "description": "Race four pieces around the board, and send the others back to the start.",
   "version": "1.0.0",
-  "platform": "^0.1.0-next.17",
+  "platform": "^0.1.0-next.18",
+  "colors": [
+    {
+      "id": "red",
+      "name": "Red",
+      "value": "#c8322b"
+    },
+    {
+      "id": "blue",
+      "name": "Blue",
+      "value": "#1f5fa8"
+    },
+    {
+      "id": "yellow",
+      "name": "Yellow",
+      "value": "#d39a00"
+    },
+    {
+      "id": "green",
+      "name": "Green",
+      "value": "#2c7a3f"
+    },
+    {
+      "id": "purple",
+      "name": "Purple",
+      "value": "#7a3fa0"
+    },
+    {
+      "id": "turquoise",
+      "name": "Turquoise",
+      "value": "#1590a0"
+    },
+    {
+      "id": "pink",
+      "name": "Pink",
+      "value": "#d6568f"
+    },
+    {
+      "id": "black",
+      "name": "Black",
+      "value": "#3a3a3a"
+    }
+  ],
   "capabilities": ["randomness"],
   "tags": ["dice", "race"]
 }

@@ -55,6 +55,7 @@ import {
   describeKind,
   describeSpecial,
   discardOf,
+  getSeatLooks,
   HIGHLIGHT,
   INK,
   instruction,
@@ -62,8 +63,6 @@ import {
   layoutBoard,
   outlineOf,
   PAPER,
-  SEAT_COLORS,
-  SEAT_TINTS,
   specialAsset,
   targetsOf,
   TERRAIN_LOOKS,
@@ -263,33 +262,44 @@ export async function createTable(
   const hqRing = new TorusGeometry(HQ_SIZE * 0.68, 0.04, 8, 4)
     .rotateX(Math.PI / 2)
     .rotateY(Math.PI / 4);
-  const seatMaterials = SEAT_COLORS.map(
-    (color) => new MeshStandardMaterial({ color, roughness: 0.55 }),
-  );
   const discMaterial = new MeshStandardMaterial({ color: '#d9cbb3', roughness: 0.6 });
   const ringMaterial = new MeshBasicMaterial({ color: HIGHLIGHT });
   const hoverMaterial = new MeshBasicMaterial({ color: PAPER });
-  /** The back of a hidden troop, on a block of its owner's colour, one for each seat. */
-  const backMaterials = SEAT_COLORS.map(
-    (color) =>
-      new MeshBasicMaterial({
-        side: DoubleSide,
-        map: canvasTexture(256, (context) => {
-          context.fillStyle = color;
-          context.strokeStyle = INK;
-          context.lineWidth = 10;
-          context.beginPath();
-          context.roundRect(8, 8, 240, 240, 40);
-          context.fill();
-          context.stroke();
-          const image = images.get(BACK_ASSET);
-          if (image && image.naturalWidth > 0) context.drawImage(image, 38, 38, 180, 180);
-        }),
-      }),
-  );
   const boxMaterial = new MeshStandardMaterial({ color: '#b5835a', roughness: 0.8 });
   const boxShape = new BoxGeometry(0.9, 0.3, 0.6);
   const labelMaterials = new Map<Kind, MeshBasicMaterial>();
+  const seatMaterials = new Map<string, MeshStandardMaterial>();
+  const backMaterials = new Map<string, MeshBasicMaterial>();
+
+  /** The pedestal of a troop, in the colour of its owner. */
+  function seatMaterial(color: string): MeshStandardMaterial {
+    const material =
+      seatMaterials.get(color) ?? new MeshStandardMaterial({ color, roughness: 0.55 });
+    seatMaterials.set(color, material);
+    return material;
+  }
+
+  /** The back of a hidden troop, on a block of its owner's colour. */
+  function backMaterial(color: string): MeshBasicMaterial {
+    const known = backMaterials.get(color);
+    if (known) return known;
+    const material = new MeshBasicMaterial({
+      side: DoubleSide,
+      map: canvasTexture(256, (context) => {
+        context.fillStyle = color;
+        context.strokeStyle = INK;
+        context.lineWidth = 10;
+        context.beginPath();
+        context.roundRect(8, 8, 240, 240, 40);
+        context.fill();
+        context.stroke();
+        const image = images.get(BACK_ASSET);
+        if (image && image.naturalWidth > 0) context.drawImage(image, 38, 38, 180, 180);
+      }),
+    });
+    backMaterials.set(color, material);
+    return material;
+  }
 
   /** The label on the front of a pedestal: the strength of the troop and its effect. */
   function labelMaterial(kind: Kind): MeshBasicMaterial {
@@ -343,6 +353,8 @@ export async function createTable(
   }
 
   let update: Update | null = null;
+  let looks: ReturnType<typeof getSeatLooks> = {};
+  const lookOf = (id: string) => looks[id] ?? { color: PAPER, tint: PAPER };
   let board: BoardLayout | null = null;
   let builtFor: string | null = null;
   let isWaiting = false;
@@ -385,7 +397,6 @@ export async function createTable(
   }
 
   const nameOf = (id: string) => update?.names[id] ?? id;
-  const seat = (view: View, id: string) => (view.players.indexOf(id) === 1 ? 1 : 0);
   const pickedKind = (): Kind | null =>
     picked === null ? null : ((update?.view.rack[picked] ?? null) as Kind | null);
 
@@ -679,7 +690,7 @@ export async function createTable(
       const surface = new Mesh(
         new ShapeGeometry(shape).rotateX(-Math.PI / 2),
         new MeshStandardMaterial({
-          color: owner ? SEAT_TINTS[seat(view, owner)] : '#ffffff',
+          color: owner ? lookOf(owner).tint : '#ffffff',
           transparent: owner === undefined,
           opacity: owner ? 1 : 0.2,
           roughness: 0.9,
@@ -690,10 +701,10 @@ export async function createTable(
       boardGroup.add(surface);
       const center = next.regionCenter(region);
       const medal = new Mesh(new CylinderGeometry(0.2, 0.2, 0.04, 32), [
-        new MeshStandardMaterial({ color: owner ? SEAT_COLORS[seat(view, owner)] : HIGHLIGHT }),
+        new MeshStandardMaterial({ color: owner ? lookOf(owner).color : HIGHLIGHT }),
         new MeshStandardMaterial({
           map: canvasTexture(128, (context) => {
-            context.fillStyle = owner ? SEAT_COLORS[seat(view, owner)] : HIGHLIGHT;
+            context.fillStyle = owner ? lookOf(owner).color : HIGHLIGHT;
             context.fillRect(0, 0, 128, 128);
             context.fillStyle = INK;
             context.font = '700 84px system-ui, sans-serif';
@@ -702,7 +713,7 @@ export async function createTable(
             context.fillText(String(region.medals), 64, 70);
           }),
         }),
-        new MeshStandardMaterial({ color: owner ? SEAT_COLORS[seat(view, owner)] : HIGHLIGHT }),
+        new MeshStandardMaterial({ color: owner ? lookOf(owner).color : HIGHLIGHT }),
       ]);
       medal.position.set(center.x - next.width / 2, 0.03, center.y - next.height / 2);
       boardGroup.add(medal);
@@ -725,7 +736,7 @@ export async function createTable(
       const hq = isHeadquarters(place);
       const owner = hq ? view.players[place === 'hq-1' ? 0 : 1] : undefined;
       const material = new MeshStandardMaterial({
-        color: owner ? SEAT_TINTS[seat(view, owner)] : look.base,
+        color: owner ? lookOf(owner).tint : look.base,
         roughness: 0.7,
       });
       const mesh = hq
@@ -739,7 +750,7 @@ export async function createTable(
       if (hq) {
         const roof = new Mesh(
           new CylinderGeometry(0, HQ_SIZE * 0.62, 0.32, 4).rotateY(Math.PI / 4),
-          new MeshStandardMaterial({ color: owner ? SEAT_COLORS[seat(view, owner)] : INK }),
+          new MeshStandardMaterial({ color: owner ? lookOf(owner).color : INK }),
         );
         roof.position.copy(at).setY(0.38);
         roof.castShadow = true;
@@ -793,7 +804,7 @@ export async function createTable(
       pieces.add(plate);
     }
     const lift = at.y + 0.08 + depth * 0.055;
-    const base = new Mesh(pedestal, seatMaterials[seat(view, troop.owner)]);
+    const base = new Mesh(pedestal, seatMaterial(lookOf(troop.owner).color));
     base.position.copy(at).setY(lift + PEDESTAL / 2);
     base.castShadow = true;
     if (hit) base.userData.hit = hit;
@@ -802,7 +813,7 @@ export async function createTable(
     front.position.copy(at).setY(lift + PEDESTAL / 2);
     front.position.z += 0.251;
     pieces.add(front);
-    const color = SEAT_COLORS[seat(view, troop.owner)];
+    const color = lookOf(troop.owner).color;
     const holder = modelOf(key, troop.kind, color, dim);
     holder.position.copy(at).setY(lift + PEDESTAL);
     // A toy turns a little toward the camera, as figures on a board do.
@@ -822,11 +833,11 @@ export async function createTable(
 
   /** A troop that a player cannot see: a closed crate with the back printed on it. */
   function addHidden(view: View, owner: string, at: Vector3): void {
-    const base = new Mesh(pedestal, seatMaterials[seat(view, owner)]);
+    const base = new Mesh(pedestal, seatMaterial(lookOf(owner).color));
     base.position.copy(at).setY(PEDESTAL / 2);
     base.castShadow = true;
     pieces.add(base);
-    const box = new Mesh(crate, backMaterials[seat(view, owner)]);
+    const box = new Mesh(crate, backMaterial(lookOf(owner).color));
     box.position.copy(at).setY(PEDESTAL + 0.2);
     box.castShadow = true;
     pieces.add(box);
@@ -834,7 +845,7 @@ export async function createTable(
 
   /** A troop in the discard: its toy lying on its side, knocked over. */
   function addLying(view: View, troop: Troop, at: Vector3, key: string): void {
-    const holder = modelOf(key, troop.kind, SEAT_COLORS[seat(view, troop.owner)], false);
+    const holder = modelOf(key, troop.kind, lookOf(troop.owner).color, false);
     holder.position.copy(at).setY(0.12);
     holder.rotation.set(0, 0.6, Math.PI / 2);
     holder.scale.setScalar(0.75);
@@ -894,6 +905,10 @@ export async function createTable(
   /** Where the enemy's hidden rack stands: behind the far side of the board. */
   const enemyRackOf = (index: number, count: number) =>
     new Vector3((index - (count - 1) / 2) * 0.65, 0, -(board?.height ?? 0) / 2 - RACK_GAP);
+
+  /** The same for the near player, when somebody without a seat looks at the table. */
+  const closedRackOf = (index: number, count: number) =>
+    new Vector3((index - (count - 1) / 2) * 0.65, 0, (board?.height ?? 0) / 2 + RACK_GAP);
 
   const clearPieces = () => {
     for (const child of pieces.children) {
@@ -985,6 +1000,10 @@ export async function createTable(
     const rival = otherPlayer(view, view.me);
     const hidden = view.rackSizes[rival] ?? 0;
     for (let index = 0; index < hidden; index++) addHidden(view, rival, enemyRackOf(index, hidden));
+    const closed = view.isWatching ? (view.rackSizes[view.me] ?? 0) : 0;
+    for (let index = 0; index < closed; index++) {
+      addHidden(view, view.me, closedRackOf(index, closed));
+    }
     for (const owner of [view.me, rival]) {
       const side = sideOf(view, owner);
       discardOf(view, owner).forEach((troop, index) => {
@@ -1010,7 +1029,7 @@ export async function createTable(
     status.textContent = instruction(current, pickedKind(), isWaiting);
     const active = (id: string) =>
       !current.result && current.activePlayers.includes(id) ? '▶ ' : '';
-    score.textContent = `${active(view.me)}You: ${describeCounts(view, view.me)} — ${active(rival)}${nameOf(rival)}: ${describeCounts(view, rival)}`;
+    score.textContent = `${active(view.me)}${view.isWatching ? nameOf(view.me) : 'You'}: ${describeCounts(view, view.me)} — ${active(rival)}${nameOf(rival)}: ${describeCounts(view, rival)}`;
     bar.replaceChildren(
       ...(isWaiting || current.result
         ? []
@@ -1086,6 +1105,18 @@ export async function createTable(
         ),
       ),
     });
+    if (view.isWatching) {
+      const closed = view.rackSizes[view.me] ?? 0;
+      items.push({
+        id: 'near-rack',
+        label: describeHiddenRack(view, view.me, current.names),
+        bounds: toScreen(
+          [0, Math.max(closed - 1, 0)].flatMap((index) =>
+            around(closedRackOf(index, Math.max(closed, 1)), STANDEE / 2, STANDEE + 0.2),
+          ),
+        ),
+      });
+    }
     for (const owner of [rival, view.me]) {
       const side = sideOf(view, owner);
       const count = discardOf(view, owner).length;
@@ -1120,6 +1151,7 @@ export async function createTable(
       }
       const previous = update?.view ?? null;
       update = message;
+      looks = getSeatLooks(message.view.players, message.colors);
       isWaiting = false;
       picked = null;
       press = null;
@@ -1182,10 +1214,10 @@ export async function createTable(
       ])
         geometry.dispose();
       for (const material of [
-        ...seatMaterials,
+        ...seatMaterials.values(),
         discMaterial,
         boxMaterial,
-        ...backMaterials,
+        ...backMaterials.values(),
         ringMaterial,
         hoverMaterial,
         floorMaterial,
@@ -1196,7 +1228,7 @@ export async function createTable(
       for (const material of labelMaterials.values()) material.map?.dispose();
       for (const holder of models.values()) disposeToy(holder);
       models.clear();
-      for (const material of backMaterials) material.map?.dispose();
+      for (const material of backMaterials.values()) material.map?.dispose();
       renderer.dispose();
       root.remove();
     },

@@ -184,6 +184,8 @@ button.tf-card { cursor: pointer; }
   overflow-x: auto;
   container-type: inline-size;
 }
+/* The hand of the near commander, for someone who watches. */
+.tf-hand.is-closed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; }
 .tf-hand .tf-card { --card-w: clamp(48px, calc((100cqi - 12px) / var(--count) - 6px), 96px); }
 .tf-hand .tf-card[aria-disabled='true'] { filter: brightness(0.75); cursor: default; }
 .tf-hand .tf-card.is-legal { cursor: grab; transform: translateY(-6px); }

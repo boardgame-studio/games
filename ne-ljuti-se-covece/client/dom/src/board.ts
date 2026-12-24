@@ -20,6 +20,7 @@ import {
   type View,
 } from 'ne-ljuti-se-covece/rules';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
+import { getSeatColors } from './colors.js';
 import { STYLES } from './styles.js';
 
 type PlayerId = string;
@@ -30,7 +31,6 @@ const DURATION = 400;
 /** The board is a cross on a grid of 11 x 11 cells. */
 const SIZE = 11;
 const MIDDLE = 5;
-const COLOR_NAMES = ['red', 'blue', 'yellow', 'green'];
 const PLACES = ['1st', '2nd', '3rd', '4th'];
 
 export interface Board {
@@ -220,6 +220,10 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
     if (!current) return;
     const { view, playerId } = current;
     status.textContent = describeStatus(current);
+    const colors = getSeatColors(view.players, current.colors);
+    colors.forEach(({ value }, seat) => {
+      root.style.setProperty(`--seat-${String(seat)}`, value);
+    });
     showPath([]);
 
     const canRoll = !isWaiting && current.actions.some(({ type }) => type === 'ROLL');
@@ -294,7 +298,7 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
             { class: 'nl-info' },
             place >= 0
               ? `${PLACES[place] ?? ''} place`
-              : `${COLOR_NAMES[seat] ?? ''} · ${String((view.pieces[id] ?? []).filter(isInGoal).length)} of ${String(PIECES)} home`,
+              : `${colors[seat]?.name.toLowerCase() ?? ''} · ${String((view.pieces[id] ?? []).filter(isInGoal).length)} of ${String(PIECES)} home`,
           ),
         );
       }),

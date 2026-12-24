@@ -37,6 +37,7 @@ import {
   describeKind,
   describeSpecial,
   discardOf,
+  getSeatLooks,
   HIGHLIGHT,
   INK,
   instruction,
@@ -44,8 +45,6 @@ import {
   layoutBoard,
   outlineOf,
   PAPER,
-  SEAT_COLORS,
-  SEAT_TINTS,
   specialAsset,
   targetsOf,
   TERRAIN_LOOKS,
@@ -158,6 +157,8 @@ export async function createTable(
   root.append(layer.element, alert, announcer);
 
   let update: Update | null = null;
+  let looks: ReturnType<typeof getSeatLooks> = {};
+  const lookOf = (id: string) => looks[id] ?? { color: PAPER, tint: PAPER };
   let board: BoardLayout | null = null;
   let isWaiting = false;
   /** The index of the picked troop on the rack. */
@@ -176,7 +177,6 @@ export async function createTable(
   const abort = new AbortController();
 
   const nameOf = (id: PlayerId) => update?.names[id] ?? id;
-  const seat = (view: View, id: PlayerId) => (view.players.indexOf(id) === 1 ? 1 : 0);
   const pickedKind = (): Kind | null =>
     picked === null ? null : ((update?.view.rack[picked] ?? null) as Kind | null);
 
@@ -408,6 +408,15 @@ export async function createTable(
           isDisabled: !isBaseLive(place),
         };
       }),
+      ...(view.isWatching
+        ? [
+            {
+              id: 'near-rack',
+              label: describeHiddenRack(view, view.me, current.names),
+              bounds: toScreen({ x: 0, y: rackTop() + 34, width, height: TOY }),
+            },
+          ]
+        : []),
       ...view.rack.map((troop, index) => ({
         id: `toy:${String(index)}`,
         label: describeKind(troop),
@@ -418,7 +427,7 @@ export async function createTable(
       })),
       {
         id: 'mine',
-        label: `You: ${describeCounts(view, view.me)}`,
+        label: `${view.isWatching ? nameOf(view.me) : 'You'}: ${describeCounts(view, view.me)}`,
         bounds: toScreen({ x: 0, y: rackTop(), width, height: 30 }),
       },
       {
@@ -457,7 +466,7 @@ export async function createTable(
     // A toy block: the colour of its owner, with a darker lower edge.
     const block = new Graphics()
       .roundRect(center.x - r, center.y - r, r * 2, r * 2, r * 0.36)
-      .fill({ color: SEAT_COLORS[seat(view, troop.owner)], alpha })
+      .fill({ color: lookOf(troop.owner).color, alpha })
       .roundRect(center.x - r + 2, center.y + r * 0.72, r * 2 - 4, r * 0.24, r * 0.12)
       .fill({ color: '#000000', alpha: 0.22 * alpha })
       .roundRect(center.x - r, center.y - r, r * 2, r * 2, r * 0.36)
@@ -494,7 +503,7 @@ export async function createTable(
     ui.addChild(
       new Graphics()
         .roundRect(center.x - size / 2, center.y - size / 2, size, size, size * 0.2)
-        .fill({ color: SEAT_COLORS[seat(view, owner)], alpha })
+        .fill({ color: lookOf(owner).color, alpha })
         .stroke({ width: 2, color: INK, alpha }),
     );
     const texture = assets.getTexture(BACK_ASSET);
@@ -585,7 +594,7 @@ export async function createTable(
       });
       ground
         .poly(points)
-        .fill(owner ? { color: SEAT_TINTS[seat(view, owner)] } : { color: '#ffffff', alpha: 0.16 });
+        .fill(owner ? { color: lookOf(owner).tint } : { color: '#ffffff', alpha: 0.16 });
     }
     for (const [a, b] of board.links) {
       const from = pointOf(a);
@@ -599,7 +608,7 @@ export async function createTable(
       const owner = view.claimed[region.id];
       ground
         .circle(at.x, at.y, 0.2 * STEP)
-        .fill(owner ? SEAT_COLORS[seat(view, owner)] : HIGHLIGHT)
+        .fill(owner ? lookOf(owner).color : HIGHLIGHT)
         .stroke({ width: 3, color: INK });
       const medals = text(0.26 * STEP, INK, '700');
       medals.text = String(region.medals);
@@ -626,7 +635,7 @@ export async function createTable(
       });
       const hq = isHeadquarters(place);
       const owner = hq ? view.players[place === 'hq-1' ? 0 : 1] : undefined;
-      const fill = owner ? SEAT_TINTS[seat(view, owner)] : look.base;
+      const fill = owner ? lookOf(owner).tint : look.base;
       if (hq)
         ground.roundRect(
           center.x - radius,
@@ -741,9 +750,14 @@ export async function createTable(
     drawPiles(view, rival, left + 0.25 * STEP, TOP - 40);
 
     // The player's line and rack.
-    myLine.text = `${isActive(view.me) ? '▶ ' : ''}You · ${describeCounts(view, view.me)}`;
+    myLine.text = `${isActive(view.me) ? '▶ ' : ''}${view.isWatching ? nameOf(view.me) : 'You'} · ${describeCounts(view, view.me)}`;
     myLine.position.set(left + 0.25 * STEP, rackTop() + 12);
     drawPiles(view, view.me, left + 0.25 * STEP, rackTop() + 34 + TOY + 28);
+    const closed = view.isWatching ? (view.rackSizes[view.me] ?? 0) : 0;
+    for (let index = 0; index < closed; index++) {
+      const x = width / 2 + (index - (closed - 1) / 2) * (BACK + 12);
+      drawBack(view, view.me, { x, y: rackTop() + 34 + TOY / 2 }, BACK);
+    }
     view.rack.forEach((troop, index) => {
       const bounds = toyBounds(index);
       hits.push({ id: `toy:${String(index)}`, bounds });
@@ -787,6 +801,7 @@ export async function createTable(
       }
       const previous = update?.view ?? null;
       update = message;
+      looks = getSeatLooks(message.view.players, message.colors);
       isWaiting = false;
       picked = null;
       alert.textContent = '';

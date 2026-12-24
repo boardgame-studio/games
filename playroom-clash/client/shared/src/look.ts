@@ -1,9 +1,39 @@
+import type { RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import type { Kind, Special, TerrainId } from 'playroom-clash/rules';
 
-/** The colour of each seat: the first player is blue, the second is coral. */
-export const SEAT_COLORS = ['#3d7bd9', '#e8663d'] as const;
-/** A lighter tone of each seat, for held bases and claimed regions. */
-export const SEAT_TINTS = ['#a9c8f2', '#f5bda8'] as const;
+export interface SeatLook {
+  /** The colour of the toys and of what the player holds. */
+  readonly color: string;
+  /** A lighter tone, for held bases and claimed regions. */
+  readonly tint: string;
+}
+
+/** The colours when nobody chose others: the first ones of `game.json`. */
+const SEAT_COLORS = ['#3d7bd9', '#e8663d'] as const;
+
+/** The look of each player, by the ID, with the colours that they chose before the match. */
+export function getSeatLooks(
+  players: readonly string[],
+  colors: RendererUpdate['colors'] = {},
+): Readonly<Record<string, SeatLook>> {
+  return Object.fromEntries(
+    players.map((id, seat) => {
+      const color = colors[id]?.value ?? SEAT_COLORS[seat === 1 ? 1 : 0];
+      return [id, { color, tint: lighten(color) }];
+    }),
+  );
+}
+
+/** The same colour with a good half of white. */
+function lighten(color: string): string {
+  const parts = [1, 3, 5].map((at) => {
+    const part = Number.parseInt(color.slice(at, at + 2), 16);
+    return Math.round(part + (255 - part) * 0.55)
+      .toString(16)
+      .padStart(2, '0');
+  });
+  return `#${parts.join('')}`;
+}
 
 export const INK = '#3a2e2a';
 export const PAPER = '#fff7e6';

@@ -1,5 +1,13 @@
 type PlayerId = string;
-import type { BattleRecord, Event, View } from 'three-fronts/rules';
+import {
+  FRONT_NAMES,
+  isMe,
+  type BattleRecord,
+  type CardId,
+  type Event,
+  type FrontView,
+  type View,
+} from 'three-fronts/rules';
 
 /** How a card that leaves the table goes. */
 export type Exit = 'destroyed' | 'to-hand' | 'away';
@@ -54,15 +62,21 @@ export function planMotion(
   const origins = new Map<string, string>();
   const exits = new Map<string, Exit>();
   const flips = new Set<string>();
-  // The other commander's hand shrinks from its end, and grows there.
+  // A closed hand shrinks from its end, and grows there: the other commander's, and for someone who
+  // watches the near one too.
   const rival = next.players.find((id) => id !== me) ?? me;
   let rivalHand = previous.handSizes[rival] ?? 0;
+  let nearHand = previous.handSizes[me] ?? 0;
+  const nearKey = (card: CardId | null) =>
+    next.isWatching ? `hand-${String(nearHand)}` : card === null ? null : `hand-${card}`;
   for (const event of events) {
     switch (event.type) {
       case 'PLAYED': {
-        if (event.player === me && event.card !== null) {
-          origins.set(tableKey(event.uid), `hand-${event.card}`);
-        } else if (event.player !== me) {
+        if (event.player === me) {
+          nearHand = Math.max(nearHand - 1, 0);
+          const from = nearKey(event.card);
+          if (from) origins.set(tableKey(event.uid), from);
+        } else {
           rivalHand = Math.max(rivalHand - 1, 0);
           origins.set(tableKey(event.uid), otherKey(rivalHand));
         }
@@ -76,20 +90,28 @@ export function planMotion(
         break;
       case 'RETURNED': {
         exits.set(tableKey(event.uid), 'to-hand');
-        if (event.player === me && event.card !== null) {
-          origins.set(`hand-${event.card}`, tableKey(event.uid));
-        } else if (event.player !== me) {
+        if (event.player === me) {
+          const to = nearKey(event.card);
+          if (to) origins.set(to, tableKey(event.uid));
+          nearHand += 1;
+        } else {
           origins.set(otherKey(rivalHand), tableKey(event.uid));
           rivalHand += 1;
         }
         break;
       }
       case 'DREW':
-        if (event.player !== me) rivalHand += event.cards.length;
+        if (event.player === me) nearHand += event.cards.length;
+        else rivalHand += event.cards.length;
         break;
       case 'GAVE':
-        if (event.player !== me) rivalHand = Math.max(rivalHand - 1, 0);
-        else rivalHand += 1;
+        if (event.player === me) {
+          nearHand = Math.max(nearHand - 1, 0);
+          rivalHand += 1;
+        } else {
+          rivalHand = Math.max(rivalHand - 1, 0);
+          nearHand += 1;
+        }
         break;
       default:
         break;
@@ -121,16 +143,56 @@ export function shareOf(strength: Readonly<Record<PlayerId, number>>, me: Player
 /** The words of the banner at the end of a battle: "Battle 2: you win 3 points". */
 export function describeBattle(
   record: BattleRecord,
-  me: PlayerId,
+  view: View,
   names: Readonly<Record<PlayerId, string>>,
 ): { readonly title: string; readonly detail: string; readonly isMine: boolean } {
-  const isMine = record.winner === me;
-  const who = isMine ? 'You win' : `${names[record.winner] ?? record.winner} wins`;
+  // The near side has its own colour, also for someone who watches.
+  const isMine = record.winner === view.me;
+  const who = isMe(view, record.winner)
+    ? 'You win'
+    : `${names[record.winner] ?? record.winner} wins`;
   const points = `${String(record.points)} point${record.points === 1 ? '' : 's'}`;
-  const loser = Object.keys(names).find((id) => id !== record.winner);
+  const loser = view.players.find((id) => id !== record.winner) ?? '';
   const detail =
     record.how === 'withdrawal'
-      ? `${loser === me ? 'You' : (names[loser ?? ''] ?? 'The other commander')} withdrew.`
+      ? `${isMe(view, loser) ? 'You' : (names[loser] ?? loser)} withdrew.`
       : 'Held the most fronts.';
   return { title: `Battle ${String(record.battle)}: ${who} ${points}`, detail, isMine };
+}
+
+/** "Sky: you 5, Boris 2, you hold it". Someone who watches reads both names. */
+export function describeFront(
+  view: View,
+  table: FrontView,
+  names: Readonly<Record<PlayerId, string>>,
+): string {
+  const who = (id: PlayerId) => (isMe(view, id) ? 'you' : (names[id] ?? id));
+  const order = [view.me, ...view.players.filter((id) => id !== view.me)];
+  const strengths = order.map((id) => `${who(id)} ${String(table.strength[id] ?? 0)}`);
+  const holds = isMe(view, table.controller) ? 'hold' : 'holds';
+  return `${FRONT_NAMES[table.front]}: ${strengths.join(', ')}, ${who(table.controller)} ${holds} it`;
+}
+
+/** "If you withdraw now, Boris gets 6 points.", for the near commander. */
+export function describeWithdrawal(
+  view: View,
+  points: number,
+  names: Readonly<Record<PlayerId, string>>,
+): string {
+  const rival = view.players.find((id) => id !== view.me) ?? view.me;
+  const who = view.isWatching ? `${names[view.me] ?? view.me} withdraws` : 'you withdraw';
+  return `If ${who} now, ${names[rival] ?? rival} gets ${String(points)} point${points === 1 ? '' : 's'}.`;
+}
+
+/** The line with the points: "Battle 2 · You 6 – 4 Boris · to 12 · you are 1st". */
+export function describeScore(view: View, names: Readonly<Record<PlayerId, string>>): string {
+  const rival = view.players.find((id) => id !== view.me) ?? view.me;
+  const near = names[view.me] ?? view.me;
+  const place = view.first === view.me ? '1st' : '2nd';
+  return [
+    `Battle ${String(view.battle)}`,
+    `${view.isWatching ? near : 'You'} ${String(view.scores[view.me] ?? 0)} – ${String(view.scores[rival] ?? 0)} ${names[rival] ?? rival}`,
+    `to ${String(view.target)}`,
+    `${view.isWatching ? `${near} is` : 'you are'} ${place}`,
+  ].join(' · ');
 }

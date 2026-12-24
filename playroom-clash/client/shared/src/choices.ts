@@ -2,6 +2,7 @@ import { describeTurn } from '@boardgame-studio/renderer-protocol';
 import {
   getTroop,
   isHeadquarters,
+  isMe,
   kindLabel,
   otherPlayer,
   SPECIALS,
@@ -108,14 +109,19 @@ export const describeKind = (kind: Kind) => `${getTroop(kind).name} (${kindLabel
 
 /** "Your Tin Knight (3)" or "Ana's Tin Knight (3)". */
 export function describeTroop(troop: Troop, view: View, names: Readonly<Record<PlayerId, string>>) {
-  const owner = troop.owner === view.me ? 'Your' : `${names[troop.owner] ?? troop.owner}'s`;
+  const owner = isMe(view, troop.owner) ? 'Your' : `${names[troop.owner] ?? troop.owner}'s`;
   return `${owner} ${describeKind(troop.kind)}`;
 }
 
 /** The name of a place for people. */
-export function describePlace(view: View, place: string): string {
+export function describePlace(
+  view: View,
+  place: string,
+  names: Readonly<Record<PlayerId, string>>,
+): string {
   if (!isHeadquarters(place)) return `Base ${place}`;
-  const owner = view.players[place === 'hq-1' ? 0 : 1];
+  const owner = view.players[place === 'hq-1' ? 0 : 1] ?? '';
+  if (view.isWatching) return `${names[owner] ?? owner}'s headquarters`;
   return owner === view.me ? 'Your headquarters' : 'Enemy headquarters';
 }
 
@@ -129,7 +135,7 @@ export function describeBase(
   names: Readonly<Record<PlayerId, string>>,
 ): string {
   const special = specialOf(view, place);
-  const title = `${describePlace(view, place)}${special ? `, ${SPECIALS[special].name.toLowerCase()}` : ''}`;
+  const title = `${describePlace(view, place, names)}${special ? `, ${SPECIALS[special].name.toLowerCase()}` : ''}`;
   const stack = view.board[place] ?? [];
   if (isHeadquarters(place)) return title;
   if (stack.length === 0) return `${title}: empty`;
@@ -178,7 +184,7 @@ export function describeCounts(view: View, id: PlayerId): string {
 /** Who holds each base, and the claimed regions, as text for screen readers. */
 export function describeMedals(view: View, names: Readonly<Record<PlayerId, string>>): string {
   const other = otherPlayer(view, view.me);
-  const name = (id: PlayerId) => (id === view.me ? 'You' : (names[id] ?? id));
+  const name = (id: PlayerId) => (isMe(view, id) ? 'You' : (names[id] ?? id));
   return `${name(view.me)} ${String(view.medals[view.me] ?? 0)}, ${name(other)} ${String(view.medals[other] ?? 0)} medals. ${String(view.goal)} win.`;
 }
 
@@ -197,7 +203,7 @@ export function describeDiscard(
   owner: PlayerId,
   names: Readonly<Record<PlayerId, string>>,
 ) {
-  const whose = owner === view.me ? 'Your' : `${names[owner] ?? owner}'s`;
+  const whose = isMe(view, owner) ? 'Your' : `${names[owner] ?? owner}'s`;
   const troops = discardOf(view, owner);
   return troops.length === 0
     ? `${whose} discard is empty`
@@ -221,6 +227,6 @@ export function describeBox(
   names: Readonly<Record<PlayerId, string>>,
 ) {
   const count = view.removedSizes[owner] ?? 0;
-  const whose = owner === view.me ? 'your' : `${names[owner] ?? owner}'s`;
+  const whose = isMe(view, owner) ? 'your' : `${names[owner] ?? owner}'s`;
   return `In the box: ${String(count)} of ${whose} troops, unseen`;
 }

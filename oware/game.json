@@ -4,6 +4,6 @@
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
   "version": "0.1.0",
-  "platform": "^0.1.0-next.17",
+  "platform": "^0.1.0-next.18",
   "tags": ["abstract", "mancala"]
 }
