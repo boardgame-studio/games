@@ -470,7 +470,7 @@ export async function createTable(
     status.text = describeStatus(current);
     status.style.wordWrapWidth = shape.width - 40;
     status.position.set(shape.width / 2, 8 + status.height / 2);
-    info.text = `Round ${String(view.round)} · the match ends at ${String(view.target)} points · lowest wins${
+    info.text = `Round ${String(view.round)} · the match ends at ${String(view.target)} ${view.target === 1 ? 'point' : 'points'} · lowest wins${
       view.heartsBroken ? ' · hearts are broken' : ''
     }`;
     info.position.set(shape.width / 2, Math.max(56, status.height + 20));

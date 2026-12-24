@@ -306,7 +306,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
       h(
         'p',
         { class: 'ht-note' },
-        `Round ${String(view.round)}. The match ends at ${String(view.target)} points, and the lowest score wins.`,
+        `Round ${String(view.round)}. The match ends at ${String(view.target)} ${view.target === 1 ? 'point' : 'points'}, and the lowest score wins.`,
         view.heartsBroken ? ' Hearts are broken.' : '',
       ),
     );
