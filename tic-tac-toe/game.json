@@ -4,6 +4,6 @@
   "name": "Tic-tac-toe",
   "description": "Place three marks in a row before your opponent does.",
   "version": "0.1.0",
-  "platform": "^0.1.0-next.18",
+  "platform": "^0.1.0-next.23",
   "tags": ["abstract", "grid"]
 }
