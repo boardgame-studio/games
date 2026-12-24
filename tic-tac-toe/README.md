@@ -6,7 +6,7 @@ It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md):
+The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md):
 
 | Folder            | Package                | What it holds                                            |
 | ----------------- | ---------------------- | -------------------------------------------------------- |

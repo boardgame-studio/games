@@ -65,7 +65,7 @@ const centerOf = (cell: number): Point => {
 };
 
 /** The status line: whose turn it is, with the mark, or how the match ended. */
-export function describeStatus(update: Update): string {
+function describeStatus(update: Update): string {
   const name = (id: PlayerId) => update.names[id] ?? id;
   if (update.result) {
     const [winner] = update.result.winners;

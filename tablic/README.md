@@ -29,7 +29,7 @@ A card can take many different combinations of sets. One command for the whole t
 
 ## Folders
 
-The game follows the layout of [ADR 9](../../../docs/ADR/0009-repository-layout.md). `core` (package `tablic`) holds the rules, with their tests. Two clients show it:
+The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md). `core` (package `tablic`) holds the rules, with their tests. Two clients show it:
 
 - `client/dom` (package `tablic-dom`) is the "HTML" client, written by hand with the DOM kit and the `dom` level of the playing-cards plugin. A card is played by dragging it to the table, by a double tap, or with Enter on the card and then on the table. Then each set that the card can take is a button, and pointing at one marks its cards on the table. The scores of the teams and of the last deal are in a panel that stays open on a wide screen.
 - `client/pixi` (package `tablic-pixi`) is the "Pixi" client, drawn with Pixi through the Pixi kit and the `pixi` level of the playing-cards plugin. A card is dragged from the hand onto the open card it should take; the cards of that set light up while it is over them. To take several sets, the player taps the open cards first and then plays the card with a tap or a drag. The renderer then sends one `TAKE` for each chosen set, and `FINISH`. Without a choice, the open cards that can be taken light up after the card is played, and a tap takes their set. Taken cards slide to the pile of the team, which shows how many there are.

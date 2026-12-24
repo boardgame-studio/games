@@ -5,7 +5,7 @@ import { getTroop, type Kind } from './troops.js';
 const troopName = (kind: Kind) => `${getTroop(kind).name} (${kind === 0 ? 'X' : String(kind)})`;
 
 /** A base for people: "base c3", or a headquarters. */
-export function describePlace(place: string): string {
+function describePlace(place: string): string {
   if (place === 'hq-1' || place === 'hq-2') return 'a headquarters';
   return `base ${place}`;
 }
