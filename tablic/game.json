@@ -4,7 +4,7 @@
   "name": "Tablić",
   "description": "Take cards from the table that add up to the card that you play.",
   "version": "0.1.0",
-  "platform": "^0.1.0-next.18",
+  "platform": "^0.1.0-next.23",
   "plugins": ["@boardgame-studio/plugin-playing-cards"],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["cards", "fishing", "teams"]
