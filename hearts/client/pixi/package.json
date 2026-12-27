@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "@boardgame-studio/plugin-playing-cards": "catalog:",
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-pixi": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "hearts": "workspace:*",
+    "hearts-shared": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {

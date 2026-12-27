@@ -65,7 +65,12 @@ function describeEvent(event: Event, name: (id: PlayerId) => string): string | n
 }
 
 /** The table of one player: the status, the other players, the trick, the hand and the scores. */
-export function createTable(host: BrowserHost, send: (command: Command) => void): Table {
+export function createTable(
+  host: BrowserHost,
+  send: (command: Command) => void,
+  /** Called when a full trick leaves the table. */
+  onSweep: () => void,
+): Table {
   const status = h('p', { class: 'ht-status' });
   const alert = h('p', { class: 'ht-alert', role: 'alert' });
   const passButton = h('button', {
@@ -349,6 +354,7 @@ export function createTable(host: BrowserHost, send: (command: Command) => void)
             ([, id]) => id === message.view.lastTrick?.winner,
           );
           trick.dataset.takenBy = winner?.[0] ?? '';
+          onSweep();
           trick.classList.add('is-taken');
           await waitForTransitions(root, 1500);
           trick.classList.remove('is-taken');

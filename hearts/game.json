@@ -4,8 +4,12 @@
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
   "version": "0.2.0",
-  "platform": "^0.1.0-next.34",
-  "plugins": ["@boardgame-studio/plugin-playing-cards"],
+  "platform": "^0.1.0-next.36",
+  "plugins": [
+    "@boardgame-studio/plugin-playing-cards",
+    "@boardgame-studio/plugin-sound",
+    "@boardgame-studio/plugin-tabletop-sounds"
+  ],
   "capabilities": ["hidden-information", "randomness", "simultaneous-turns"],
   "tags": ["cards", "trick-taking"]
 }
