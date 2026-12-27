@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Tabli\u0107 drawn with Pixi through the Pixi kit, written by hand",
+  "description": "Tablić drawn with Pixi through the Pixi kit, written by hand",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -13,10 +13,13 @@
   },
   "dependencies": {
     "@boardgame-studio/plugin-playing-cards": "catalog:",
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-pixi": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "pixi.js": "8.23.0",
-    "tablic": "workspace:*"
+    "tablic": "workspace:*",
+    "tablic-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "catalog:",

@@ -1,0 +1,23 @@
+{
+  "name": "tablic-shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What the clients of Tablić share: the sounds",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "tablic": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "catalog:"
+  }
+}

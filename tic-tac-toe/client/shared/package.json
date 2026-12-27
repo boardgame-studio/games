@@ -1,0 +1,23 @@
+{
+  "name": "tic-tac-toe-shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What the clients of Tic-tac-toe share: the sounds",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
+    "tic-tac-toe": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "catalog:"
+  }
+}

@@ -12,7 +12,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "playroom-clash": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "catalog:"
   }
 }

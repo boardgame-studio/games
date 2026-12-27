@@ -12,9 +12,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-pixi": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "oware": "workspace:*",
+    "oware-shared": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {

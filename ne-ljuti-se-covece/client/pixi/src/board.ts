@@ -25,6 +25,7 @@ import {
   type Steps,
   type View,
 } from 'ne-ljuti-se-covece/rules';
+import type { GameSound } from 'ne-ljuti-se-covece-shared';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { getSeatColors, lighten, type SeatColor } from './colors.js';
@@ -174,6 +175,7 @@ const PIPS: Readonly<Record<number, readonly (readonly [number, number])[]>> = {
 export async function createBoard(
   host: BrowserHost,
   send: (command: Command) => void,
+  sound: Pick<GameSound, 'land' | 'capture'>,
 ): Promise<Board> {
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; width: 100%; height: 100%; overflow: hidden';
@@ -731,6 +733,7 @@ export async function createBoard(
         },
       });
       setAt(view, to);
+      if (!stopped()) sound.land();
     }
   }
 
@@ -765,6 +768,7 @@ export async function createBoard(
         if (!view) continue;
         const from = view.at;
         const to = center(yardCell(getSeat(players, event.playerId), event.piece));
+        sound.capture();
         await tween({
           duration: SLIDE / speed,
           signal: abort.signal,
@@ -806,6 +810,8 @@ export async function createBoard(
           isAnimating = false;
           rolling = null;
         }
+      } else if (previous && message.events.some(({ type }) => type === 'PIECE_MOVED')) {
+        sound.land();
       }
       if (stopped()) return null;
       paint();

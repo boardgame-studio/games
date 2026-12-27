@@ -37,7 +37,12 @@
       "value": "#d8569b"
     }
   ],
-  "plugins": ["@boardgame-studio/plugin-board-graph", "@boardgame-studio/plugin-ismcts"],
+  "plugins": [
+    "@boardgame-studio/plugin-board-graph",
+    "@boardgame-studio/plugin-ismcts",
+    "@boardgame-studio/plugin-sound",
+    "@boardgame-studio/plugin-tabletop-sounds"
+  ],
   "capabilities": ["hidden-information", "randomness"],
   "tags": ["board", "area-control", "two-players"]
 }

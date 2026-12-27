@@ -29,13 +29,13 @@ When nobody has a privilege left, the player who should get one takes it from th
 
 The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md). Each folder with code is a package of its own:
 
-| Folder          | Package             | Holds                                                              |
-| --------------- | ------------------- | ------------------------------------------------------------------ |
-| `core`          | `gem-rivals`        | The rules and the computer players, with their tests               |
-| `client/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, and the choice of gems |
-| `client/assets` |                     | The images, drawn by `client/shared`                               |
-| `client/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                |
-| `client/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                |
+| Folder          | Package             | Holds                                                                          |
+| --------------- | ------------------- | ------------------------------------------------------------------------------ |
+| `core`          | `gem-rivals`        | The rules and the computer players, with their tests                           |
+| `client/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, the sounds, and the choice of gems |
+| `client/assets` |                     | The images, drawn by `client/shared`                                           |
+| `client/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                            |
+| `client/pixi`   | `gem-rivals-pixi`   | The "Pixi" renderer                                                            |
 
 The core knows no renderer. The shared package knows the rules, but no technology of pictures.
 

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "What the renderers of Gem Rivals share: names and descriptions, colors, the images, and the choice of gems",
+  "description": "What the renderers of Gem Rivals share: names and descriptions, colors, the images, the sounds, and the choice of gems",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -12,6 +12,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
+    "@boardgame-studio/renderer-protocol": "catalog:",
     "gem-rivals": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "catalog:"
   }
 }
