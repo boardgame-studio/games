@@ -4,7 +4,7 @@
   "name": "Hearts",
   "description": "Avoid hearts and the queen of spades, or take them all.",
   "version": "0.3.0",
-  "platform": "^0.1.0-next.36",
+  "platform": "^0.1.0-next.37",
   "plugins": [
     "@boardgame-studio/plugin-playing-cards",
     "@boardgame-studio/plugin-sound",
