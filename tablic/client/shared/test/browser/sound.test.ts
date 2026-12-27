@@ -3,7 +3,7 @@ import { createSoundControl, type BrowserHost } from '@boardgame-studio/renderer
 import { expect, it } from 'vitest';
 import { playSounds } from '../../src/index.js';
 
-it('asks for the ready sounds, and for no others', async () => {
+it('asks for the ready sounds and the music, and for no others', async () => {
   const asked = new Set<string>();
   const assets = new Proxy<Record<string, string>>(
     {},
@@ -34,5 +34,6 @@ it('asks for the ready sounds, and for no others', async () => {
     cards.slide,
     ...Object.values(moments),
   ];
-  expect([...asked].toSorted()).toEqual(wanted.flatMap(({ files }) => files).toSorted());
+  const files = [...wanted.flatMap((effect) => effect.files), 'music/old-tower-inn'];
+  expect([...asked].toSorted()).toEqual(files.toSorted());
 });

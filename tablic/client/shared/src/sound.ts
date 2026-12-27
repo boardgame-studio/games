@@ -17,6 +17,7 @@ export function playSounds(
       DEAL_STARTED: cards.shuffle,
     },
     moments,
+    music: 'music/old-tower-inn',
   });
   sound.follow(session);
   return { stop: sound.stop };

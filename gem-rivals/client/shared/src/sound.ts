@@ -21,6 +21,7 @@ export function playSounds(
       PRIVILEGE_USED: pieces.place,
     },
     moments,
+    music: 'music/calm-track',
   });
   sound.follow(session);
   return { stop: sound.stop };
