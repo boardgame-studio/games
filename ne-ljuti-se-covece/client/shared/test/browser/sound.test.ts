@@ -1,0 +1,31 @@
+import { chips, dice, moments, pieces } from '@boardgame-studio/plugin-tabletop-sounds/audio';
+import { createSoundControl, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { expect, it } from 'vitest';
+import { playSounds } from '../../src/index.js';
+
+it('asks for the ready sounds, and for no others', async () => {
+  const asked = new Set<string>();
+  const assets = new Proxy<Record<string, string>>(
+    {},
+    {
+      get(_target, id) {
+        asked.add(String(id));
+        return 'data:audio/ogg;base64,';
+      },
+    },
+  );
+  const host: BrowserHost = {
+    element: document.body,
+    label: 'Ne ljuti se čoveče',
+    assets,
+    sound: createSoundControl({ effects: 1, music: 1 }).sound,
+    getAnimationSpeed: () => 1,
+    reportNotice: () => undefined,
+    reportError: () => undefined,
+  };
+  const sound = playSounds(host, { onMessage: () => () => undefined });
+  await Promise.resolve();
+  sound.stop();
+  const wanted = [chips.collide, dice.throwOne, pieces.place, ...Object.values(moments)];
+  expect([...asked].toSorted()).toEqual(wanted.flatMap(({ files }) => files).toSorted());
+});

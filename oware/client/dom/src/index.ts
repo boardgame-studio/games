@@ -1,5 +1,6 @@
 import type { Command, Event, View } from 'oware/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { playSounds } from 'oware-shared';
 import { createBoard } from './board.js';
 
 /**
@@ -8,9 +9,14 @@ import { createBoard } from './board.js';
  */
 export default defineRenderer<View, Command, Event, BrowserHost>({
   start(host, session) {
-    const board = createBoard(host, (command) => {
-      session.send(command);
-    });
+    const sound = playSounds(host, session);
+    const board = createBoard(
+      host,
+      (command) => {
+        session.send(command);
+      },
+      sound,
+    );
     const remove = session.onMessage((message) => {
       board.receive(message).then(
         (revision) => {
@@ -25,6 +31,7 @@ export default defineRenderer<View, Command, Event, BrowserHost>({
       stop() {
         remove();
         board.stop();
+        sound.stop();
         return Promise.resolve();
       },
     });

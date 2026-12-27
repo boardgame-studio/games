@@ -1,6 +1,6 @@
 /**
- * What the clients of Gem Rivals share. It knows the rules, but no technology of pictures: no DOM
- * and no Pixi.
+ * What the clients of Gem Rivals share, with the sounds. It knows the rules, but no technology of
+ * pictures: no DOM and no Pixi.
  */
 export { drawAssets, drawBack, drawBoard, drawCard, drawRoyal, TOKEN_COLORS } from './art.js';
 export {
@@ -22,3 +22,4 @@ export {
   nameCard,
   TOKEN_NAMES,
 } from './text.js';
+export * from './sound.js';

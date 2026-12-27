@@ -6,6 +6,7 @@ import {
   KIT_STYLES,
 } from '@boardgame-studio/renderer-kit-dom';
 import { getHousesOf, HOUSES_PER_PLAYER, type Command, type Event, type View } from 'oware/rules';
+import type { GameSound } from 'oware-shared';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { STYLES } from './styles.js';
 
@@ -46,7 +47,11 @@ function describeEvent(event: Event, name: (id: PlayerId) => string, players: re
 }
 
 /** The board of one player: the status, the two rows of houses, and the two stores. */
-export function createBoard(host: BrowserHost, send: (command: Command) => void): Board {
+export function createBoard(
+  host: BrowserHost,
+  send: (command: Command) => void,
+  sound: Pick<GameSound, 'land' | 'capture'>,
+): Board {
   const status = h('p', { class: 'ow-status' });
   const alert = h('p', { class: 'ow-alert', role: 'alert' });
   const top = h('div', { class: 'ow-row ow-far', role: 'group' });
@@ -181,11 +186,14 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
           if (stopped()) return;
           counts[house] = (counts[house] ?? 0) + 1;
           flash(house, 'is-receiving');
+          sound.land();
           show(counts, captured);
         }
         houses[event.house]?.classList.remove('is-source');
       } else if (event.type === 'SEEDS_CAPTURED') {
         await wait(step * 2);
+        if (stopped()) return;
+        sound.capture();
         for (const house of event.houses) {
           counts[house] = 0;
           flash(house, 'is-captured');

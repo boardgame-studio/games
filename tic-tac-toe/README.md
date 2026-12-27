@@ -8,12 +8,13 @@ It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds
 
 The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md):
 
-| Folder            | Package                | What it holds                                            |
-| ----------------- | ---------------------- | -------------------------------------------------------- |
-| `core`            | `tic-tac-toe`          | The rules, with their tests                              |
-| `client/dom`      | `tic-tac-toe-dom`      | The "HTML" renderer, written by hand with the DOM kit    |
-| `client/pixi`     | `tic-tac-toe-pixi`     | The "Pixi" renderer, written by hand with the Pixi kit   |
-| `client/terminal` | `tic-tac-toe-terminal` | The "Terminal" client: the board as text, for `bgs play` |
+| Folder            | Package                | What it holds                                               |
+| ----------------- | ---------------------- | ----------------------------------------------------------- |
+| `core`            | `tic-tac-toe`          | The rules, with their tests                                 |
+| `client/dom`      | `tic-tac-toe-dom`      | The "HTML" renderer, written by hand with the DOM kit       |
+| `client/pixi`     | `tic-tac-toe-pixi`     | The "Pixi" renderer, written by hand with the Pixi kit      |
+| `client/shared`   | `tic-tac-toe-shared`   | The sounds of both renderers, from `plugin-tabletop-sounds` |
+| `client/terminal` | `tic-tac-toe-terminal` | The "Terminal" client: the board as text, for `bgs play`    |
 
 ## The HTML renderer
 

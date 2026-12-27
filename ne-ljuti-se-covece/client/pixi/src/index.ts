@@ -1,5 +1,6 @@
 import type { Command, Event, View } from 'ne-ljuti-se-covece/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { playSounds } from 'ne-ljuti-se-covece-shared';
 import { createBoard } from './board.js';
 
 /**
@@ -9,9 +10,14 @@ import { createBoard } from './board.js';
  */
 export default defineRenderer<View, Command, Event, BrowserHost>({
   async start(host, session) {
-    const board = await createBoard(host, (command) => {
-      session.send(command);
-    });
+    const sound = playSounds(host, session);
+    const board = await createBoard(
+      host,
+      (command) => {
+        session.send(command);
+      },
+      sound,
+    );
     const remove = session.onMessage((message) => {
       board.receive(message).then(
         (revision) => {
@@ -26,6 +32,7 @@ export default defineRenderer<View, Command, Event, BrowserHost>({
       stop() {
         remove();
         board.stop();
+        sound.stop();
         return Promise.resolve();
       },
     };

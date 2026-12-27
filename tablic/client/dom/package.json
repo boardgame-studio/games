@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Tabli\u0107 in HTML and CSS: a renderer of the protocol, written by hand",
+  "description": "Tablić in HTML and CSS: a renderer of the protocol, written by hand",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "@boardgame-studio/plugin-playing-cards": "catalog:",
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-dom": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
-    "tablic": "workspace:*"
+    "tablic": "workspace:*",
+    "tablic-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "catalog:",

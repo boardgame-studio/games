@@ -12,6 +12,7 @@ import {
   type Rectangle,
 } from '@boardgame-studio/renderer-kit-pixi';
 import { getHousesOf, HOUSES_PER_PLAYER, type Command, type Event, type View } from 'oware/rules';
+import type { GameSound } from 'oware-shared';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { Container, Graphics, Text } from 'pixi.js';
 
@@ -156,6 +157,7 @@ function storeSlot(store: Rectangle, index: number): Point {
 export async function createBoard(
   host: BrowserHost,
   send: (command: Command) => void,
+  sound: Pick<GameSound, 'land' | 'capture'>,
 ): Promise<Board> {
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; width: 100%; height: 100%; overflow: hidden';
@@ -575,6 +577,7 @@ export async function createBoard(
           list.push(seed);
           paint();
           await move(view, [{ seed, place: house, index: list.length - 1 }], step);
+          if (!stopped()) sound.land();
         }
         places[event.house]?.push(...hand);
       } else {
@@ -594,6 +597,7 @@ export async function createBoard(
             }),
           );
         });
+        sound.capture();
         await move(view, moves, step * 3);
         paint();
       }
@@ -627,6 +631,8 @@ export async function createBoard(
         } finally {
           isAnimating = false;
         }
+      } else if (previous && message.events.some(({ type }) => type === 'SEEDS_SOWN')) {
+        sound.land();
       }
       if (stopped()) return null;
       reconcile(message.view);

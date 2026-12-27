@@ -12,9 +12,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-dom": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
-    "oware": "workspace:*"
+    "oware": "workspace:*",
+    "oware-shared": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "catalog:",

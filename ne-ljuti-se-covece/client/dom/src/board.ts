@@ -19,6 +19,7 @@ import {
   type Steps,
   type View,
 } from 'ne-ljuti-se-covece/rules';
+import type { GameSound } from 'ne-ljuti-se-covece-shared';
 import type { BrowserHost, HostMessage, RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import { getSeatColors } from './colors.js';
 import { STYLES } from './styles.js';
@@ -108,7 +109,11 @@ function describeEvent(event: Event, name: (id: PlayerId) => string): string {
 }
 
 /** The board of one player: the status, the players, the board with the die, and the pieces. */
-export function createBoard(host: BrowserHost, send: (command: Command) => void): Board {
+export function createBoard(
+  host: BrowserHost,
+  send: (command: Command) => void,
+  sound: Pick<GameSound, 'land' | 'capture'>,
+): Board {
   const status = h('p', { class: 'nl-status' });
   const alert = h('p', { class: 'nl-alert', role: 'alert' });
   const players = h('ol', { class: 'nl-players', 'aria-label': 'Players' });
@@ -334,7 +339,16 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
       render();
       // After a jump, as in a replay, nothing moves: the board is simply as it is.
       if (!hasPrevious || message.events.length === 0) return message.revision;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return message.revision;
+      const land = () => {
+        if (!message.events.some(({ type }) => type === 'PIECE_MOVED')) return;
+        const hasCapture = message.events.some(({ type }) => type === 'PIECE_CAPTURED');
+        if (hasCapture) sound.capture();
+        else sound.land();
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        land();
+        return message.revision;
+      }
       const duration = DURATION / Math.max(host.getAnimationSpeed(), 0.1);
       // Only these animations matter: the marks of movable pieces pulse without end.
       const moving: Animation[] = [];
@@ -362,6 +376,7 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
       }
       // A replaced element cancels its animation, which is an end too.
       await Promise.allSettled(moving.map((animation) => animation.finished));
+      if (update === message) land();
       return message.revision;
     },
     stop() {

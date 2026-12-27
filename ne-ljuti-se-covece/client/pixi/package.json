@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Ne ljuti se \u010dove\u010de drawn with Pixi through the Pixi kit, written by hand",
+  "description": "Ne ljuti se čoveče drawn with Pixi through the Pixi kit, written by hand",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -12,9 +12,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@boardgame-studio/plugin-sound": "catalog:",
+    "@boardgame-studio/plugin-tabletop-sounds": "catalog:",
     "@boardgame-studio/renderer-kit-pixi": "catalog:",
     "@boardgame-studio/renderer-protocol": "catalog:",
     "ne-ljuti-se-covece": "workspace:*",
+    "ne-ljuti-se-covece-shared": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {

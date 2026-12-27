@@ -1,5 +1,6 @@
 import type { Command, Event, View } from 'gem-rivals/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { playSounds } from 'gem-rivals-shared';
 import { createTable } from './table.js';
 
 /**
@@ -10,6 +11,7 @@ import { createTable } from './table.js';
  */
 export default defineRenderer<View, Command, Event, BrowserHost>({
   async start(host, session) {
+    const sound = playSounds(host, session);
     const table = await createTable(host, (command) => {
       session.send(command);
     });
@@ -27,6 +29,7 @@ export default defineRenderer<View, Command, Event, BrowserHost>({
       stop() {
         remove();
         table.stop();
+        sound.stop();
         return Promise.resolve();
       },
     };

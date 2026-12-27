@@ -1,5 +1,6 @@
 import type { Command, MarkPlaced, View } from 'tic-tac-toe/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { playSounds } from 'tic-tac-toe-shared';
 import { createBoard } from './board.js';
 
 /**
@@ -8,6 +9,7 @@ import { createBoard } from './board.js';
  */
 export default defineRenderer<View, Command, MarkPlaced, BrowserHost>({
   start(host, session) {
+    const sound = playSounds(host, session);
     const board = createBoard(host, (command) => {
       session.send(command);
     });
@@ -25,6 +27,7 @@ export default defineRenderer<View, Command, MarkPlaced, BrowserHost>({
       stop() {
         remove();
         board.stop();
+        sound.stop();
         return Promise.resolve();
       },
     });
