@@ -1,5 +1,6 @@
 import type { Command, Event, View } from 'hearts/rules';
 import { defineRenderer, type BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { playSounds } from 'hearts-shared';
 import { createTable } from './table.js';
 
 /**
@@ -8,9 +9,14 @@ import { createTable } from './table.js';
  */
 export default defineRenderer<View, Command, Event, BrowserHost>({
   start(host, session) {
-    const table = createTable(host, (command) => {
-      session.send(command);
-    });
+    const sound = playSounds(host, session);
+    const table = createTable(
+      host,
+      (command) => {
+        session.send(command);
+      },
+      sound.sweep,
+    );
     const remove = session.onMessage((message) => {
       table.receive(message).then(
         (revision) => {
@@ -25,6 +31,7 @@ export default defineRenderer<View, Command, Event, BrowserHost>({
       stop() {
         remove();
         table.stop();
+        sound.stop();
         return Promise.resolve();
       },
     });

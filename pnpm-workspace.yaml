@@ -9,6 +9,8 @@ catalog:
   '@boardgame-studio/plugin-board-graph': 0.1.0-next.34
   '@boardgame-studio/plugin-ismcts': 0.1.0-next.34
   '@boardgame-studio/plugin-playing-cards': 0.1.0-next.34
+  '@boardgame-studio/plugin-sound': 0.1.0-next.36
+  '@boardgame-studio/plugin-tabletop-sounds': 0.1.0-next.36
   '@boardgame-studio/renderer-kit-dom': 0.1.0-next.34
   '@boardgame-studio/renderer-kit-pixi': 0.1.0-next.34
   '@boardgame-studio/renderer-kit-terminal': 0.1.0-next.34

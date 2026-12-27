@@ -171,6 +171,8 @@ function geometry(isTall: boolean): Geometry {
 export async function createTable(
   host: BrowserHost,
   send: (command: Command) => void,
+  /** Called when a full trick leaves the table. */
+  onSweep: () => void,
 ): Promise<Table> {
   const root = document.createElement('div');
   root.style.cssText = 'position: relative; width: 100%; height: 100%; overflow: hidden';
@@ -782,6 +784,7 @@ export async function createTable(
                   [card, { x: at.x, y: at.y, width: shape.backWidth, alpha: 0 }] as const,
               ),
             );
+            onSweep();
             await animate(duration, away);
             shownTrick = null;
           } else {
@@ -793,6 +796,8 @@ export async function createTable(
           isAnimating = false;
           shownTrick = null;
         }
+      } else if (previous && message.events.some((event) => event.type === 'TRICK_TAKEN')) {
+        onSweep();
       }
       if (stopped()) return null;
       paint();
