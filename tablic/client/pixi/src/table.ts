@@ -259,6 +259,11 @@ export async function createTable(
   let update: Update | null = null;
   let isWaiting = false;
   let isAnimating = false;
+  /**
+   * The cards from before a change, which stay until its animation ends. The table can be painted
+   * again before that: a local host answers a command at once, while it is still being sent.
+   */
+  let kept: ReadonlySet<PlayingCard> = new Set();
   let isStopped = false;
   /** The open cards that the player chose to take. */
   let chosen = new Set<PlayingCard>();
@@ -510,10 +515,10 @@ export async function createTable(
   }
 
   /** Brings the card nodes in line with the spots: new ones appear, and gone ones leave. */
-  function syncCards(move: boolean, keep: ReadonlySet<PlayingCard> = new Set()): void {
+  function syncCards(move: boolean): void {
     const shown = new Set(spots.map(({ card }) => card));
     for (const [card, node] of nodes) {
-      if (shown.has(card) || keep.has(card)) continue;
+      if (shown.has(card) || kept.has(card)) continue;
       node.destroy();
       nodes.delete(card);
     }
@@ -535,7 +540,7 @@ export async function createTable(
   }
 
   /** Lays out and draws everything for the current update. */
-  function paint(keep?: ReadonlySet<PlayingCard>): void {
+  function paint(): void {
     const current = update;
     if (!current || isStopped) return;
     const { view } = current;
@@ -637,7 +642,7 @@ export async function createTable(
     }
 
     spots = layOut(current);
-    syncCards(!isAnimating, keep);
+    syncCards(!isAnimating);
     place();
   }
 
@@ -936,6 +941,7 @@ export async function createTable(
         !message.events.some(({ type }) => type === 'DEAL_STARTED');
       if (isLive && duration >= 4 && !prefersReducedMotion()) {
         isAnimating = true;
+        kept = before;
         try {
           // Taken cards go to the pile of the team of the player who took them.
           const takers = new Map<PlayingCard, PlayerId>();
@@ -945,7 +951,7 @@ export async function createTable(
             }
           }
           const lastPlay = previous.view.play;
-          paint(before);
+          paint();
           const leaving = new Map<PlayingCard, CardPose>();
           const shown = new Set(spots.map(({ card }) => card));
           for (const card of before) {
@@ -975,6 +981,7 @@ export async function createTable(
           await animate(duration, leaving);
         } finally {
           isAnimating = false;
+          kept = new Set();
         }
       }
       if (stopped()) return null;
