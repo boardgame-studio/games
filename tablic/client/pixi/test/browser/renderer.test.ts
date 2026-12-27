@@ -9,9 +9,11 @@ import {
   type UpdateInput,
 } from '@boardgame-studio/renderer-testkit';
 import { createTestMatch } from '@boardgame-studio/core-testkit';
+import { createSoundControl, type BrowserHost } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import renderer from '../../src/index.js';
+import { createTable } from '../../src/table.js';
 import { previewSets } from '../../src/sets.js';
 
 type Harness = RendererHarness<View, Command, Event>;
@@ -207,6 +209,61 @@ describe('the Pixi renderer of Tablić', () => {
     const sent = harness.nextCommand();
     await page.getByRole('button', { name: 'Take nothing' }).click({ force: true });
     expect(await sent).toEqual({ type: 'FINISH' });
+  });
+
+  it('goes on when the answer to a command comes while it is sent', async () => {
+    const match = newMatch();
+    const playerId = playUntilChoosing(match);
+    const element = document.createElement('div');
+    element.style.cssText = 'position: fixed; inset: 0';
+    document.body.append(element);
+    const host: BrowserHost = {
+      element,
+      label: 'Tablić',
+      assets: ASSETS,
+      sound: createSoundControl().sound,
+      getAnimationSpeed: () => 2,
+      reportNotice: () => undefined,
+      reportError: () => undefined,
+    };
+    let revision = 0;
+    const next = (events: readonly Event[] = []) => {
+      revision += 1;
+      return {
+        type: 'update' as const,
+        revision,
+        playerId,
+        view: match.view(playerId),
+        actions: match.session.getAvailableActions(playerId),
+        activePlayers: match.session.activePlayers,
+        result: match.session.result,
+        names: NAMES,
+        remainingMs: null,
+        commandId: null,
+        events,
+      };
+    };
+    let answer: Promise<number | null> | null = null;
+    const table = await createTable(host, (command) => {
+      match.send(playerId, command);
+      // As the Studio does it: at once, not after a way through a network.
+      answer = table.receive(next(match.session.getPlayerEvents(match.events, playerId)));
+    });
+    onTestFinished(() => {
+      table.stop();
+      element.remove();
+    });
+    await table.receive(next());
+    const take = match.session.getAvailableActions(playerId).find(({ type }) => type === 'TAKE');
+    if (take?.type !== 'TAKE') throw new Error('No card can be taken');
+    for (const taken of take.cards) {
+      if (answer !== null) break;
+      const button = open(getCardName(taken)).element();
+      if (button instanceof HTMLElement) button.click();
+    }
+    // A card that was thrown away too early would stop the animation, and there is no answer then.
+    const late = new Promise((resolve) => setTimeout(resolve, 3000, 'too late'));
+    expect(await Promise.race([answer, late])).toBe(2);
   });
 
   it('shows partners and the piles of the teams with four players', async () => {
