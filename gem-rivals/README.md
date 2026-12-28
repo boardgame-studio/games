@@ -31,7 +31,7 @@ The game follows the layout of [every game](https://github.com/boardgame-studio/
 
 | Folder          | Package             | Holds                                                                          |
 | --------------- | ------------------- | ------------------------------------------------------------------------------ |
-| `core`          | `gem-rivals`        | The rules and the computer players, with their tests                           |
+| `core`          | `gem-rivals`        | The rules, the computer players and the metrics of a match, with their tests   |
 | `client/shared` | `gem-rivals-shared` | Names and descriptions, colors, the images, the sounds, and the choice of gems |
 | `client/assets` |                     | The images, drawn by `client/shared`                                           |
 | `client/dom`    | `gem-rivals-dom`    | The "HTML" renderer                                                            |
