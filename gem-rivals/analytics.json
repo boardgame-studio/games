@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "title": "Who wins",
+      "show": [
+        "win-rate",
+        "game.win-reason",
+        {
+          "metric": "game.first-player-won",
+          "title": "Is going first an advantage?"
+        }
+      ]
+    },
+    {
+      "title": "The three races",
+      "show": [
+        {
+          "metric": "game.points",
+          "chart": "leader",
+          "title": "Does the player with more points win?"
+        },
+        { "metric": "game.points", "chart": "timeline" },
+        { "metric": "game.crowns", "chart": "timeline" },
+        { "metric": "game.best-color", "chart": "timeline" },
+        "turns"
+      ]
+    },
+    {
+      "title": "Cards and tokens",
+      "show": ["game.cards-bought", "game.cards-reserved", "game.gold-spent", "game.tokens-stolen"]
+    },
+    {
+      "title": "How they play",
+      "show": ["game.privileges-used", "game.refills", "game.extra-turns", "choices"]
+    }
+  ],
+  "hide": ["commands", "score", "margin", "forced"]
+}

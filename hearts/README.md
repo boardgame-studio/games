@@ -21,7 +21,7 @@ Groups play Hearts with different details. This version uses these:
 
 ## Folders
 
-The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md). `core` (package `hearts`) holds the rules and the computer players, with their tests. Two clients show it, and share a package:
+The game follows the layout of [every game](https://github.com/boardgame-studio/core/blob/main/docs/decisions/projects.md). `core` (package `hearts`) holds the rules, the computer players and the metrics of a match, with their tests. Two clients show it, and share a package:
 
 - `client/dom` (package `hearts-dom`) is the "HTML" client, written by hand with the DOM kit. The hand is a fan at the bottom. A tap marks a card for the pass, and a button passes three. A card is played by dragging it to the table, by a double tap, or with Enter on the card and then on the table. The scores are in a panel that stays open on a wide screen.
 - `client/shared` (package `hearts-shared`) has the sounds of both clients: cards that land, slide and are shuffled, your turn, and how the match ended. They come from `plugin-tabletop-sounds`.

@@ -4,7 +4,7 @@
   "name": "Oware",
   "description": "Sow seeds around the board and capture more than your opponent.",
   "version": "0.1.0",
-  "platform": "^0.1.0-next.37",
+  "platform": "^0.1.0-next.41",
   "plugins": ["@boardgame-studio/plugin-sound", "@boardgame-studio/plugin-tabletop-sounds"],
   "tags": ["abstract", "mancala"]
 }

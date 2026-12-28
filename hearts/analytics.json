@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "sections": [
+    { "title": "Who wins", "show": ["win-rate"] },
+    {
+      "title": "The points",
+      "show": [
+        {
+          "metric": "game.points",
+          "chart": "leader",
+          "title": "Does the player with the fewest points win?"
+        },
+        { "metric": "game.points", "chart": "timeline" },
+        "game.rounds",
+        "turns"
+      ]
+    },
+    {
+      "title": "How they play",
+      "show": ["game.queens", "game.moons", "game.clean-rounds", "game.tricks", "choices"]
+    }
+  ],
+  "hide": ["commands", "score", "margin", "forced"]
+}

@@ -6,7 +6,8 @@
   "description": "A reference game with hidden hands and simultaneous choices: the core",
   "type": "module",
   "exports": {
-    "./rules": "./src/rules/index.ts"
+    "./rules": "./src/rules/index.ts",
+    "./metrics": "./src/metrics/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"
