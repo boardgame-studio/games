@@ -23,6 +23,7 @@ export function playSounds(
       SWEEP: cards.shove,
     },
     moments,
+    music: 'music/bossa-nova',
   });
   sound.follow(session);
   return {

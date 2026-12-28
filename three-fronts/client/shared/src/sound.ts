@@ -24,6 +24,7 @@ export function playSounds(
       BATTLE_ENDED: chips.stack,
     },
     moments,
+    music: 'music/old-tower-inn',
   });
   sound.follow(session);
   return { stop: sound.stop };

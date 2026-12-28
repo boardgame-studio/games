@@ -23,7 +23,9 @@ describe('the images', () => {
         writeFileSync(path.join(ASSETS, file), content);
       }
     }
-    expect(listFiles(ASSETS).sort()).toEqual(Object.keys(assets).sort());
+    // The music is in the same folder.
+    const images = listFiles(ASSETS).filter((file) => file.endsWith('.svg'));
+    expect(images.sort()).toEqual(Object.keys(assets).sort());
     for (const [file, content] of Object.entries(assets)) {
       expect(readFileSync(path.join(ASSETS, file), 'utf8'), file).toBe(content);
     }

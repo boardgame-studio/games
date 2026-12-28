@@ -25,6 +25,7 @@ export function playSounds(
       CAPTURE: chips.handle,
     },
     moments,
+    music: 'music/calm-track',
   });
   sound.follow(session);
   return {
