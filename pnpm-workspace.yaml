@@ -6,8 +6,6 @@ packages:
 
 catalog:
   '@boardgame-studio/core-testkit': 0.1.0-next.41
-  '@boardgame-studio/plugin-board-graph': 0.1.0-next.41
-  '@boardgame-studio/plugin-ismcts': 0.1.0-next.41
   '@boardgame-studio/plugin-playing-cards': 0.1.0-next.41
   '@boardgame-studio/plugin-sound': 0.1.0-next.41
   '@boardgame-studio/plugin-tabletop-sounds': 0.1.0-next.41
