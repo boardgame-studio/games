@@ -2,7 +2,7 @@
 
 Two players take turns to place X and O on a 3×3 grid. The first to have three marks in a row, a column or a diagonal wins. A full grid without such a line is a draw.
 
-It is the smallest example game. [GAME_SDK.md](../../../docs/GAME_SDK.md) builds its rules step by step.
+It is the smallest example game. [GAME_SDK.md](https://github.com/boardgame-studio/core/blob/main/docs/GAME_SDK.md) builds its rules step by step.
 
 ## Folders
 
